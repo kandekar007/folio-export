@@ -1,0 +1,11 @@
+name = "folio-stats"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+ALLOWED_REFERER_HOSTS = "foliokit.top,www.foliokit.top,localhost,127.0.0.1"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "folio-stats"
+database_id = "657f1da9-082a-4253-9e3d-7cfcd0d3a666"

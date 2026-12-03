@@ -1,2 +1,5 @@
 .DS_Store
 Thumbs.db
+stats-worker/node_modules/
+stats-worker/.wrangler/
+

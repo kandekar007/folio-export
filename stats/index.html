@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.workers.dev https://stats.foliokit.top http://127.0.0.1:* http://localhost:*; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+  <meta name="theme-color" content="#F5F7F8">
+  <meta name="description" content="Public daily unique visitor and cumulative user growth graph for Folio (foliokit.top). Anonymous, cookieless, zero file tracking.">
+  <title>Live Users | Folio</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="./stats.css">
+</head>
+<body>
+  <div class="stats-shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="../" class="brand-mark" aria-label="Back to Folio">
+          <span class="brand-glyph" aria-hidden="true"></span>
+          <span class="brand-name">Folio</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="../">Open Folio</a>
+          <a href="../#verify">Offline test</a>
+          <a href="../#support">Support</a>
+        </nav>
+        <div class="network-status" title="Live public counter">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text" id="stats-live-pill">Live counter</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="stats-main">
+      <div class="container">
+        <div class="stats-header-block">
+          <div class="stats-title-group">
+            <h1>Folio public user count</h1>
+            <p class="stats-lead">
+              Daily unique visitors and cumulative total users on foliokit.top. Counted with a single anonymous page-load pixel, no cookies, and zero tracking when you open or export files.
+            </p>
+          </div>
+          <div class="stats-header-actions">
+            <span class="stats-updated-pill" id="stats-updated-at">Loading...</span>
+            <button type="button" class="btn btn-quiet" id="stats-refresh-btn">Refresh</button>
+          </div>
+        </div>
+
+        <div class="stats-banner" id="stats-banner" hidden>
+          <span id="stats-banner-text"></span>
+          <button type="button" class="btn btn-quiet" id="stats-banner-action" hidden>View sample</button>
+        </div>
+
+        <!-- KPI SUMMARY STRIP -->
+        <section class="stats-kpi-grid" aria-label="User summary">
+          <article class="stats-kpi-card accent-pine">
+            <span class="stats-kpi-label">Total unique users</span>
+            <span class="stats-kpi-value" id="kpi-total-users">--</span>
+            <span class="stats-kpi-sub" id="kpi-first-day">Since launch</span>
+          </article>
+
+          <article class="stats-kpi-card accent-cobalt">
+            <span class="stats-kpi-label">Today's unique visitors</span>
+            <span class="stats-kpi-value" id="kpi-today-users">--</span>
+            <span class="stats-kpi-sub" id="kpi-today-delta">UTC day</span>
+          </article>
+
+          <article class="stats-kpi-card">
+            <span class="stats-kpi-label">Last 7 days (daily sum)</span>
+            <span class="stats-kpi-value" id="kpi-7d-users">--</span>
+            <span class="stats-kpi-sub" id="kpi-30d-sub">30d: --</span>
+          </article>
+
+          <article class="stats-kpi-card">
+            <span class="stats-kpi-label">Peak single day</span>
+            <span class="stats-kpi-value" id="kpi-peak-users">--</span>
+            <span class="stats-kpi-sub" id="kpi-peak-date">No peak yet</span>
+          </article>
+        </section>
+
+        <!-- INTERACTIVE USER COUNT GRAPH -->
+        <section class="chart-sheet" aria-label="User count chart">
+          <div class="chart-toolbar">
+            <div class="chart-legend" id="chart-legend">
+              <span class="legend-item" data-series="daily">
+                <span class="legend-swatch daily" aria-hidden="true"></span>
+                <span>Daily unique visitors</span>
+              </span>
+              <span class="legend-item" data-series="total">
+                <span class="legend-swatch total" aria-hidden="true"></span>
+                <span>Cumulative total users</span>
+              </span>
+            </div>
+
+            <div class="chart-controls">
+              <div class="segmented-group" role="group" aria-label="Chart view">
+                <button type="button" class="seg-btn is-active" data-mode="combined">Combined</button>
+                <button type="button" class="seg-btn" data-mode="daily">Daily</button>
+                <button type="button" class="seg-btn" data-mode="total">Total</button>
+              </div>
+              <div class="segmented-group" role="group" aria-label="Date range">
+                <button type="button" class="seg-btn" data-range="7">7D</button>
+                <button type="button" class="seg-btn is-active" data-range="30">30D</button>
+                <button type="button" class="seg-btn" data-range="90">90D</button>
+                <button type="button" class="seg-btn" data-range="all">All</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-stage" id="chart-stage">
+            <svg id="user-chart-svg" class="chart-svg" viewBox="0 0 880 320" role="img" aria-label="Daily unique visitors and cumulative total users chart"></svg>
+            <div class="chart-tooltip" id="chart-tooltip" hidden></div>
+          </div>
+
+          <div class="chart-footnote">
+            <span id="chart-range-note">Hover or tap any day on the graph for exact numbers. Dates are in UTC.</span>
+            <span id="chart-window-summary"></span>
+          </div>
+        </section>
+
+        <!-- DAILY LEDGER TABLE + PRIVACY METHODOLOGY -->
+        <section class="stats-lower-grid">
+          <div class="ledger-card">
+            <div class="ledger-card-head">
+              <h2>Daily log</h2>
+              <button type="button" class="btn btn-quiet" id="stats-export-csv-btn">Download CSV</button>
+            </div>
+            <div class="daily-table-wrap">
+              <table class="daily-table">
+                <thead>
+                  <tr>
+                    <th>Date (UTC)</th>
+                    <th class="num">Daily</th>
+                    <th class="num">New</th>
+                    <th class="num">Total</th>
+                    <th class="bar-cell" aria-label="Relative volume"></th>
+                  </tr>
+                </thead>
+                <tbody id="daily-table-body">
+                  <tr>
+                    <td colspan="5" style="color: var(--ink-muted);">Loading daily log...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <aside class="ledger-card">
+            <div class="ledger-card-head">
+              <h2>How this is counted</h2>
+            </div>
+            <ul class="method-list">
+              <li>
+                <strong>Zero tracking on your files</strong>
+                The main Folio app keeps <code>connect-src 'none'</code> in its Content-Security-Policy. Opening exports, searching, and building PDFs never touch the network.
+              </li>
+              <li>
+                <strong>One anonymous page-load pixel</strong>
+                Loading foliokit.top requests a 1x1 transparent SVG. No cookies, no localStorage, and no third-party analytics script.
+              </li>
+              <li>
+                <strong>No IP addresses stored</strong>
+                A Cloudflare Worker hashes the request with a private salt to deduplicate daily and all-time counts in D1 SQLite, then discards the IP immediately.
+              </li>
+              <li>
+                <strong>Bots filtered automatically</strong>
+                Known crawlers, link previews, and browser prefetches are ignored before counting.
+              </li>
+            </ul>
+            <div class="api-link-box" id="stats-api-box">
+              Public JSON: <a id="stats-api-link" href="#" target="_blank" rel="noopener noreferrer">not configured</a>
+            </div>
+          </aside>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Folio runs strictly inside your browser tab. No accounts, no uploads, no watermarks.</span>
+        <div class="footer-links">
+          <a href="../">Back to Folio</a>
+          <a href="https://buymeacoffee.com/adityakandekar" target="_blank" rel="noopener noreferrer">Buy a coffee</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="../js/stats.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'folio-archival-v7';
+const CACHE_NAME = 'folio-archival-v8';
 const ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,11 @@ const ASSETS = [
   './js/pdf.js',
   './js/exporters.js',
   './js/app.js',
+  './stats/',
+  './stats/index.html',
+  './stats/stats.css',
+  './js/stats-config.js',
+  './js/stats.js',
 ];
 
 self.addEventListener('install', (event) => {
