@@ -1,4 +1,7 @@
 import { readZipEntries, guessMime } from './zip.js';
+import { parseAppleHealthStream } from './apple-health.js';
+
+const LARGE_HASH_THRESHOLD = 32 * 1024 * 1024; // 32 MB
 
 export async function sha256Hex(input) {
   let buffer;
@@ -8,6 +11,21 @@ export async function sha256Hex(input) {
     buffer = input;
   } else if (input instanceof Uint8Array) {
     buffer = input;
+  } else if (typeof Blob !== 'undefined' && input instanceof Blob) {
+    if (input.size > LARGE_HASH_THRESHOLD) {
+      // Sampled 8MB head + tail + file size fingerprint prevents OOM on 200MB-2GB Apple Health exports
+      const chunkLen = 4 * 1024 * 1024;
+      const head = new Uint8Array(await input.slice(0, chunkLen).arrayBuffer());
+      const tail = new Uint8Array(await input.slice(Math.max(0, input.size - chunkLen), input.size).arrayBuffer());
+      const header = new TextEncoder().encode(`folio-sampled-v1:${input.size}:`);
+      const combined = new Uint8Array(header.length + head.length + tail.length);
+      combined.set(header, 0);
+      combined.set(head, header.length);
+      combined.set(tail, header.length + head.length);
+      buffer = combined;
+    } else {
+      buffer = await input.arrayBuffer();
+    }
   } else if (input && typeof input.arrayBuffer === 'function') {
     buffer = await input.arrayBuffer();
   } else {
@@ -19,7 +37,7 @@ export async function sha256Hex(input) {
     .join('');
 }
 
-export async function parseDroppedFile(file) {
+export async function parseDroppedFile(file, onProgress = null) {
   const name = file.name || 'export';
   const lower = name.toLowerCase();
   const sha256 = await sha256Hex(file);
@@ -27,18 +45,29 @@ export async function parseDroppedFile(file) {
     fileName: name,
     fileSize: file.size,
     sha256,
+    sha256Sampled: file.size > LARGE_HASH_THRESHOLD,
     loadedAt: Date.now(),
     isSample: false,
   };
 
   if (lower.endsWith('.zip')) {
     const entries = await readZipEntries(file);
-    // 1) Check for WhatsApp export inside ZIP
-    const chatTxt = entries.find((e) => /(^|\/)(_chat|whatsapp chat.*)\.txt$/i.test(e.name))
-      || entries.find((e) => e.name.toLowerCase().endsWith('.txt'));
-    const convJson = entries.filter((e) => /conversations(-\d+)?\.json$/i.test(e.baseName));
-    const mboxEntry = entries.find((e) => e.name.toLowerCase().endsWith('.mbox'));
 
+    // 1) Check for Apple Health export inside ZIP (must check before generic .txt fallback)
+    const appleHealthXml = entries.find((e) => /(^|\/)apple_health_export\/export\.xml$/i.test(e.name))
+      || entries.find((e) => /(^|\/)export\.xml$/i.test(e.name));
+    if (appleHealthXml) {
+      const ecgEntries = entries.filter((e) => /(^|\/)electrocardiograms\/[^/]+\.csv$/i.test(e.name));
+      const stream = await appleHealthXml.getStream();
+      return parseAppleHealthStream(stream, metaBase, {
+        totalBytes: appleHealthXml.uncompressedSize || file.size,
+        ecgEntries,
+        onProgress,
+      });
+    }
+
+    // 2) Check for ChatGPT / Claude conversations.json
+    const convJson = entries.filter((e) => /conversations(-\d+)?\.json$/i.test(e.baseName));
     if (convJson.length > 0) {
       const merged = [];
       for (const entry of convJson) {
@@ -48,11 +77,16 @@ export async function parseDroppedFile(file) {
       return parseAiExportJson(merged, metaBase);
     }
 
+    // 3) Check for Gmail Takeout .mbox
+    const mboxEntry = entries.find((e) => e.name.toLowerCase().endsWith('.mbox'));
     if (mboxEntry) {
       const text = await mboxEntry.getText();
       return parseMbox(text, metaBase);
     }
 
+    // 4) Check for WhatsApp export inside ZIP
+    const chatTxt = entries.find((e) => /(^|\/)(_chat|whatsapp chat.*)\.txt$/i.test(e.name))
+      || entries.find((e) => e.name.toLowerCase().endsWith('.txt'));
     if (chatTxt) {
       const text = await chatTxt.getText();
       const mediaMap = new Map();
@@ -63,7 +97,19 @@ export async function parseDroppedFile(file) {
       return parseWhatsApp(text, metaBase, mediaMap);
     }
 
-    throw new Error('Could not find a WhatsApp .txt, Gmail .mbox, or ChatGPT conversations.json inside this ZIP.');
+    throw new Error('Could not find an Apple Health export.xml, WhatsApp .txt, Gmail .mbox, or ChatGPT conversations.json inside this ZIP.');
+  }
+
+  // Standalone Apple Health export.xml (stream directly from File without loading full text in RAM)
+  if (lower.endsWith('.xml')) {
+    const headSample = await file.slice(0, 4096).text();
+    if (/<HealthData\b/i.test(headSample) || /HKQuantityTypeIdentifier/i.test(headSample)) {
+      return parseAppleHealthStream(file.stream(), metaBase, {
+        totalBytes: file.size,
+        ecgEntries: [],
+        onProgress,
+      });
+    }
   }
 
   const text = await file.text();
@@ -82,7 +128,7 @@ export async function parseDroppedFile(file) {
     return parseWhatsApp(text, metaBase);
   }
 
-  throw new Error('Unsupported file format. Drop a WhatsApp .txt/.zip, Gmail Takeout .mbox, or ChatGPT/Claude conversations.json.');
+  throw new Error('Unsupported file format. Drop an Apple Health export.zip/.xml, WhatsApp .txt/.zip, Gmail Takeout .mbox, or ChatGPT/Claude conversations.json.');
 }
 
 function looksLikeWhatsApp(text) {

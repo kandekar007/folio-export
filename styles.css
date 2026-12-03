@@ -2643,3 +2643,359 @@ button, a, input, label {
     flex-wrap: wrap;
   }
 }
+
+/* ================= APPLE HEALTH STREAMING & CLINICAL UI ================= */
+.parse-progress,
+.ws-parse-progress {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-md);
+  background: var(--bg-sheet);
+}
+
+.ws-parse-progress {
+  margin: 0;
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  background: var(--accent-cobalt-tint);
+}
+
+.parse-progress-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.parse-progress-head strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.parse-progress-head span {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.parse-progress-track {
+  height: 6px;
+  width: 100%;
+  background: var(--bg-tray);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.parse-progress-fill {
+  height: 100%;
+  background: var(--accent-cobalt);
+  border-radius: 999px;
+  transition: width 140ms ease;
+}
+
+/* Hero artifact Apple Health summary grid */
+.artifact-health-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.artifact-health-cell {
+  padding: 8px 10px;
+  background: var(--bg-desk);
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-sm);
+}
+
+.artifact-health-cell span {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.artifact-health-cell strong {
+  display: block;
+  font-size: 14px;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Date range quick presets (30d / 90d / 12m / All) */
+.date-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.preset-chip {
+  padding: 5px 6px;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-sm);
+  background: var(--bg-sheet);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.preset-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.preset-chip.is-active {
+  background: var(--ink-primary);
+  border-color: var(--ink-primary);
+  color: #FFFFFF;
+}
+
+/* Workspace Clinical Summary Strip */
+.ws-health-summary {
+  padding: 20px 32px 0;
+  max-width: 820px;
+  margin: 0;
+  width: 100%;
+}
+
+.health-summary-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.health-summary-head strong {
+  font-size: 14px;
+  color: var(--ink-primary);
+}
+
+.health-summary-head span {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.health-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.health-kpi-card {
+  padding: 11px 13px;
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.health-kpi-label {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.health-kpi-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.health-kpi-sub {
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Apple Health Workspace Record Cards */
+.health-card {
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-rule);
+  border-left: 3px solid #6B8196;
+  border-radius: var(--radius-sm);
+  padding: 12px 15px;
+  margin-bottom: 10px;
+}
+
+.health-card.is-bp {
+  border-left-color: #C25E00;
+  background: #FFFDF9;
+}
+
+.health-card.is-ecg {
+  border-left-color: var(--accent-cobalt);
+  background: #F9FBFF;
+}
+
+.health-card.is-workouts {
+  border-left-color: var(--accent-pine);
+}
+
+.health-card.is-bookmarked {
+  box-shadow: inset 0 0 0 1px var(--accent-pine);
+}
+
+.health-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.health-time-meta {
+  white-space: nowrap;
+}
+
+.health-cat-tag,
+.health-status-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-rule);
+  background: var(--bg-tray);
+  color: var(--ink-secondary);
+}
+
+.health-cat-tag.is-ecg {
+  background: var(--accent-cobalt-tint);
+  border-color: rgba(26, 86, 219, 0.25);
+  color: var(--accent-cobalt);
+}
+
+.health-cat-tag.is-workouts {
+  background: var(--accent-pine-tint);
+  border-color: rgba(27, 107, 74, 0.25);
+  color: var(--accent-pine);
+}
+
+.health-status-badge.is-normal {
+  background: var(--accent-pine-tint);
+  border-color: rgba(27, 107, 74, 0.3);
+  color: var(--accent-pine);
+}
+
+.health-status-badge.is-elevated,
+.health-status-badge.is-stage1 {
+  background: #FFF4E5;
+  border-color: #F0C48B;
+  color: #9A4A00;
+}
+
+.health-status-badge.is-stage2 {
+  background: #FDECEC;
+  border-color: #E8A6A6;
+  color: #A61C1C;
+}
+
+.health-metrics-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.health-metrics-row span {
+  font-size: 12.5px;
+  color: var(--ink-primary);
+  background: var(--bg-desk);
+  border: 1px solid var(--border-rule);
+  border-radius: 3px;
+  padding: 3px 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.health-metrics-row b {
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-right: 3px;
+}
+
+.health-source-meta {
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+/* Export Preview Clinical Summary Styles */
+.doc-health-profile {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px solid #D3E0F2;
+  background: #F2F6FC;
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--ink-primary);
+}
+
+.doc-health-summary {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-rule);
+  background: #F8FAFB;
+  border-radius: 3px;
+}
+
+.doc-health-summary-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  border-bottom: 1px solid #DFE6EC;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+
+.doc-health-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+
+.doc-health-lbl {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+.doc-health-val {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.doc-health-sub {
+  font-size: 10.5px;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 760px) {
+  .ws-health-summary {
+    padding: 12px 12px 0;
+  }
+
+  .health-kpi-grid,
+  .doc-health-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .health-kpi-card {
+    padding: 9px 10px;
+  }
+
+  .health-kpi-value {
+    font-size: 14.5px;
+  }
+}
+

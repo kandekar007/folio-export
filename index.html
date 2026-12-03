@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#F5F7F8">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="description" content="Turn WhatsApp .zip/.txt, Gmail Takeout .mbox, and ChatGPT/Claude JSON exports into clean PDFs, CSV, or Markdown right in your browser. Zero uploads.">
-  <meta property="og:title" content="Folio: Turn WhatsApp, Gmail, and ChatGPT exports into clean PDFs">
-  <meta property="og:description" content="Open unreadable WhatsApp ZIPs, Gmail .mbox files, and ChatGPT exports offline in your browser and export clean PDFs without uploading a single byte.">
+  <meta name="description" content="Turn WhatsApp .zip/.txt, Apple Health export.zip/.xml, Gmail Takeout .mbox, and ChatGPT/Claude JSON exports into clean PDFs, CSV, or Markdown right in your browser. Zero uploads.">
+  <meta property="og:title" content="Folio: Turn WhatsApp, Gmail, ChatGPT, and Apple Health exports into clean PDFs">
+  <meta property="og:description" content="Open unreadable WhatsApp ZIPs, Apple Health XML exports, Gmail .mbox files, and ChatGPT archives offline in your browser and export clean PDFs without uploading a single byte.">
   <meta property="og:type" content="website">
-  <title>Folio: Turn WhatsApp, Gmail, and ChatGPT exports into clean PDFs</title>
+  <title>Folio: Turn WhatsApp, Gmail, ChatGPT, and Apple Health exports into clean PDFs</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,9 +46,9 @@
         <section class="hero-section">
           <div class="container hero-grid">
             <div class="hero-left">
-              <h1>Turn WhatsApp, Gmail, and ChatGPT exports into clean PDFs.</h1>
+              <h1>Turn WhatsApp, Gmail, ChatGPT, and Apple Health exports into clean PDFs.</h1>
               <p class="hero-lead">
-                Need old messages for a visa, court filing, job change, or backup, but only got an unreadable ZIP, .mbox, or JSON dump? Drop the file here to search, pick what matters, and save a clean PDF, CSV, or Markdown record without uploading a single byte.
+                Need old messages for a visa or court filing, a doctor summary from Apple Health, or an old backup, but only got an unreadable ZIP, .xml, .mbox, or JSON dump? Drop the file here to search, filter, and save a clean PDF, CSV, or Markdown record without uploading a single byte.
               </p>
 
               <div class="drop-tray" id="drop-tray" tabindex="0" role="button" aria-label="Choose or drop a data export file">
@@ -58,7 +58,7 @@
                     <span class="desktop-only-inline">Drop your export file here</span>
                     <span class="mobile-only-inline">Choose your export file</span>
                   </div>
-                  <div class="drop-tray-sub">WhatsApp .zip or .txt, Gmail Takeout .mbox, or ChatGPT and Claude conversations.json</div>
+                  <div class="drop-tray-sub">WhatsApp .zip or .txt, Apple Health export.zip or .xml, Gmail Takeout .mbox, or ChatGPT and Claude conversations.json</div>
                   <div class="drop-tray-actions">
                     <button type="button" class="btn btn-primary" id="choose-file-btn">Choose file</button>
                     <span class="offline-inline">
@@ -69,12 +69,23 @@
                 </div>
               </div>
 
+              <div id="parse-progress" class="parse-progress" role="status" aria-live="polite" hidden>
+                <div class="parse-progress-head">
+                  <strong id="parse-progress-label">Reading export locally...</strong>
+                  <span id="parse-progress-meta">0%</span>
+                </div>
+                <div class="parse-progress-track">
+                  <div class="parse-progress-fill" id="parse-progress-fill" style="width:0%"></div>
+                </div>
+              </div>
+
               <div id="upload-error" class="inline-error" role="alert" hidden></div>
 
               <div class="sample-strip">
                 <span class="sample-strip-label">Try with a fictional sample first:</span>
                 <div class="sample-links">
                   <button type="button" class="link-btn" data-open-sample="whatsapp">WhatsApp visa chat</button>
+                  <button type="button" class="link-btn" data-open-sample="health">Apple Health doctor summary</button>
                   <button type="button" class="link-btn" data-open-sample="mbox">Gmail .mbox backup</button>
                   <button type="button" class="link-btn" data-open-sample="ai">ChatGPT JSON export</button>
                 </div>
@@ -87,6 +98,7 @@
                 <div class="artifact-topbar">
                   <div class="artifact-format-tabs" role="tablist" aria-label="Preview format">
                     <button type="button" class="tab-chip is-active" role="tab" aria-selected="true" data-preview-format="whatsapp">WhatsApp</button>
+                    <button type="button" class="tab-chip" role="tab" aria-selected="false" data-preview-format="health">Apple Health</button>
                     <button type="button" class="tab-chip" role="tab" aria-selected="false" data-preview-format="mbox">Gmail .mbox</button>
                     <button type="button" class="tab-chip" role="tab" aria-selected="false" data-preview-format="ai">ChatGPT JSON</button>
                   </div>
@@ -117,11 +129,12 @@
           <div class="container">
             <div class="section-head">
               <h2>Why people end up here</h2>
-              <p>Data export buttons satisfy privacy laws, not humans. These three fictional examples match the real reasons people refuse to upload their files to random web converters.</p>
+              <p>Data export buttons satisfy privacy laws, not humans. These four fictional examples match the real reasons people refuse to upload private files to random web converters.</p>
             </div>
 
             <div class="story-tabs" role="tablist" aria-label="User stories">
               <button type="button" class="story-tab is-active" role="tab" aria-selected="true" data-story-tab="whatsapp">Partner visa and court records</button>
+              <button type="button" class="story-tab" role="tab" aria-selected="false" data-story-tab="health">Apple Health doctor summary</button>
               <button type="button" class="story-tab" role="tab" aria-selected="false" data-story-tab="mbox">Old work Gmail Takeout</button>
               <button type="button" class="story-tab" role="tab" aria-selected="false" data-story-tab="ai">Broken ChatGPT JSON export</button>
             </div>
@@ -188,14 +201,14 @@
                 </div>
               </div>
 
-              <div class="ledger-row is-muted" role="listitem">
+              <div class="ledger-row" role="listitem">
                 <div class="ledger-name">
                   <strong>Apple Health</strong>
-                  <code>export.xml</code>
+                  <code>export.zip, export.xml</code>
                 </div>
-                <div class="ledger-desc">Planned next: streaming XML parser that deduplicates Apple Watch and iPhone step counts before exporting CSV.</div>
+                <div class="ledger-desc">Streams multi-hundred-MB exports locally, deduplicates Apple Watch and iPhone steps, pairs blood pressure and ECG logs, and outputs a doctor summary PDF, daily CSV, or AI-ready Markdown.</div>
                 <div class="ledger-action">
-                  <span class="quiet-tag">Next release</span>
+                  <button type="button" class="link-btn" data-open-sample="health">Open sample</button>
                 </div>
               </div>
             </div>
@@ -246,7 +259,7 @@
             <div class="support-card">
               <div class="support-copy">
                 <h2>Free, offline, and built by one developer.</h2>
-                <p>Folio has no accounts, no file size caps, and no watermarks. If it saved you an hour formatting a visa packet, court record, or old backup, consider buying Aditya a coffee to help fund hosting and new parsers like Apple Health.</p>
+                <p>Folio has no accounts, no file size caps, and no watermarks. If it saved you an hour formatting a visa packet, doctor summary, court record, or old backup, consider buying Aditya a coffee to help fund hosting and new offline parsers.</p>
               </div>
               <div class="support-action-col">
                 <a href="https://buymeacoffee.com/adityakandekar" target="_blank" rel="noopener noreferrer" class="btn btn-coffee support-cta">
@@ -313,6 +326,16 @@
         <button type="button" class="link-btn" id="ws-drop-own-btn">Load your own file instead</button>
       </div>
 
+      <div id="ws-parse-progress" class="ws-parse-progress" role="status" aria-live="polite" hidden>
+        <div class="parse-progress-head">
+          <strong id="ws-parse-progress-label">Reading export locally...</strong>
+          <span id="ws-parse-progress-meta">0%</span>
+        </div>
+        <div class="parse-progress-track">
+          <div class="parse-progress-fill" id="ws-parse-progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+
       <div class="ws-body">
         <!-- MOBILE FILTER BACKDROP -->
         <div id="filter-backdrop" class="filter-backdrop" hidden></div>
@@ -327,6 +350,12 @@
 
           <div class="rail-section" id="rail-date-section">
             <div class="rail-heading">Date range</div>
+            <div class="date-presets" id="date-presets" role="group" aria-label="Quick date range" hidden>
+              <button type="button" class="preset-chip" data-date-preset="30d">30d</button>
+              <button type="button" class="preset-chip is-active" data-date-preset="90d">90d</button>
+              <button type="button" class="preset-chip" data-date-preset="12m">12m</button>
+              <button type="button" class="preset-chip" data-date-preset="all">All</button>
+            </div>
             <div class="date-inputs">
               <label class="field-label">
                 <span>From</span>
@@ -385,6 +414,8 @@
             </div>
           </div>
 
+          <div id="ws-health-summary" class="ws-health-summary" hidden></div>
+
           <div class="ws-stream" id="ws-stream" tabindex="0"></div>
         </main>
       </div>
@@ -430,9 +461,13 @@
               <span>Document title</span>
               <input type="text" id="export-doc-title" value="">
             </label>
-            <label class="check-row">
+            <label class="check-row" id="opt-include-images-wrap">
               <input type="checkbox" id="opt-include-images" checked>
               <span>Include inline photos and attachments</span>
+            </label>
+            <label class="check-row" id="opt-health-profile-wrap" hidden>
+              <input type="checkbox" id="opt-health-profile">
+              <span>Include patient profile (age, sex, blood type)</span>
             </label>
             <label class="check-row">
               <input type="checkbox" id="opt-bates-numbers" checked>

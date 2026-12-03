@@ -1,5 +1,6 @@
 import { formatDateKey } from './parsers.js';
 import { generateArchivalPdfBytes } from './pdf.js';
+import { computeHealthSummary } from './apple-health.js';
 
 const activeDownloadUrls = new Set();
 
@@ -94,13 +95,67 @@ export function exportAsPdf(dataset, items, options = {}) {
 }
 
 export function exportAsCsv(dataset, items, options = {}) {
+  const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+  if (dataset.type === 'apple_health') {
+    const hasDailyItems = items.some((i) => i.category === 'vitals');
+    const summary = computeHealthSummary(dataset, items);
+    const base = sanitizeFileBase(stripExt(options.title || dataset.meta.fileName));
+
+    if (hasDailyItems && summary.dailySlice.length > 0) {
+      const headers = [
+        'Date', 'RestingHR_bpm', 'HR_Avg_bpm', 'HR_Min_bpm', 'HR_Max_bpm',
+        'HRV_ms', 'BP_Systolic_mmHg', 'BP_Diastolic_mmHg', 'SpO2_pct',
+        'RespRate_bpm', 'Sleep_hrs', 'Steps', 'Active_kcal', 'Exercise_min',
+        'Weight', 'Weight_Unit', 'Workouts',
+      ];
+      const rows = [headers.map(csvCell).join(',')];
+      for (const d of summary.dailySlice) {
+        rows.push([
+          d.dateKey,
+          d.restingHr ?? '',
+          d.hrAvg ?? '',
+          d.hrMin ?? '',
+          d.hrMax ?? '',
+          d.hrv ?? '',
+          d.bpSys ?? '',
+          d.bpDia ?? '',
+          d.spo2 ?? '',
+          d.respRate ?? '',
+          d.sleepHours ?? '',
+          d.steps ?? '',
+          d.activeKcal ?? '',
+          d.exerciseMin ?? '',
+          d.weight ?? '',
+          d.weight != null ? d.weightUnit : '',
+          d.workoutCount || 0,
+        ].map(csvCell).join(','));
+      }
+      return triggerDownload(`${base}-daily-vitals.csv`, rows.join('\n'), 'text/csv;charset=utf-8');
+    }
+
+    const headers = ['Record', 'Category', 'Date', 'Time', 'Title', 'Source', 'Details'];
+    const rows = [headers.map(csvCell).join(',')];
+    items.forEach((item, idx) => {
+      rows.push([
+        String(idx + 1).padStart(4, '0'),
+        item.categoryLabel || item.category || '',
+        item.dateDisplay,
+        item.timeDisplay,
+        item.sender,
+        item.sourceName || '',
+        item.bodyText,
+      ].map(csvCell).join(','));
+    });
+    return triggerDownload(`${base}-records.csv`, rows.join('\n'), 'text/csv;charset=utf-8');
+  }
+
   const headers = dataset.type === 'mbox'
     ? ['Record', 'Date', 'Time', 'From', 'To', 'Subject', 'Labels', 'Body', 'Attachments']
     : dataset.type === 'ai'
       ? ['Record', 'Thread', 'Date', 'Time', 'Speaker', 'Message']
       : ['Record', 'Date', 'Time', 'Sender', 'Message', 'Attachments'];
 
-  const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
   const rows = [headers.map(csvCell).join(',')];
 
   items.forEach((item, idx) => {
@@ -130,6 +185,94 @@ export function exportAsCsv(dataset, items, options = {}) {
 
 export function exportAsMarkdown(dataset, items, options = {}) {
   const docTitle = options.title || dataset.meta.fileName;
+  const base = sanitizeFileBase(stripExt(options.title || dataset.meta.fileName));
+
+  if (dataset.type === 'apple_health') {
+    const summary = computeHealthSummary(dataset, items);
+    const lines = [
+      `# ${docTitle}`,
+      '',
+      `- Source file: ${dataset.meta.fileName}`,
+      `- Date range: ${summary.startDate || 'N/A'} to ${summary.endDate || 'N/A'} (${summary.daysCount} active days)`,
+      `- Entries included: ${items.length}`,
+      `- Exported locally: ${new Date().toISOString()}`,
+      '',
+    ];
+
+    if (options.includeHealthProfile && dataset.profile) {
+      const p = dataset.profile;
+      const parts = [];
+      if (p.age != null) parts.push(`Age ${p.age} (DOB ${p.dob})`);
+      if (p.sex) parts.push(p.sex);
+      if (p.bloodType) parts.push(`Blood Type ${p.bloodType}`);
+      if (parts.length) {
+        lines.push(`**Patient Profile:** ${parts.join(' | ')}`, '');
+      }
+    }
+
+    lines.push(
+      '## Clinical Summary',
+      '',
+      '| Metric | Value |',
+      '| --- | --- |',
+      `| Resting Heart Rate | ${summary.restingHrAvg != null ? `${summary.restingHrAvg} bpm (${summary.restingHrMin}-${summary.restingHrMax})` : 'No data'} |`,
+      `| Heart Rate Range | ${summary.hrAvg != null ? `${summary.hrMin}-${summary.hrMax} bpm (avg ${summary.hrAvg})` : 'No data'} |`,
+      `| HRV (SDNN) | ${summary.hrvAvg != null ? `${summary.hrvAvg} ms avg` : 'No data'} |`,
+      `| Blood Pressure | ${summary.bpAvgSys != null ? `${summary.bpAvgSys}/${summary.bpAvgDia} mmHg avg (peak ${summary.bpPeakSys}/${summary.bpPeakDia}, ${summary.bpCount} readings)` : 'No data'} |`,
+      `| Blood Oxygen (SpO2) | ${summary.spo2Avg != null ? `${summary.spo2Avg}% avg` : 'No data'} |`,
+      `| Sleep | ${summary.sleepAvg != null ? `${summary.sleepAvg} hrs/night avg` : 'No data'} |`,
+      `| Daily Steps | ${summary.stepsAvg != null ? `${summary.stepsAvg.toLocaleString('en-US')}/day avg` : 'No data'} |`,
+      `| Latest Weight | ${summary.latestWeight != null ? `${summary.latestWeight} ${summary.weightUnit}` : 'No data'} |`,
+      `| Workouts | ${summary.workoutsCount} sessions (${summary.workoutsTotalMin} min) |`,
+      `| Apple Watch ECGs | ${summary.ecgCount} recorded (${summary.ecgAbnormalCount} flagged) |`,
+      ''
+    );
+
+    const notableBp = items.filter((i) => i.category === 'bp');
+    if (notableBp.length) {
+      lines.push('## Blood Pressure Log', '');
+      notableBp.forEach((b) => {
+        lines.push(`- **${b.dateDisplay} ${b.timeDisplay}**: ${b.bodyText}`);
+      });
+      lines.push('');
+    }
+
+    const ecgs = items.filter((i) => i.category === 'ecg');
+    if (ecgs.length) {
+      lines.push('## Apple Watch ECG Recordings', '');
+      ecgs.forEach((e) => {
+        lines.push(`- **${e.dateDisplay} ${e.timeDisplay}**: ${e.bodyText}`);
+      });
+      lines.push('');
+    }
+
+    const workouts = items.filter((i) => i.category === 'workouts');
+    if (workouts.length) {
+      lines.push('## Workouts', '');
+      workouts.forEach((w) => {
+        lines.push(`- **${w.dateDisplay} ${w.timeDisplay}** (${w.sender}): ${w.bodyText}`);
+      });
+      lines.push('');
+    }
+
+    if (summary.dailySlice.length && items.some((i) => i.category === 'vitals')) {
+      lines.push(
+        '## Daily Vitals Table',
+        '',
+        '| Date | RHR | HR Avg | HRV | SpO2 | Sleep | Steps | Weight |',
+        '| --- | --- | --- | --- | --- | --- | --- | --- |'
+      );
+      summary.dailySlice.forEach((d) => {
+        lines.push(
+          `| ${d.dateKey} | ${d.restingHr ?? '-'} | ${d.hrAvg ?? '-'} | ${d.hrv ?? '-'} | ${d.spo2 != null ? `${d.spo2}%` : '-'} | ${d.sleepHours != null ? `${d.sleepHours}h` : '-'} | ${d.steps != null ? d.steps.toLocaleString('en-US') : '-'} | ${d.weight != null ? `${d.weight}${d.weightUnit}` : '-'} |`
+        );
+      });
+      lines.push('');
+    }
+
+    return triggerDownload(`${base}-health-summary.md`, lines.join('\n'), 'text/markdown;charset=utf-8');
+  }
+
   const lines = [
     `# ${docTitle}`,
     '',
@@ -170,15 +313,60 @@ export function exportAsMarkdown(dataset, items, options = {}) {
     }
   });
 
-  const base = sanitizeFileBase(stripExt(options.title || dataset.meta.fileName));
   return triggerDownload(`${base}-export.md`, lines.join('\n'), 'text/markdown;charset=utf-8');
 }
 
 export function buildArchivalDocumentHtml(dataset, items, options = {}) {
-  const { includeImages = true, batesNumbers = true, includeStamp = true, title = dataset.meta.fileName } = options;
+  const {
+    includeImages = true,
+    batesNumbers = true,
+    includeStamp = true,
+    includeHealthProfile = false,
+    title = dataset.meta.fileName,
+  } = options;
   const exportedOn = new Date().toLocaleString('en-US', {
     year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
   });
+
+  const isHealth = dataset.type === 'apple_health';
+  let healthHeaderHtml = '';
+  if (isHealth) {
+    const summary = computeHealthSummary(dataset, items);
+    let profileBar = '';
+    if (includeHealthProfile && dataset.profile) {
+      const p = dataset.profile;
+      const parts = [];
+      if (p.age != null) parts.push(`Age ${p.age} (DOB ${p.dob})`);
+      if (p.sex) parts.push(p.sex);
+      if (p.bloodType) parts.push(`Blood Type ${p.bloodType}`);
+      if (parts.length) {
+        profileBar = `<div class="doc-health-profile"><strong>Patient Profile:</strong> ${escapeHtml(parts.join('  |  '))}</div>`;
+      }
+    }
+
+    const kpis = [
+      ['Resting HR', summary.restingHrAvg != null ? `${summary.restingHrAvg} bpm` : 'No data', summary.restingHrMin != null ? `Range ${summary.restingHrMin}-${summary.restingHrMax}` : ''],
+      ['Blood Pressure', summary.bpAvgSys != null ? `${summary.bpAvgSys}/${summary.bpAvgDia}` : 'No data', summary.bpPeakSys != null ? `Peak ${summary.bpPeakSys}/${summary.bpPeakDia} (${summary.bpCount})` : ''],
+      ['HRV (SDNN)', summary.hrvAvg != null ? `${summary.hrvAvg} ms` : 'No data', summary.spo2Avg != null ? `SpO2 ${summary.spo2Avg}%` : ''],
+      ['Sleep Avg', summary.sleepAvg != null ? `${summary.sleepAvg} hrs` : 'No data', summary.stepsAvg != null ? `${summary.stepsAvg.toLocaleString('en-US')} steps/day` : ''],
+      ['Weight', summary.latestWeight != null ? `${summary.latestWeight} ${summary.weightUnit}` : 'No data', summary.weightDelta != null && Math.abs(summary.weightDelta) >= 0.1 ? `${summary.weightDelta > 0 ? '+' : ''}${summary.weightDelta} ${summary.weightUnit} change` : ''],
+      ['Workouts & ECG', `${summary.workoutsCount} workouts`, summary.ecgCount > 0 ? `${summary.ecgCount} ECGs (${summary.ecgAbnormalCount} flagged)` : `${summary.workoutsTotalMin} min total`],
+    ];
+
+    healthHeaderHtml = `
+      ${profileBar}
+      <section class="doc-health-summary">
+        <div class="doc-health-summary-title">Clinical Summary (${summary.daysCount} active days)</div>
+        <div class="doc-health-grid">
+          ${kpis.map(([lbl, val, sub]) => `
+            <div class="doc-health-cell">
+              <div class="doc-health-lbl">${escapeHtml(lbl)}</div>
+              <div class="doc-health-val">${escapeHtml(val)}</div>
+              ${sub ? `<div class="doc-health-sub">${escapeHtml(sub)}</div>` : ''}
+            </div>`).join('')}
+        </div>
+      </section>`;
+  }
 
   let lastGroup = '';
   let lastTimestamp = null;
@@ -232,11 +420,15 @@ export function buildArchivalDocumentHtml(dataset, items, options = {}) {
         </article>`;
     }
 
-    const self = isPrimaryHighlightSender(item.sender, uniqueSenders);
+    const self = isHealth
+      ? (item.category === 'bp' || item.category === 'ecg')
+      : isPrimaryHighlightSender(item.sender, uniqueSenders);
     const entryClass = self ? 'doc-entry doc-entry-self' : 'doc-entry doc-entry-other';
     const timeLabel = dataset.type === 'whatsapp'
       ? item.timeDisplay
-      : `${item.dateDisplay} ${item.timeDisplay}`;
+      : isHealth && item.category === 'vitals'
+        ? item.dateDisplay
+        : `${item.dateDisplay} ${item.timeDisplay}`;
 
     return `
       ${divider}
@@ -270,10 +462,11 @@ export function buildArchivalDocumentHtml(dataset, items, options = {}) {
       <header class="doc-header">
         <div class="doc-header-main">
           <h1 class="doc-title">${escapeHtml(title)}</h1>
-          <div class="doc-subtitle">${escapeHtml(dataset.typeLabel)} &middot; ${items.length} records</div>
+          <div class="doc-subtitle">${escapeHtml(isHealth ? 'Apple Health Doctor Summary' : dataset.typeLabel)} &middot; ${items.length} ${isHealth ? 'entries' : 'records'}</div>
         </div>
         ${rangeText ? `<div class="doc-range">${escapeHtml(rangeText)}</div>` : ''}
       </header>
+      ${healthHeaderHtml}
       <div class="doc-records">${bodyHtml}</div>
       ${stampHtml}
     </div>`;
@@ -512,6 +705,51 @@ export function buildPrintableHtmlDocument(dataset, items, options = {}) {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     color: #1B6B4A;
     word-break: break-all;
+  }
+  .doc-health-profile {
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border: 1px solid #D3E0F2;
+    background: #F2F6FC;
+    border-radius: 3px;
+    font-size: 11.5px;
+    color: #16212C;
+  }
+  .doc-health-summary {
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border: 1px solid #D0DAE2;
+    background: #F8FAFB;
+    border-radius: 3px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .doc-health-summary-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #16212C;
+    border-bottom: 1px solid #DFE6EC;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .doc-health-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 14px;
+  }
+  .doc-health-lbl {
+    font-size: 10px;
+    color: #526272;
+  }
+  .doc-health-val {
+    font-size: 13px;
+    font-weight: 600;
+    color: #16212C;
+    font-variant-numeric: tabular-nums;
+  }
+  .doc-health-sub {
+    font-size: 10px;
+    color: #5A6B7C;
   }
   @media print {
     body { background: #FFFFFF; padding: 0; }

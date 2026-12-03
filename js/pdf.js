@@ -1,4 +1,5 @@
 import { formatDateKey } from './parsers.js';
+import { computeHealthSummary } from './apple-health.js';
 
 // Pure JavaScript, zero-dependency, offline PDF 1.4 generator for Folio archival records.
 // Uses built-in PDF Type1 fonts (Helvetica, Helvetica-Bold, Helvetica-Oblique, Courier)
@@ -134,6 +135,7 @@ export function generateArchivalPdfBytes(dataset, items, options = {}) {
   const {
     batesNumbers = true,
     includeStamp = true,
+    includeHealthProfile = false,
     title = dataset.meta.fileName,
   } = options;
 
@@ -215,11 +217,74 @@ export function generateArchivalPdfBytes(dataset, items, options = {}) {
   }
 
   const subtitleY = headerStartY - 14 - Math.max(1, titleLines.length) * 20 + 4;
-  drawText(`${dataset.typeLabel}  |  ${items.length} records`, MARGIN_X, subtitleY, 'F1', 9.5, COLOR.muted);
+  const isHealth = dataset.type === 'apple_health';
+  const subtitleText = isHealth
+    ? `Apple Health Doctor Summary  |  ${items.length} entries`
+    : `${dataset.typeLabel}  |  ${items.length} records`;
+  drawText(subtitleText, MARGIN_X, subtitleY, 'F1', 9.5, COLOR.muted);
 
   y = subtitleY - 12;
   drawLine(MARGIN_X, y, PAGE_W - MARGIN_X, y, COLOR.ink, 1.5);
-  y -= 18;
+  y -= 16;
+
+  // ---- Apple Health Clinical Summary Block (Page 1) ----
+  if (isHealth) {
+    const summary = computeHealthSummary(dataset, items);
+
+    if (includeHealthProfile && dataset.profile) {
+      const p = dataset.profile;
+      const parts = [];
+      if (p.age != null) parts.push(`Age: ${p.age} (DOB ${p.dob})`);
+      if (p.sex) parts.push(`Sex: ${p.sex}`);
+      if (p.bloodType) parts.push(`Blood Type: ${p.bloodType}`);
+      if (parts.length) {
+        drawRect(MARGIN_X, y, CONTENT_W, 24, COLOR.selfBg, COLOR.selfBorder, 0.6);
+        drawText(`Patient Profile: ${parts.join('   |   ')}`, MARGIN_X + 10, y - 15, 'F2', 8.8, COLOR.ink);
+        y -= 32;
+      }
+    }
+
+    const metrics = [
+      ['Resting Heart Rate', summary.restingHrAvg != null ? `${summary.restingHrAvg} bpm (${summary.restingHrMin}-${summary.restingHrMax})` : 'No data'],
+      ['Heart Rate Range', summary.hrAvg != null ? `${summary.hrMin}-${summary.hrMax} bpm (avg ${summary.hrAvg})` : 'No data'],
+      ['HRV (SDNN)', summary.hrvAvg != null ? `${summary.hrvAvg} ms avg` : 'No data'],
+      ['Blood Pressure', summary.bpAvgSys != null ? `${summary.bpAvgSys}/${summary.bpAvgDia} mmHg avg (peak ${summary.bpPeakSys}/${summary.bpPeakDia}, n=${summary.bpCount})` : 'No data'],
+      ['Blood Oxygen (SpO2)', summary.spo2Avg != null ? `${summary.spo2Avg}% avg` : 'No data'],
+      ['Sleep Duration', summary.sleepAvg != null ? `${summary.sleepAvg} hrs/night avg` : 'No data'],
+      ['Daily Steps', summary.stepsAvg != null ? `${summary.stepsAvg.toLocaleString('en-US')}/day avg` : 'No data'],
+      ['Weight', summary.latestWeight != null
+        ? `${summary.latestWeight} ${summary.weightUnit}${summary.weightDelta != null && Math.abs(summary.weightDelta) >= 0.1 ? ` (${summary.weightDelta > 0 ? '+' : ''}${summary.weightDelta} ${summary.weightUnit})` : ''}`
+        : 'No data'],
+      ['Workouts', summary.workoutsCount > 0 ? `${summary.workoutsCount} sessions (${summary.workoutsTotalMin} min total)` : 'None in range'],
+      ['Apple Watch ECGs', summary.ecgCount > 0 ? `${summary.ecgCount} recorded (${summary.ecgAbnormalCount} flagged)` : 'None in range'],
+    ];
+
+    const colW = (CONTENT_W - 12) / 2;
+    const rowH = 26;
+    const rowsCount = Math.ceil(metrics.length / 2);
+    const boxH = 24 + rowsCount * rowH + 8;
+    ensureSpace(boxH + 14);
+
+    drawRect(MARGIN_X, y, CONTENT_W, boxH, COLOR.stampBg, COLOR.rule, 0.7);
+    drawText(`Clinical Summary (${summary.daysCount} active days)`, MARGIN_X + 12, y - 15, 'F2', 9.5, COLOR.ink);
+    drawLine(MARGIN_X + 12, y - 21, PAGE_W - MARGIN_X - 12, y - 21, COLOR.ruleSoft, 0.6);
+
+    metrics.forEach(([label, value], i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const cellX = MARGIN_X + 12 + col * (colW + 12);
+      const cellTop = y - 28 - row * rowH;
+      drawText(label, cellX, cellTop - 8, 'F1', 7.8, COLOR.muted);
+      drawText(value, cellX, cellTop - 19, 'F2', 9.2, COLOR.ink);
+    });
+
+    y -= boxH + 16;
+    drawText('Chronological Health Log', MARGIN_X, y - 9, 'F2', 10, COLOR.ink);
+    drawLine(MARGIN_X, y - 14, PAGE_W - MARGIN_X, y - 14, COLOR.rule, 0.75);
+    y -= 24;
+  } else {
+    y -= 2;
+  }
 
   // ---- Records ----
   let lastGroup = '';
@@ -280,10 +345,16 @@ export function generateArchivalPdfBytes(dataset, items, options = {}) {
       ensureSpace(64);
     }
 
-    const self = isPrimaryHighlightSender(item.sender, uniqueSenders);
+    const self = isHealth
+      ? (item.category === 'bp' || item.category === 'ecg')
+      : isPrimaryHighlightSender(item.sender, uniqueSenders);
     const bgColor = isEmail ? COLOR.otherBg : self ? COLOR.selfBg : COLOR.otherBg;
     const borderColor = isEmail ? COLOR.rule : self ? COLOR.selfBorder : COLOR.otherBorder;
-    const barColor = isEmail ? COLOR.ink : self ? COLOR.cobalt : COLOR.slateBar;
+    const barColor = isEmail
+      ? COLOR.ink
+      : isHealth
+        ? (item.category === 'workouts' ? COLOR.pine : self ? COLOR.cobalt : COLOR.slateBar)
+        : self ? COLOR.cobalt : COLOR.slateBar;
 
     const cardTopY = y;
     const drawHeight = Math.min(cardHeight, y - MARGIN_BOTTOM);
@@ -371,7 +442,8 @@ export function generateArchivalPdfBytes(dataset, items, options = {}) {
     drawLine(MARGIN_X, y, PAGE_W - MARGIN_X, y, COLOR.ink, 1.5);
     drawText('Archival Verification Stamp', MARGIN_X + 14, y - 17, 'F2', 9.5, COLOR.ink);
     drawText(`Source file: ${dataset.meta.fileName}`, MARGIN_X + 14, y - 32, 'F1', 8.5, COLOR.muted);
-    drawText(`Source SHA-256: ${dataset.meta.sha256}`, MARGIN_X + 14, y - 46, 'F4', 7.8, COLOR.pine);
+    const shaLabel = dataset.meta.sha256Sampled ? 'Source SHA-256 (sampled head/tail)' : 'Source SHA-256';
+    drawText(`${shaLabel}: ${dataset.meta.sha256}`, MARGIN_X + 14, y - 46, 'F4', 7.8, COLOR.pine);
     drawText(
       `Records exported: ${items.length} of ${dataset.items.length}  |  Generated locally in browser on ${exportedOn}`,
       MARGIN_X + 14,

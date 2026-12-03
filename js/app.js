@@ -1,4 +1,5 @@
 import { parseDroppedFile, formatBytes, formatIsoDate } from './parsers.js';
+import { computeHealthSummary } from './apple-health.js';
 import { STORIES, loadSampleDataset } from './samples.js';
 import {
   escapeHtml,
@@ -22,6 +23,8 @@ const state = {
     sender: 'ALL',
     folder: 'ALL',
     threadId: 'ALL',
+    category: 'ALL',
+    datePreset: '90d',
     dateFrom: '',
     dateTo: '',
     mediaOnly: false,
@@ -87,12 +90,13 @@ let heroSamplesCache = null;
 
 async function ensureHeroPreviewSamples() {
   if (!heroSamplesCache) {
-    const [wa, mbox, ai] = await Promise.all([
+    const [wa, health, mbox, ai] = await Promise.all([
       loadSampleDataset('whatsapp'),
+      loadSampleDataset('health'),
       loadSampleDataset('mbox'),
       loadSampleDataset('ai'),
     ]);
-    heroSamplesCache = { whatsapp: wa, mbox, ai };
+    heroSamplesCache = { whatsapp: wa, health, mbox, ai };
   }
   return heroSamplesCache;
 }
@@ -148,6 +152,36 @@ async function renderHeroArtifact() {
           </div>
           <div class="artifact-msg-text">${escapeHtml(m1.bodyText)}</div>
         </div>
+      </div>`;
+  } else if (fmt === 'health') {
+    const summary = computeHealthSummary(dataset, dataset.items.slice(-90));
+    const notableBp = dataset.items.find((i) => i.category === 'bp' && i.metrics?.sys >= 130);
+    const ecg = dataset.items.find((i) => i.category === 'ecg');
+    bodyEl.innerHTML = `
+      <div class="artifact-clean-doc">
+        <div class="artifact-clean-date">Doctor Summary (Last 90 days)</div>
+        <div class="artifact-health-grid">
+          <div class="artifact-health-cell"><span>Resting HR</span><strong>${summary.restingHrAvg} bpm</strong></div>
+          <div class="artifact-health-cell"><span>Blood Pressure</span><strong>${summary.bpAvgSys}/${summary.bpAvgDia}</strong></div>
+          <div class="artifact-health-cell"><span>Sleep Avg</span><strong>${summary.sleepAvg} hrs</strong></div>
+          <div class="artifact-health-cell"><span>Daily Steps</span><strong>${summary.stepsAvg.toLocaleString('en-US')}</strong></div>
+        </div>
+        ${notableBp ? `
+          <div class="artifact-msg">
+            <div class="artifact-msg-head">
+              <strong>${escapeHtml(notableBp.sender)}</strong>
+              <span>${escapeHtml(notableBp.dateDisplay)}</span>
+            </div>
+            <div class="artifact-msg-text">${escapeHtml(notableBp.bodyText)}</div>
+          </div>` : ''}
+        ${ecg ? `
+          <div class="artifact-msg">
+            <div class="artifact-msg-head">
+              <strong>${escapeHtml(ecg.sender)}</strong>
+              <span>${escapeHtml(ecg.dateDisplay)}</span>
+            </div>
+            <div class="artifact-msg-text">${escapeHtml(ecg.bodyText)}</div>
+          </div>` : ''}
       </div>`;
   } else if (fmt === 'mbox') {
     const email = dataset.items.find((e) => e.subject.includes('Equity')) || dataset.items[0];
@@ -248,13 +282,48 @@ function clearError() {
   uploadError.textContent = '';
 }
 
+function setParseProgress(visible, label = '', pct = 0, meta = '') {
+  const inWorkspace = !workspaceView.hidden;
+  const landingBox = document.getElementById('parse-progress');
+  const wsBox = document.getElementById('ws-parse-progress');
+  if (!visible) {
+    if (landingBox) landingBox.hidden = true;
+    if (wsBox) wsBox.hidden = true;
+    return;
+  }
+  const activeBox = inWorkspace ? wsBox : landingBox;
+  const prefix = inWorkspace ? 'ws-parse-progress' : 'parse-progress';
+  if (activeBox) activeBox.hidden = false;
+  const lblEl = document.getElementById(`${prefix}-label`);
+  const metaEl = document.getElementById(`${prefix}-meta`);
+  const fillEl = document.getElementById(`${prefix}-fill`);
+  if (lblEl) lblEl.textContent = label;
+  if (metaEl) metaEl.textContent = meta || `${Math.round(pct)}%`;
+  if (fillEl) fillEl.style.width = `${Math.max(4, Math.min(100, Math.round(pct)))}%`;
+}
+
 async function handleFile(file) {
   if (!file) return;
   clearError();
+  const isLarge = file.size > 4 * 1024 * 1024 || /\.(zip|xml)$/i.test(file.name || '');
+  if (isLarge) {
+    setParseProgress(true, `Opening ${file.name}...`, 5, formatBytes(file.size));
+  }
   try {
-    const dataset = await parseDroppedFile(file);
+    const dataset = await parseDroppedFile(file, (prog) => {
+      if (!prog) return;
+      if (prog.stage === 'ecg') {
+        setParseProgress(true, `Parsing Apple Watch ECGs (${prog.ecgsParsed || 0})...`, 96, '96%');
+      } else {
+        const pct = prog.totalBytes ? Math.min(95, (prog.bytesRead / prog.totalBytes) * 95) : 50;
+        const countLabel = prog.recordsScanned ? `${prog.recordsScanned.toLocaleString('en-US')} records` : `${Math.round(pct)}%`;
+        setParseProgress(true, `Streaming ${file.name} locally...`, pct, countLabel);
+      }
+    });
+    setParseProgress(false);
     openWorkspace(dataset);
   } catch (err) {
+    setParseProgress(false);
     showError(err.message || 'Could not read that file. Make sure it is a valid export.');
   }
 }
@@ -312,14 +381,39 @@ async function openSample(key) {
 }
 
 // ================= WORKSPACE =================
+function computeHealthDateWindow(dataset, preset) {
+  const minTs = dataset.facets.minDate;
+  const maxTs = dataset.facets.maxDate;
+  if (!maxTs) return { from: '', to: '' };
+  const to = formatIsoDate(maxTs);
+  if (preset === 'all') {
+    return { from: minTs ? formatIsoDate(minTs) : '', to };
+  }
+  const days = preset === '30d' ? 29 : preset === '12m' ? 364 : 89;
+  const targetFrom = maxTs - days * 86400000;
+  const clamped = minTs ? Math.max(minTs, targetFrom) : targetFrom;
+  return { from: formatIsoDate(clamped), to };
+}
+
+function updateDatePresetButtons() {
+  document.querySelectorAll('[data-date-preset]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.datePreset === state.filters.datePreset);
+  });
+}
+
 function resetFiltersForDataset(dataset) {
+  const isHealth = dataset.type === 'apple_health';
+  const healthWindow = isHealth ? computeHealthDateWindow(dataset, '90d') : null;
+
   state.filters = {
     search: '',
     sender: 'ALL',
     folder: 'ALL',
     threadId: dataset.type === 'ai' ? dataset.facets.threads[0]?.id || 'ALL' : 'ALL',
-    dateFrom: dataset.facets.minDate ? formatIsoDate(dataset.facets.minDate) : '',
-    dateTo: dataset.facets.maxDate ? formatIsoDate(dataset.facets.maxDate) : '',
+    category: 'ALL',
+    datePreset: isHealth ? '90d' : 'all',
+    dateFrom: isHealth ? healthWindow.from : (dataset.facets.minDate ? formatIsoDate(dataset.facets.minDate) : ''),
+    dateTo: isHealth ? healthWindow.to : (dataset.facets.maxDate ? formatIsoDate(dataset.facets.maxDate) : ''),
     mediaOnly: false,
     bookmarksOnly: false,
     includeContext: false,
@@ -332,13 +426,18 @@ function resetFiltersForDataset(dataset) {
   document.getElementById('filter-media-only').checked = false;
   document.getElementById('filter-bookmarks-only').checked = false;
   document.getElementById('filter-include-context').checked = false;
-  document.getElementById('filter-media-wrap').hidden = dataset.type === 'ai';
-  document.getElementById('filter-context-wrap').hidden = dataset.type === 'mbox';
+  document.getElementById('filter-media-wrap').hidden = dataset.type === 'ai' || isHealth;
+  document.getElementById('filter-context-wrap').hidden = dataset.type === 'mbox' || isHealth;
+  const presetsEl = document.getElementById('date-presets');
+  if (presetsEl) presetsEl.hidden = !isHealth;
+  updateDatePresetButtons();
 }
 
 function openWorkspace(dataset) {
   state.dataset = dataset;
   resetFiltersForDataset(dataset);
+  const profileCheck = document.getElementById('opt-health-profile');
+  if (profileCheck) profileCheck.checked = false;
 
   landingView.hidden = true;
   workspaceView.hidden = false;
@@ -347,8 +446,9 @@ function openWorkspace(dataset) {
   document.getElementById('ws-filename').textContent = dataset.meta.fileName;
   document.getElementById('ws-type-pill').textContent = dataset.typeLabel;
   document.getElementById('ws-sample-pill').hidden = !dataset.meta.isSample;
-  document.getElementById('ws-count-meta').textContent =
-    `${dataset.items.length} records (${formatBytes(dataset.meta.fileSize)})`;
+  document.getElementById('ws-count-meta').textContent = dataset.type === 'apple_health' && dataset.stats
+    ? `${dataset.stats.recordsScanned.toLocaleString('en-US')} raw records -> ${dataset.items.length} summaries (${formatBytes(dataset.meta.fileSize)})`
+    : `${dataset.items.length} records (${formatBytes(dataset.meta.fileSize)})`;
   document.getElementById('ws-hash-short').textContent = `${dataset.meta.sha256.slice(0, 12)}...`;
 
   const banner = document.getElementById('ws-sample-banner');
@@ -407,13 +507,14 @@ function getFilteredItems() {
     if (ds.type === 'whatsapp' && f.sender !== 'ALL' && item.sender !== f.sender) continue;
     if (ds.type === 'mbox' && f.folder !== 'ALL' && !(item.labels || []).includes(f.folder)) continue;
     if (ds.type === 'ai' && f.threadId !== 'ALL' && item.threadId !== f.threadId) continue;
+    if (ds.type === 'apple_health' && f.category !== 'ALL' && item.category !== f.category) continue;
     if (fromTs && item.timestamp < fromTs) continue;
     if (toTs && item.timestamp > toTs) continue;
     if (f.mediaOnly && (!item.attachments || item.attachments.length === 0)) continue;
     if (f.bookmarksOnly && !item.bookmarked) continue;
 
     if (terms.length > 0) {
-      const hay = `${item.sender} ${item.subject || ''} ${item.threadTitle || ''} ${item.bodyText}`.toLowerCase();
+      const hay = `${item.sender} ${item.categoryLabel || ''} ${item.sourceName || ''} ${item.subject || ''} ${item.threadTitle || ''} ${item.bodyText}`.toLowerCase();
       if (!terms.some((t) => hay.includes(t))) continue;
     }
 
@@ -492,6 +593,21 @@ function renderPrimaryFacets() {
         renderWorkspace();
       });
     });
+  } else if (ds.type === 'apple_health') {
+    const buttons = [
+      `<button type="button" class="facet-btn ${state.filters.category === 'ALL' ? 'is-active' : ''}" data-facet-category="ALL"><span class="facet-title">All health entries</span><span class="facet-count">${ds.items.length}</span></button>`,
+      ...(ds.facets.categories || []).map((c) =>
+        `<button type="button" class="facet-btn ${state.filters.category === c.id ? 'is-active' : ''}" data-facet-category="${escapeHtml(c.id)}"><span class="facet-title">${escapeHtml(c.label)}</span><span class="facet-count">${c.count}</span></button>`
+      ),
+    ];
+    container.innerHTML = `<div class="rail-heading">Health sections</div><div class="facet-list">${buttons.join('')}</div>`;
+    container.querySelectorAll('[data-facet-category]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.filters.category = btn.dataset.facetCategory;
+        state.visibleLimit = 250;
+        renderWorkspace();
+      });
+    });
   } else {
     const buttons = [
       `<button type="button" class="facet-btn ${state.filters.threadId === 'ALL' ? 'is-active' : ''}" data-facet-thread="ALL"><span class="facet-title">All conversations</span><span class="facet-count">${ds.facets.threads.length}</span></button>`,
@@ -565,6 +681,94 @@ function renderMarkdownSimple(raw, query) {
     }
   }
   return html;
+}
+
+function renderHealthSummaryStrip(filteredItems) {
+  const container = document.getElementById('ws-health-summary');
+  if (!container) return;
+  const ds = state.dataset;
+  if (!ds || ds.type !== 'apple_health') {
+    container.hidden = true;
+    container.innerHTML = '';
+    return;
+  }
+
+  const s = computeHealthSummary(ds, filteredItems);
+  const cards = [
+    {
+      label: 'Resting HR',
+      value: s.restingHrAvg != null ? `${s.restingHrAvg} bpm` : 'No data',
+      sub: s.restingHrMin != null ? `Range ${s.restingHrMin}-${s.restingHrMax}` : '',
+    },
+    {
+      label: 'Blood Pressure',
+      value: s.bpAvgSys != null ? `${s.bpAvgSys}/${s.bpAvgDia}` : 'No data',
+      sub: s.bpPeakSys != null ? `Peak ${s.bpPeakSys}/${s.bpPeakDia} (${s.bpCount})` : 'No cuff logs',
+    },
+    {
+      label: 'HRV / SpO2',
+      value: s.hrvAvg != null ? `${s.hrvAvg} ms` : (s.spo2Avg != null ? `${s.spo2Avg}%` : 'No data'),
+      sub: s.hrvAvg != null && s.spo2Avg != null ? `SpO2 ${s.spo2Avg}% avg` : '',
+    },
+    {
+      label: 'Sleep Avg',
+      value: s.sleepAvg != null ? `${s.sleepAvg} hrs` : 'No data',
+      sub: s.stepsAvg != null ? `${s.stepsAvg.toLocaleString('en-US')} steps/day` : '',
+    },
+    {
+      label: 'Weight',
+      value: s.latestWeight != null ? `${s.latestWeight} ${s.weightUnit}` : 'No data',
+      sub: s.weightDelta != null && Math.abs(s.weightDelta) >= 0.1
+        ? `${s.weightDelta > 0 ? '+' : ''}${s.weightDelta} ${s.weightUnit} in range`
+        : '',
+    },
+    {
+      label: 'Workouts & ECG',
+      value: `${s.workoutsCount} workouts`,
+      sub: s.ecgCount > 0
+        ? `${s.ecgCount} ECGs${s.ecgAbnormalCount ? ` (${s.ecgAbnormalCount} flagged)` : ''}`
+        : `${s.workoutsTotalMin} min total`,
+    },
+  ];
+
+  const windowLabel = state.filters.dateFrom && state.filters.dateTo
+    ? `${state.filters.dateFrom} to ${state.filters.dateTo}`
+    : `${s.daysCount} active days`;
+
+  container.hidden = false;
+  container.innerHTML = `
+    <div class="health-summary-head">
+      <strong>Clinical overview</strong>
+      <span>${escapeHtml(windowLabel)} &middot; ${s.daysCount} active days</span>
+    </div>
+    <div class="health-kpi-grid">
+      ${cards.map((c) => `
+        <div class="health-kpi-card">
+          <span class="health-kpi-label">${escapeHtml(c.label)}</span>
+          <strong class="health-kpi-value">${escapeHtml(c.value)}</strong>
+          ${c.sub ? `<span class="health-kpi-sub">${escapeHtml(c.sub)}</span>` : ''}
+        </div>`).join('')}
+    </div>`;
+}
+
+function renderHealthMetricsHtml(item, query) {
+  if (item.category === 'vitals' && item.metrics) {
+    const m = item.metrics;
+    const chips = [];
+    if (m.restingHr != null) chips.push(`<span><b>RHR</b> ${m.restingHr} bpm</span>`);
+    if (m.hrAvg != null) chips.push(`<span><b>HR</b> ${m.hrAvg} (${m.hrMin}-${m.hrMax})</span>`);
+    if (m.hrv != null) chips.push(`<span><b>HRV</b> ${m.hrv} ms</span>`);
+    if (m.bpSys != null && m.bpDia != null) chips.push(`<span><b>BP</b> ${m.bpSys}/${m.bpDia}</span>`);
+    if (m.spo2 != null) chips.push(`<span><b>SpO2</b> ${m.spo2}%</span>`);
+    if (m.sleepHours != null) chips.push(`<span><b>Sleep</b> ${m.sleepHours}h</span>`);
+    if (m.steps != null) chips.push(`<span><b>Steps</b> ${m.steps.toLocaleString('en-US')}</span>`);
+    if (m.activeKcal != null) chips.push(`<span><b>Active</b> ${m.activeKcal} kcal</span>`);
+    if (m.weight != null) chips.push(`<span><b>Weight</b> ${m.weight} ${escapeHtml(m.weightUnit)}</span>`);
+    if (chips.length && !query) {
+      return `<div class="health-metrics-row">${chips.join('')}</div>`;
+    }
+  }
+  return `<div class="item-body">${highlightText(item.bodyText, query)}</div>`;
 }
 
 function renderStream(items) {
@@ -652,6 +856,32 @@ function renderStream(items) {
         ${item.attachments.length ? `<div style="padding:0 16px 14px">${item.attachments.map((a) => `<span class="att-file-chip">Attachment: ${escapeHtml(a.name)}</span>`).join(' ')}</div>` : ''}
       </article>
     `).join('') + loadMoreHtml;
+  } else if (ds.type === 'apple_health') {
+    streamEl.innerHTML = visibleItems.map((item) => {
+      const badgeHtml = item.category === 'bp' && item.metrics?.status
+        ? `<span class="health-status-badge is-${escapeHtml(item.metrics.status.tone)}">${escapeHtml(item.metrics.status.label)}</span>`
+        : item.sender !== item.categoryLabel
+          ? `<span class="health-cat-tag is-${escapeHtml(item.category)}">${escapeHtml(item.categoryLabel)}</span>`
+          : '';
+      const timeMeta = item.category === 'vitals'
+        ? item.dateDisplay
+        : `${item.dateDisplay} at ${item.timeDisplay}`;
+      return `
+        <article class="health-card is-${escapeHtml(item.category)} ${item.bookmarked ? 'is-bookmarked' : ''}" id="record-${escapeHtml(item.id)}">
+          <div class="item-head">
+            <span class="health-card-title">
+              <span class="item-sender">${highlightText(item.sender, q)}</span>
+              ${badgeHtml}
+            </span>
+            <span class="item-head-right">
+              <span class="health-time-meta">${escapeHtml(timeMeta)}</span>
+              <button type="button" class="bookmark-btn ${item.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(item.id)}">${item.bookmarked ? 'Bookmarked' : 'Bookmark'}</button>
+            </span>
+          </div>
+          ${renderHealthMetricsHtml(item, q)}
+          ${item.sourceName ? `<div class="health-source-meta">Source: ${escapeHtml(item.sourceName)}</div>` : ''}
+        </article>`;
+    }).join('') + loadMoreHtml;
   } else {
     let lastThread = '';
     streamEl.innerHTML = visibleItems.map((item) => {
@@ -719,14 +949,17 @@ function updateMobileFilterIndicators() {
   if (state.filters.sender !== 'ALL') activeCount += 1;
   if (state.filters.folder !== 'ALL') activeCount += 1;
   if (state.filters.threadId !== 'ALL') activeCount += 1;
+  if (state.filters.category !== 'ALL') activeCount += 1;
   if (state.filters.mediaOnly) activeCount += 1;
   if (state.filters.bookmarksOnly) activeCount += 1;
   if (state.filters.includeContext) activeCount += 1;
   if (ds.items.length) {
-    const minDate = formatIsoDate(ds.items[0].timestamp);
-    const maxDate = formatIsoDate(ds.items[ds.items.length - 1].timestamp);
-    if (state.filters.dateFrom && state.filters.dateFrom !== minDate) activeCount += 1;
-    if (state.filters.dateTo && state.filters.dateTo !== maxDate) activeCount += 1;
+    const defaultFrom = ds.type === 'apple_health'
+      ? computeHealthDateWindow(ds, '90d').from
+      : formatIsoDate(ds.facets.minDate || ds.items[0].timestamp);
+    const defaultTo = formatIsoDate(ds.facets.maxDate || ds.items[ds.items.length - 1].timestamp);
+    if (state.filters.dateFrom && state.filters.dateFrom !== defaultFrom) activeCount += 1;
+    if (state.filters.dateTo && state.filters.dateTo !== defaultTo) activeCount += 1;
   }
 
   const badge = document.getElementById('ws-filter-badge');
@@ -760,9 +993,26 @@ function renderWorkspace() {
   const filtered = getFilteredItems();
   renderPrimaryFacets();
   renderBookmarksRail();
+  renderHealthSummaryStrip(filtered);
   renderStream(filtered);
   updateMobileFilterIndicators();
 }
+
+document.querySelectorAll('[data-date-preset]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (!state.dataset || state.dataset.type !== 'apple_health') return;
+    const preset = btn.dataset.datePreset;
+    const win = computeHealthDateWindow(state.dataset, preset);
+    state.filters.datePreset = preset;
+    state.filters.dateFrom = win.from;
+    state.filters.dateTo = win.to;
+    document.getElementById('filter-date-from').value = win.from;
+    document.getElementById('filter-date-to').value = win.to;
+    state.visibleLimit = 250;
+    updateDatePresetButtons();
+    renderWorkspace();
+  });
+});
 
 // Workspace filter bindings
 document.getElementById('ws-search-input').addEventListener('input', (e) => {
@@ -778,11 +1028,15 @@ document.getElementById('ws-clear-search-btn').addEventListener('click', () => {
 
 document.getElementById('filter-date-from').addEventListener('change', (e) => {
   state.filters.dateFrom = e.target.value;
+  state.filters.datePreset = 'custom';
+  updateDatePresetButtons();
   renderWorkspace();
 });
 
 document.getElementById('filter-date-to').addEventListener('change', (e) => {
   state.filters.dateTo = e.target.value;
+  state.filters.datePreset = 'custom';
+  updateDatePresetButtons();
   renderWorkspace();
 });
 
@@ -826,6 +1080,7 @@ function getExportOptions() {
   return {
     title: document.getElementById('export-doc-title').value.trim() || state.dataset.meta.fileName,
     includeImages: document.getElementById('opt-include-images').checked,
+    includeHealthProfile: document.getElementById('opt-health-profile')?.checked || false,
     batesNumbers: document.getElementById('opt-bates-numbers').checked,
     includeStamp: document.getElementById('opt-sha-stamp').checked,
   };
@@ -885,10 +1140,26 @@ function openExportDrawer() {
   const filtered = getFilteredItems();
   const bookmarked = state.dataset.items.filter((i) => i.bookmarked);
 
+  const isHealth = state.dataset.type === 'apple_health';
   document.getElementById('export-filtered-count').textContent = String(filtered.length);
   document.getElementById('export-bookmarked-count').textContent = String(bookmarked.length);
   document.getElementById('export-all-count').textContent = String(state.dataset.items.length);
-  document.getElementById('export-doc-title').value = state.dataset.meta.fileName.replace(/\.(zip|txt|mbox|json)$/i, '');
+  document.getElementById('export-doc-title').value = isHealth
+    ? 'Apple Health Doctor Summary'
+    : state.dataset.meta.fileName.replace(/\.(zip|txt|mbox|json|xml)$/i, '');
+
+  const imgWrap = document.getElementById('opt-include-images-wrap');
+  if (imgWrap) imgWrap.hidden = isHealth;
+
+  const profileWrap = document.getElementById('opt-health-profile-wrap');
+  const profileCheck = document.getElementById('opt-health-profile');
+  const hasProfile = isHealth && state.dataset.profile && (state.dataset.profile.age != null || state.dataset.profile.sex || state.dataset.profile.bloodType);
+  if (profileWrap) profileWrap.hidden = !hasProfile;
+  if (profileCheck && !hasProfile) profileCheck.checked = false;
+
+  document.getElementById('do-download-pdf-btn').textContent = isHealth ? 'Download Doctor PDF' : 'Download PDF';
+  document.getElementById('do-csv-btn').textContent = isHealth ? 'Download Daily CSV' : 'Download CSV';
+  document.getElementById('do-md-btn').textContent = isHealth ? 'Download AI Markdown' : 'Download Markdown';
 
   const shareBtn = document.getElementById('do-share-pdf-btn');
   if (shareBtn) shareBtn.hidden = !canSharePdfFiles();
@@ -910,7 +1181,7 @@ document.getElementById('ws-export-btn').addEventListener('click', openExportDra
 document.getElementById('close-export-btn').addEventListener('click', closeExportDrawer);
 exportBackdrop.addEventListener('click', closeExportDrawer);
 
-document.querySelectorAll('input[name="export-scope"], #opt-include-images, #opt-bates-numbers, #opt-sha-stamp').forEach((el) => {
+document.querySelectorAll('input[name="export-scope"], #opt-include-images, #opt-health-profile, #opt-bates-numbers, #opt-sha-stamp').forEach((el) => {
   el.addEventListener('change', () => {
     clearExportStatus();
     renderExportPreview();

@@ -1,4 +1,5 @@
 import { parseWhatsApp, parseMbox, parseAiExportJson, sha256Hex } from './parsers.js';
+import { parseAppleHealthXmlText } from './apple-health.js';
 
 // Crisp inline sample document/photo graphics (generated locally as data URLs so zero network calls happen)
 function makeSvgDataUrl(svg) {
@@ -373,7 +374,138 @@ Attached is your counter-signed 2024 Option Grant Agreement...`,
     ctaLabel: "Open Maya's sample AI export",
     rawSnippet: `[{"id":"conv-postgres-01","title":"Zero-downtime Postgres column rename plan","current_node":"n4","mapping":{"root":{"id":"root","parent":null,"children":["n1"]},"n1":{"parent":"root","message":{"author":{"role":"user"},"content":{"parts":["We have a 90M-row invoices table..."]}}}}}...]`,
   },
+  health: {
+    id: 'health',
+    tabLabel: 'Doctor visit & AI health summary',
+    person: 'Elena',
+    fileName: 'Apple_Health_Export_Elena.zip',
+    headline: '90 days of Apple Health vitals turned into a 2-page doctor summary.',
+    body: 'Before a cardiology follow-up, Elena exported her Apple Health data and got a 640 MB XML dump that crashed Excel. She did not want to upload medical records to a cloud site. Folio stream-parsed export.zip offline in her browser, deduplicated Apple Watch and iPhone steps, paired her blood pressure and ECG logs, and exported both a doctor-ready PDF and a clean daily CSV.',
+    ctaLabel: "Open Elena's sample health export",
+    rawSnippet: `<HealthData locale="en_US">
+  <Me HKCharacteristicTypeIdentifierDateOfBirth="1989-07-14" HKCharacteristicTypeIdentifierBiologicalSex="HKBiologicalSexFemale" HKCharacteristicTypeIdentifierBloodType="HKBloodTypeOPositive"/>
+  <Record type="HKQuantityTypeIdentifierBloodPressureSystolic" sourceName="Omron Cuff" unit="mmHg" startDate="2026-11-12 08:15:00 -0500" value="134"/>
+  <Record type="HKQuantityTypeIdentifierBloodPressureDiastolic" sourceName="Omron Cuff" unit="mmHg" startDate="2026-11-12 08:15:00 -0500" value="86"/>
+  <Record type="HKQuantityTypeIdentifierRestingHeartRate" sourceName="Elena's Apple Watch" unit="count/min" startDate="2026-11-12 07:05:00 -0500" value="62"/>
+</HealthData>`,
+  },
 };
+
+function buildSampleAppleHealthXml() {
+  const lines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<HealthData locale="en_US">',
+    '  <ExportDate value="2026-11-18 09:30:00 -0500"/>',
+    '  <Me HKCharacteristicTypeIdentifierDateOfBirth="1989-07-14" HKCharacteristicTypeIdentifierBiologicalSex="HKBiologicalSexFemale" HKCharacteristicTypeIdentifierBloodType="HKBloodTypeOPositive"/>',
+  ];
+
+  const baseDate = new Date(2026, 7, 1, 12, 0, 0); // Aug 1, 2026 -> 110 days up to Nov 18, 2026
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const fmtDay = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
+  const bpSchedule = [
+    { offset: 14, sys: 122, dia: 78, time: '08:10:00' },
+    { offset: 36, sys: 124, dia: 79, time: '08:22:00' },
+    { offset: 58, sys: 128, dia: 81, time: '08:05:00' },
+    { offset: 74, sys: 134, dia: 86, time: '08:15:00' },
+    { offset: 86, sys: 126, dia: 80, time: '08:18:00' },
+    { offset: 96, sys: 136, dia: 88, time: '20:40:00' },
+    { offset: 103, sys: 123, dia: 79, time: '08:12:00' },
+    { offset: 108, sys: 121, dia: 77, time: '08:09:00' },
+  ];
+  const bpByDay = new Map(bpSchedule.map((b) => [b.offset, b]));
+
+  const workoutTypes = [
+    { type: 'HKWorkoutActivityTypeRunning', dur: 34, dist: 5.4, kcal: 362 },
+    { type: 'HKWorkoutActivityTypeTraditionalStrengthTraining', dur: 45, dist: 0, kcal: 295 },
+    { type: 'HKWorkoutActivityTypeCycling', dur: 48, dist: 16.2, kcal: 418 },
+    { type: 'HKWorkoutActivityTypeWalking', dur: 38, dist: 3.1, kcal: 174 },
+  ];
+
+  for (let i = 0; i < 110; i++) {
+    const d = new Date(baseDate.getTime() + i * 86400000);
+    const prev = new Date(d.getTime() - 86400000);
+    const dayStr = fmtDay(d);
+    const prevStr = fmtDay(prev);
+    const wave = Math.sin(i * 0.42);
+    const rhr = Math.round(62 + wave * 2.5);
+    const hrMin = rhr - 6;
+    const hrAvg = Math.round(73 + wave * 4);
+    const hrMax = Math.round(132 + (i % 4 === 0 ? 28 : 10) + wave * 6);
+    const hrv = Math.round(51 - wave * 6);
+    const spo2 = (0.978 + (i % 3) * 0.004).toFixed(3);
+    const watchSteps = Math.round(8100 + Math.cos(i * 0.55) * 1950 + (i % 7 === 5 ? 2400 : 0));
+    const phoneSteps = Math.round(watchSteps * 0.62); // Intentionally duplicated on iPhone to demonstrate deduplication
+    const kcal = Math.round(460 + (watchSteps - 6000) * 0.055);
+    const sleepMin = Math.round(432 + Math.sin(i * 0.7) * 34); // ~6.6h to 7.8h
+    const wakeMin = (23 * 60 + 20 + sleepMin) % (24 * 60);
+    const wakeHr = Math.floor(wakeMin / 60);
+    const wakeMm = wakeMin % 60;
+
+    lines.push(
+      `  <Record type="HKQuantityTypeIdentifierRestingHeartRate" sourceName="Elena's Apple Watch" unit="count/min" startDate="${dayStr} 07:05:00 -0500" endDate="${dayStr} 07:05:00 -0500" value="${rhr}"/>`,
+      `  <Record type="HKQuantityTypeIdentifierHeartRate" sourceName="Elena's Apple Watch" unit="count/min" startDate="${dayStr} 06:30:00 -0500" endDate="${dayStr} 06:30:00 -0500" value="${hrMin}"/>`,
+      `  <Record type="HKQuantityTypeIdentifierHeartRate" sourceName="Elena's Apple Watch" unit="count/min" startDate="${dayStr} 12:15:00 -0500" endDate="${dayStr} 12:15:00 -0500" value="${hrAvg}"/>`,
+      `  <Record type="HKQuantityTypeIdentifierHeartRate" sourceName="Elena's Apple Watch" unit="count/min" startDate="${dayStr} 18:10:00 -0500" endDate="${dayStr} 18:10:00 -0500" value="${hrMax}"/>`,
+      `  <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" sourceName="Elena's Apple Watch" unit="ms" startDate="${dayStr} 07:10:00 -0500" endDate="${dayStr} 07:10:00 -0500" value="${hrv}"/>`,
+      `  <Record type="HKQuantityTypeIdentifierOxygenSaturation" sourceName="Elena's Apple Watch" unit="%" startDate="${dayStr} 07:15:00 -0500" endDate="${dayStr} 07:15:00 -0500" value="${spo2}"/>`,
+      `  <Record type="HKQuantityTypeIdentifierStepCount" sourceName="Elena's Apple Watch" unit="count" startDate="${dayStr} 08:00:00 -0500" endDate="${dayStr} 21:00:00 -0500" value="${watchSteps}"/>`,
+      `  <Record type="HKQuantityTypeIdentifierStepCount" sourceName="Elena's iPhone" unit="count" startDate="${dayStr} 08:00:00 -0500" endDate="${dayStr} 21:00:00 -0500" value="${phoneSteps}"/>`,
+      `  <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" sourceName="Elena's Apple Watch" unit="kcal" startDate="${dayStr} 08:00:00 -0500" endDate="${dayStr} 21:00:00 -0500" value="${kcal}"/>`,
+      `  <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Elena's Apple Watch" startDate="${prevStr} 23:20:00 -0500" endDate="${dayStr} ${pad2(wakeHr)}:${pad2(wakeMm)}:00 -0500" value="HKCategoryValueSleepAnalysisAsleepCore"/>`
+    );
+
+    if (i % 7 === 0 || i === 109) {
+      const weight = (64.9 - (i / 109) * 1.3 + wave * 0.15).toFixed(1);
+      lines.push(`  <Record type="HKQuantityTypeIdentifierBodyMass" sourceName="Withings Scale" unit="kg" startDate="${dayStr} 07:45:00 -0500" endDate="${dayStr} 07:45:00 -0500" value="${weight}"/>`);
+    }
+
+    const bp = bpByDay.get(i);
+    if (bp) {
+      lines.push(
+        `  <Record type="HKQuantityTypeIdentifierBloodPressureSystolic" sourceName="Omron Cuff" unit="mmHg" startDate="${dayStr} ${bp.time} -0500" endDate="${dayStr} ${bp.time} -0500" value="${bp.sys}"/>`,
+        `  <Record type="HKQuantityTypeIdentifierBloodPressureDiastolic" sourceName="Omron Cuff" unit="mmHg" startDate="${dayStr} ${bp.time} -0500" endDate="${dayStr} ${bp.time} -0500" value="${bp.dia}"/>`
+      );
+    }
+
+    if (i % 9 === 3) {
+      const wt = workoutTypes[(Math.floor(i / 9)) % workoutTypes.length];
+      lines.push(
+        `  <Workout workoutActivityType="${wt.type}" duration="${wt.dur}" durationUnit="min" totalDistance="${wt.dist}" totalDistanceUnit="km" totalEnergyBurned="${wt.kcal}" totalEnergyBurnedUnit="kcal" sourceName="Elena's Apple Watch" startDate="${dayStr} 17:40:00 -0500" endDate="${dayStr} 18:20:00 -0500"/>`
+      );
+    }
+  }
+
+  lines.push('</HealthData>');
+  return lines.join('\n');
+}
+
+const SAMPLE_APPLE_HEALTH_ECGS = [
+  {
+    fileName: 'ecg_2026-10-18.csv',
+    csvText: `Name,Elena Torres
+Date of Birth,1989-07-14
+Recorded Date,2026-10-18 19:24:11 -0500
+Classification,Sinus Rhythm
+Symptoms,None
+Average Heart Rate,65 bpm
+Software Version,2.0
+Device,"Watch7,5"
+Sample Rate,512 Hz`,
+  },
+  {
+    fileName: 'ecg_2026-11-05.csv',
+    csvText: `Name,Elena Torres
+Date of Birth,1989-07-14
+Recorded Date,2026-11-05 20:46:02 -0500
+Classification,Sinus Rhythm
+Symptoms,Rapid or skipping heartbeat
+Average Heart Rate,74 bpm
+Software Version,2.0
+Device,"Watch7,5"
+Sample Rate,512 Hz`,
+  },
+];
 
 export async function loadSampleDataset(key) {
   if (key === 'whatsapp') {
@@ -414,6 +546,29 @@ export async function loadSampleDataset(key) {
     });
     if (dataset.items[0]) dataset.items[0].bookmarked = true;
     if (dataset.items[5]) dataset.items[5].bookmarked = true;
+    return dataset;
+  }
+
+  if (key === 'health') {
+    const xmlStr = buildSampleAppleHealthXml();
+    const sha256 = await sha256Hex(xmlStr);
+    const dataset = await parseAppleHealthXmlText(
+      xmlStr,
+      {
+        fileName: STORIES.health.fileName,
+        fileSize: 671088640, // Realistic 640 MB real-world export.zip scale indicator
+        sha256,
+        loadedAt: Date.now(),
+        isSample: true,
+        sampleNote: 'Fictional 110-day Apple Health sample with Watch/iPhone step deduplication, blood pressure, workouts, and ECGs.',
+      },
+      SAMPLE_APPLE_HEALTH_ECGS
+    );
+    // Pre-bookmark the two elevated BP readings and symptomatic ECG for doctor review
+    dataset.items.forEach((item) => {
+      if (item.category === 'bp' && item.metrics?.sys >= 130) item.bookmarked = true;
+      if (item.category === 'ecg' && item.metrics?.symptoms && item.metrics.symptoms !== 'None') item.bookmarked = true;
+    });
     return dataset;
   }
 
