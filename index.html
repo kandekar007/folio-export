@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' blob: data:; media-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'">
+  <meta name="theme-color" content="#F5F7F8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="Turn WhatsApp .zip/.txt, Gmail Takeout .mbox, and ChatGPT/Claude JSON exports into clean PDFs, CSV, or Markdown right in your browser. Zero uploads.">
+  <meta property="og:title" content="Folio: Turn WhatsApp, Gmail, and ChatGPT exports into clean PDFs">
+  <meta property="og:description" content="Open unreadable WhatsApp ZIPs, Gmail .mbox files, and ChatGPT exports offline in your browser and export clean PDFs without uploading a single byte.">
+  <meta property="og:type" content="website">
+  <title>Folio: Turn WhatsApp, Gmail, and ChatGPT exports into clean PDFs</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- LANDING VIEW -->
+    <div id="landing-view" class="landing-view">
+      <header class="site-header">
+        <div class="container header-inner">
+          <a href="#top" class="brand-mark" aria-label="Folio home">
+            <span class="brand-glyph" aria-hidden="true"></span>
+            <span class="brand-name">Folio</span>
+          </a>
+          <nav class="site-nav" aria-label="Primary">
+            <a href="#stories">Real examples</a>
+            <a href="#formats">Supported files</a>
+            <a href="#verify">Offline test</a>
+          </nav>
+          <div class="network-status" id="landing-network-pill" title="Live browser connectivity state">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-text">Offline ready</span>
+          </div>
+        </div>
+      </header>
+
+      <main id="top">
+        <!-- HERO: LEFT DROP TRAY + RIGHT INTERACTIVE BEFORE/AFTER ARTIFACT -->
+        <section class="hero-section">
+          <div class="container hero-grid">
+            <div class="hero-left">
+              <h1>Turn WhatsApp, Gmail, and ChatGPT exports into clean PDFs.</h1>
+              <p class="hero-lead">
+                Need old messages for a visa, court filing, job change, or backup, but only got an unreadable ZIP, .mbox, or JSON dump? Drop the file here to search, pick what matters, and save a clean PDF, CSV, or Markdown record without uploading a single byte.
+              </p>
+
+              <div class="drop-tray" id="drop-tray" tabindex="0" role="button" aria-label="Choose or drop a data export file">
+                <input type="file" id="file-input" class="sr-only">
+                <div class="drop-tray-inner">
+                  <div class="drop-tray-heading">
+                    <span class="desktop-only-inline">Drop your export file here</span>
+                    <span class="mobile-only-inline">Choose your export file</span>
+                  </div>
+                  <div class="drop-tray-sub">WhatsApp .zip or .txt, Gmail Takeout .mbox, or ChatGPT and Claude conversations.json</div>
+                  <div class="drop-tray-actions">
+                    <button type="button" class="btn btn-primary" id="choose-file-btn">Choose file</button>
+                    <span class="offline-inline">
+                      <span class="status-dot" aria-hidden="true"></span>
+                      <span id="drop-offline-copy">Stays on your device. Turn off Wi-Fi to verify.</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="upload-error" class="inline-error" role="alert" hidden></div>
+
+              <div class="sample-strip">
+                <span class="sample-strip-label">Try with a fictional sample first:</span>
+                <div class="sample-links">
+                  <button type="button" class="link-btn" data-open-sample="whatsapp">WhatsApp visa chat</button>
+                  <button type="button" class="link-btn" data-open-sample="mbox">Gmail .mbox backup</button>
+                  <button type="button" class="link-btn" data-open-sample="ai">ChatGPT JSON export</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT: INTERACTIVE BEFORE / AFTER ARTIFACT -->
+            <div class="hero-right">
+              <div class="artifact-frame" aria-label="Before and after export preview">
+                <div class="artifact-topbar">
+                  <div class="artifact-format-tabs" role="tablist" aria-label="Preview format">
+                    <button type="button" class="tab-chip is-active" role="tab" aria-selected="true" data-preview-format="whatsapp">WhatsApp</button>
+                    <button type="button" class="tab-chip" role="tab" aria-selected="false" data-preview-format="mbox">Gmail .mbox</button>
+                    <button type="button" class="tab-chip" role="tab" aria-selected="false" data-preview-format="ai">ChatGPT JSON</button>
+                  </div>
+                  <div class="artifact-mode-toggle" role="group" aria-label="View raw or clean output">
+                    <button type="button" class="mode-btn" data-preview-mode="raw">Raw export</button>
+                    <button type="button" class="mode-btn is-active" data-preview-mode="clean">Clean record</button>
+                  </div>
+                </div>
+
+                <div class="artifact-filebar">
+                  <code id="artifact-filename">WhatsApp_Chat_Priya_Arjun_2024_2025.zip</code>
+                  <span id="artifact-state-label">Formatted locally</span>
+                </div>
+
+                <div class="artifact-body" id="artifact-body"></div>
+
+                <div class="artifact-footer">
+                  <span class="artifact-hash" id="artifact-hash">SHA-256 verified locally</span>
+                  <button type="button" class="link-btn" id="artifact-open-btn">Open full sample</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STORY SECTION -->
+        <section id="stories" class="stories-section">
+          <div class="container">
+            <div class="section-head">
+              <h2>Why people end up here</h2>
+              <p>Data export buttons satisfy privacy laws, not humans. These three fictional examples match the real reasons people refuse to upload their files to random web converters.</p>
+            </div>
+
+            <div class="story-tabs" role="tablist" aria-label="User stories">
+              <button type="button" class="story-tab is-active" role="tab" aria-selected="true" data-story-tab="whatsapp">Partner visa and court records</button>
+              <button type="button" class="story-tab" role="tab" aria-selected="false" data-story-tab="mbox">Old work Gmail Takeout</button>
+              <button type="button" class="story-tab" role="tab" aria-selected="false" data-story-tab="ai">Broken ChatGPT JSON export</button>
+            </div>
+
+            <div class="story-panel" id="story-panel">
+              <div class="story-copy">
+                <h3 id="story-headline"></h3>
+                <p id="story-body"></p>
+                <div class="story-actions">
+                  <button type="button" class="btn btn-primary" id="story-open-btn"></button>
+                  <span class="story-note">Loads in this tab with sample data. Nothing is stored.</span>
+                </div>
+              </div>
+              <div class="story-raw-box">
+                <div class="story-raw-head">
+                  <span>What the platform actually gave them</span>
+                  <code id="story-filename"></code>
+                </div>
+                <pre id="story-raw-snippet"></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SUPPORTED FORMATS LEDGER -->
+        <section id="formats" class="formats-section">
+          <div class="container">
+            <div class="section-head">
+              <h2>Supported exports</h2>
+              <p>Each parser runs inside your browser with zero file limits and zero watermarks.</p>
+            </div>
+
+            <div class="ledger-table" role="list">
+              <div class="ledger-row" role="listitem">
+                <div class="ledger-name">
+                  <strong>WhatsApp chat</strong>
+                  <code>_chat.txt, Export.zip</code>
+                </div>
+                <div class="ledger-desc">Reads iOS and Android date formats, pairs inline photos from your ZIP, filters by sender or date, and prints stamped PDFs.</div>
+                <div class="ledger-action">
+                  <button type="button" class="link-btn" data-open-sample="whatsapp">Open sample</button>
+                </div>
+              </div>
+
+              <div class="ledger-row" role="listitem">
+                <div class="ledger-name">
+                  <strong>Gmail Takeout</strong>
+                  <code>All mail.mbox</code>
+                </div>
+                <div class="ledger-desc">Restores Gmail labels into folders, searches subjects and bodies without installing Thunderbird, and exports individual emails to PDF or CSV.</div>
+                <div class="ledger-action">
+                  <button type="button" class="link-btn" data-open-sample="mbox">Open sample</button>
+                </div>
+              </div>
+
+              <div class="ledger-row" role="listitem">
+                <div class="ledger-name">
+                  <strong>ChatGPT and Claude</strong>
+                  <code>conversations.json, export.zip</code>
+                </div>
+                <div class="ledger-desc">Walks OpenAI message trees and sharded archives cleanly, formats code blocks, and exports clean Markdown for Obsidian or Notion.</div>
+                <div class="ledger-action">
+                  <button type="button" class="link-btn" data-open-sample="ai">Open sample</button>
+                </div>
+              </div>
+
+              <div class="ledger-row is-muted" role="listitem">
+                <div class="ledger-name">
+                  <strong>Apple Health</strong>
+                  <code>export.xml</code>
+                </div>
+                <div class="ledger-desc">Planned next: streaming XML parser that deduplicates Apple Watch and iPhone step counts before exporting CSV.</div>
+                <div class="ledger-action">
+                  <span class="quiet-tag">Next release</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VERIFY OFFLINE TRUST SECTION -->
+        <section id="verify" class="verify-section">
+          <div class="container verify-grid">
+            <div class="verify-left">
+              <h2>Do not take our word for it. Test it offline.</h2>
+              <p>Anyone can put a privacy badge on a landing page. You can check Folio in five seconds without opening developer tools.</p>
+              <div class="live-check-box" id="live-check-box">
+                <div class="live-check-row">
+                  <span>Current browser network state</span>
+                  <strong id="verify-online-state">Connected (ready to disconnect)</strong>
+                </div>
+                <div class="live-check-row">
+                  <span>Content-Security-Policy</span>
+                  <code>connect-src 'none'</code>
+                </div>
+                <div class="live-check-row">
+                  <span>Uploads sent from this session</span>
+                  <strong class="pine-text">0 bytes</strong>
+                </div>
+              </div>
+            </div>
+
+            <ol class="verify-steps">
+              <li>
+                <strong>Keep this tab open.</strong>
+                <span>Once loaded, the page and every file parser live in browser memory and cache.</span>
+              </li>
+              <li>
+                <strong>Turn on Airplane Mode or switch off Wi-Fi.</strong>
+                <span>The indicator in the top corner switches to confirm your browser is offline.</span>
+              </li>
+              <li>
+                <strong>Drop your file and export your PDF or CSV.</strong>
+                <span>Everything still works identically. Refreshing the tab clears memory completely.</span>
+              </li>
+            </ol>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="container footer-inner">
+          <span>Folio runs strictly inside your browser tab. No accounts, no tracking, no watermarks.</span>
+          <div class="footer-links">
+            <button type="button" class="link-btn" id="footer-open-file">Open a local file</button>
+            <a href="#top">Back to top</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- WORKSPACE VIEW (SHOWN AFTER DROPPING A FILE OR OPENING A SAMPLE) -->
+    <div id="workspace-view" class="workspace-view" hidden>
+      <header class="ws-topbar">
+        <div class="ws-topbar-left">
+          <button type="button" class="btn btn-quiet" id="ws-back-btn">Close file</button>
+          <div class="ws-file-info">
+            <div class="ws-filename-row">
+              <strong id="ws-filename">archive.zip</strong>
+              <span class="ws-type-pill" id="ws-type-pill">WhatsApp chat</span>
+              <span class="ws-sample-pill" id="ws-sample-pill" hidden>Sample archive</span>
+            </div>
+            <div class="ws-meta-sub">
+              <span id="ws-count-meta">0 records</span>
+              <button type="button" class="hash-btn" id="ws-hash-btn" title="Click to copy full SHA-256 hash of the source file">
+                SHA-256: <code id="ws-hash-short">...</code>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ws-topbar-right">
+          <div class="network-status" id="ws-network-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-text">Offline ready</span>
+          </div>
+          <button type="button" class="btn btn-secondary" id="ws-open-another-btn">Open another</button>
+          <button type="button" class="btn btn-primary" id="ws-export-btn">Export</button>
+        </div>
+      </header>
+
+      <div class="ws-sample-banner" id="ws-sample-banner" hidden>
+        <span id="ws-sample-banner-text"></span>
+        <button type="button" class="link-btn" id="ws-drop-own-btn">Load your own file instead</button>
+      </div>
+
+      <div class="ws-body">
+        <!-- MOBILE FILTER BACKDROP -->
+        <div id="filter-backdrop" class="filter-backdrop" hidden></div>
+
+        <!-- LEFT FILTER / FOLDER RAIL (BOTTOM SHEET ON MOBILE) -->
+        <aside class="ws-sidebar" id="ws-sidebar" aria-label="Archive filters">
+          <div class="mobile-sheet-head">
+            <strong>Filters</strong>
+            <button type="button" class="btn btn-quiet btn-sm" id="close-filters-btn">Done</button>
+          </div>
+          <div class="rail-section" id="rail-primary-facets"></div>
+
+          <div class="rail-section" id="rail-date-section">
+            <div class="rail-heading">Date range</div>
+            <div class="date-inputs">
+              <label class="field-label">
+                <span>From</span>
+                <input type="date" id="filter-date-from">
+              </label>
+              <label class="field-label">
+                <span>To</span>
+                <input type="date" id="filter-date-to">
+              </label>
+            </div>
+          </div>
+
+          <div class="rail-section">
+            <div class="rail-heading">Show only</div>
+            <label class="check-row" id="filter-media-wrap">
+              <input type="checkbox" id="filter-media-only">
+              <span>With attachments</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="filter-bookmarks-only">
+              <span>Bookmarked (<span id="bookmark-count">0</span>)</span>
+            </label>
+            <label class="check-row" id="filter-context-wrap">
+              <input type="checkbox" id="filter-include-context">
+              <span>Include nearby replies when searching</span>
+            </label>
+          </div>
+
+          <div class="rail-section" id="rail-bookmarks-list-section">
+            <div class="rail-heading">Bookmarked items</div>
+            <div id="rail-bookmarks-list" class="bookmarks-list"></div>
+          </div>
+
+          <div class="rail-footer">
+            <button type="button" class="link-btn" id="reset-filters-btn">Reset all filters</button>
+            <button type="button" class="btn btn-secondary mobile-only-block" id="ws-mobile-open-another-btn">Open another file</button>
+          </div>
+        </aside>
+
+        <!-- MAIN READING SHEET -->
+        <main class="ws-main">
+          <div class="ws-search-bar">
+            <div class="ws-search-input-row">
+              <input type="search" id="ws-search-input" placeholder="Search inside this archive..." aria-label="Search inside this archive" enterkeyhint="search">
+              <button type="button" class="btn btn-secondary ws-mobile-filter-btn" id="ws-mobile-filters-btn" aria-expanded="false" aria-controls="ws-sidebar">
+                Filters<span class="filter-badge" id="ws-filter-badge" hidden>0</span>
+              </button>
+            </div>
+            <div class="ws-search-meta-row">
+              <span class="search-summary" id="ws-search-summary">Showing all records</span>
+              <div class="ws-search-quick-actions">
+                <button type="button" class="chip-toggle mobile-only-inline-flex" id="ws-quick-bookmarks-btn" aria-pressed="false">Saved (<span id="mobile-bookmark-count">0</span>)</button>
+                <button type="button" class="link-btn" id="ws-clear-search-btn" hidden>Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ws-stream" id="ws-stream" tabindex="0"></div>
+        </main>
+      </div>
+    </div>
+
+    <!-- EXPORT DRAWER -->
+    <div id="export-backdrop" class="drawer-backdrop" hidden></div>
+    <aside id="export-drawer" class="export-drawer" role="dialog" aria-modal="true" aria-labelledby="export-drawer-title" hidden>
+      <div class="drawer-head">
+        <div>
+          <h2 id="export-drawer-title">Export clean record</h2>
+          <p class="drawer-sub">Generated locally in this browser. Zero watermarks.</p>
+        </div>
+        <button type="button" class="btn btn-quiet" id="close-export-btn">Close</button>
+      </div>
+
+      <div class="drawer-mobile-tabs" id="export-mobile-tabs" role="tablist" aria-label="Export view">
+        <button type="button" class="drawer-tab is-active" role="tab" aria-selected="true" data-export-tab="options">Options</button>
+        <button type="button" class="drawer-tab" role="tab" aria-selected="false" data-export-tab="preview">Preview (<span id="mobile-preview-count">0</span>)</button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="drawer-controls">
+          <fieldset class="control-group">
+            <legend>Records to include</legend>
+            <label class="radio-row">
+              <input type="radio" name="export-scope" value="filtered" checked>
+              <span>Current filtered view (<strong id="export-filtered-count">0</strong>)</span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="export-scope" value="bookmarked">
+              <span>Bookmarked items only (<strong id="export-bookmarked-count">0</strong>)</span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="export-scope" value="all">
+              <span>Entire archive (<strong id="export-all-count">0</strong>)</span>
+            </label>
+          </fieldset>
+
+          <fieldset class="control-group">
+            <legend>Record options</legend>
+            <label class="field-label">
+              <span>Document title</span>
+              <input type="text" id="export-doc-title" value="">
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="opt-include-images" checked>
+              <span>Include inline photos and attachments</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="opt-bates-numbers" checked>
+              <span>Add sequential item numbers (ITEM 0001)</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="opt-sha-stamp" checked>
+              <span>Add source filename and SHA-256 verification footer</span>
+            </label>
+          </fieldset>
+
+          <div class="export-actions-stack">
+            <div class="export-primary-row">
+              <button type="button" class="btn btn-primary" id="do-download-pdf-btn">Download PDF</button>
+              <button type="button" class="btn btn-secondary" id="do-share-pdf-btn" hidden>Share PDF</button>
+              <button type="button" class="btn btn-secondary" id="do-print-pdf-btn">Print</button>
+            </div>
+            <div class="export-secondary-row">
+              <button type="button" class="btn btn-secondary" id="do-csv-btn">Download CSV</button>
+              <button type="button" class="btn btn-secondary" id="do-md-btn">Download Markdown</button>
+              <button type="button" class="btn btn-secondary" id="do-html-btn">Download HTML</button>
+            </div>
+            <div id="export-status" class="export-status" role="status" aria-live="polite" hidden></div>
+          </div>
+        </div>
+
+        <div class="drawer-preview-col">
+          <div class="preview-col-head">
+            <span>Print preview</span>
+            <span id="preview-record-count">0 records</span>
+          </div>
+          <div class="preview-paper-wrap" id="export-preview-container"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- DEDICATED PRINT OUTPUT CONTAINER (VISIBLE ONLY DURING WINDOW.PRINT) -->
+    <div id="print-mount" class="print-mount" aria-hidden="true"></div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
