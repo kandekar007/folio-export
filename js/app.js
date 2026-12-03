@@ -72,6 +72,10 @@ function updateOnlineStatus() {
       ? 'You are offline. Everything still works.'
       : 'Runs locally. Disconnect Wi-Fi to verify.';
   }
+  const supportOfflineHint = document.getElementById('support-popup-offline-hint');
+  if (supportOfflineHint) {
+    supportOfflineHint.hidden = !offline;
+  }
 }
 
 window.addEventListener('online', updateOnlineStatus);
@@ -925,6 +929,7 @@ document.getElementById('do-download-pdf-btn').addEventListener('click', () => {
     { label: 'Save PDF', url: result.url, download: result.filename },
     { label: 'Open PDF', url: result.url, newTab: true },
   ]);
+  scheduleSupportPopupAfterExport();
 });
 
 document.getElementById('do-share-pdf-btn')?.addEventListener('click', async () => {
@@ -941,12 +946,14 @@ document.getElementById('do-share-pdf-btn')?.addEventListener('click', async () 
       files: [file],
     });
     showExportStatus(`Shared ${filename} (${formatBytes(blob.size)})`);
+    scheduleSupportPopupAfterExport();
   } catch (err) {
     if (err && err.name === 'AbortError') return;
     const result = exportAsPdf(state.dataset, items, opts);
     showExportStatus(`Share unavailable. Saved locally: ${result.filename}`, [
       { label: 'Save PDF', url: result.url, download: result.filename },
     ]);
+    scheduleSupportPopupAfterExport();
   }
 });
 
@@ -980,6 +987,7 @@ document.getElementById('do-print-pdf-btn').addEventListener('click', async () =
   const cleanup = () => {
     printMount.innerHTML = '';
     window.removeEventListener('afterprint', cleanup);
+    scheduleSupportPopupAfterExport();
   };
   window.addEventListener('afterprint', cleanup);
 
@@ -1000,6 +1008,7 @@ document.getElementById('do-csv-btn').addEventListener('click', () => {
   showExportStatus(`CSV ready: ${result.filename} (${formatBytes(result.sizeBytes)})`, [
     { label: 'Save CSV', url: result.url, download: result.filename },
   ]);
+  scheduleSupportPopupAfterExport();
 });
 
 document.getElementById('do-md-btn').addEventListener('click', () => {
@@ -1012,6 +1021,7 @@ document.getElementById('do-md-btn').addEventListener('click', () => {
   showExportStatus(`Markdown ready: ${result.filename} (${formatBytes(result.sizeBytes)})`, [
     { label: 'Save Markdown', url: result.url, download: result.filename },
   ]);
+  scheduleSupportPopupAfterExport();
 });
 
 document.getElementById('do-html-btn').addEventListener('click', () => {
@@ -1025,11 +1035,126 @@ document.getElementById('do-html-btn').addEventListener('click', () => {
     { label: 'Save HTML', url: result.url, download: result.filename },
     { label: 'Open in tab', url: result.url, newTab: true },
   ]);
+  scheduleSupportPopupAfterExport();
 });
+
+// ================= SUPPORT POPUP =================
+const SUPPORT_DISMISS_KEY = 'folio_support_dismissed_at';
+const SUPPORT_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+const supportPopup = document.getElementById('support-popup');
+const supportPopupTitle = document.getElementById('support-popup-title');
+const supportPopupBody = document.getElementById('support-popup-body');
+let supportDismissedThisSession = false;
+let supportShownThisSession = false;
+let supportExportTimer = null;
+
+function isSupportInCooldown() {
+  try {
+    const raw = localStorage.getItem(SUPPORT_DISMISS_KEY);
+    if (!raw) return false;
+    const ts = Number(raw);
+    return Number.isFinite(ts) && (Date.now() - ts) < SUPPORT_COOLDOWN_MS;
+  } catch {
+    return false;
+  }
+}
+
+function recordSupportDismissal() {
+  supportDismissedThisSession = true;
+  try {
+    localStorage.setItem(SUPPORT_DISMISS_KEY, String(Date.now()));
+  } catch {
+    // Ignore storage restriction errors in private browsing
+  }
+}
+
+function isSupportSectionVisible() {
+  const sec = document.getElementById('support');
+  if (!sec || !landingView || landingView.hidden) return false;
+  const r = sec.getBoundingClientRect();
+  return r.top < window.innerHeight - 40 && r.bottom > 40;
+}
+
+function openSupportPopup({ reason = 'manual', force = false } = {}) {
+  if (!supportPopup) return;
+  if (!force) {
+    if (supportDismissedThisSession) return;
+    if (reason === 'landing' && (supportShownThisSession || isSupportInCooldown() || !landingView || landingView.hidden || isSupportSectionVisible())) return;
+    if (reason === 'export' && isSupportInCooldown()) return;
+  }
+
+  supportPopup.dataset.reason = reason;
+
+  if (reason === 'export') {
+    supportPopupTitle.textContent = 'Record exported cleanly.';
+    supportPopupBody.textContent = 'Folio stays free, offline, and watermark-free. If it saved you time today, consider buying Aditya a coffee.';
+  } else if (reason === 'landing') {
+    supportPopupTitle.textContent = 'Keep Folio free and offline';
+    supportPopupBody.textContent = 'Built by one developer with no paywalls or uploads. If Folio helps you out, you can buy Aditya a coffee.';
+  } else {
+    supportPopupTitle.textContent = 'Support Folio';
+    supportPopupBody.textContent = 'Folio has no accounts, file limits, or watermarks. Buy Aditya a coffee to support hosting and new parsers.';
+  }
+
+  const offlineHint = document.getElementById('support-popup-offline-hint');
+  if (offlineHint) offlineHint.hidden = navigator.onLine;
+
+  supportShownThisSession = true;
+  supportPopup.hidden = false;
+}
+
+function closeSupportPopup(persist = true) {
+  if (!supportPopup) return;
+  supportPopup.hidden = true;
+  if (persist) recordSupportDismissal();
+}
+
+function scheduleSupportPopupAfterExport() {
+  if (supportDismissedThisSession) return;
+  if (supportExportTimer) clearTimeout(supportExportTimer);
+  supportExportTimer = setTimeout(() => {
+    openSupportPopup({ reason: 'export' });
+  }, 700);
+}
+
+document.getElementById('support-popup-close')?.addEventListener('click', () => closeSupportPopup(true));
+document.getElementById('support-popup-dismiss')?.addEventListener('click', () => closeSupportPopup(true));
+document.getElementById('support-popup-cta')?.addEventListener('click', () => closeSupportPopup(true));
+document.getElementById('ws-support-btn')?.addEventListener('click', () => {
+  closeMobileFilters();
+  openSupportPopup({ reason: 'manual', force: true });
+});
+
+// Gentle landing-page popup after visitor explores the page (hides automatically when #support section is visible)
+let landingPopTriggered = false;
+function maybeTriggerLandingSupportPop() {
+  if (landingPopTriggered || supportShownThisSession || supportDismissedThisSession || isSupportInCooldown()) return;
+  if (!landingView || landingView.hidden || isSupportSectionVisible()) return;
+  landingPopTriggered = true;
+  openSupportPopup({ reason: 'landing' });
+}
+
+setTimeout(() => {
+  maybeTriggerLandingSupportPop();
+}, 10000);
+
+window.addEventListener('scroll', () => {
+  if (!landingView || landingView.hidden) return;
+  if (supportPopup && !supportPopup.hidden && supportPopup.dataset.reason === 'landing' && isSupportSectionVisible()) {
+    supportPopup.hidden = true;
+    return;
+  }
+  if (landingPopTriggered) return;
+  const scrolledRatio = window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  if (scrolledRatio >= 0.35 && !isSupportSectionVisible()) {
+    maybeTriggerLandingSupportPop();
+  }
+}, { passive: true });
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    if (!exportDrawer.hidden) closeExportDrawer();
+    if (supportPopup && !supportPopup.hidden) closeSupportPopup(true);
+    else if (!exportDrawer.hidden) closeExportDrawer();
     else if (wsSidebar?.classList.contains('is-open')) closeMobileFilters();
   }
 });

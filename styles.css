@@ -128,6 +128,23 @@ a:hover {
   background: var(--bg-tray);
 }
 
+.btn-coffee {
+  background: #FFDD00;
+  color: #16212C;
+  border-color: #E2C200;
+  text-decoration: none;
+}
+
+.btn-coffee:hover {
+  background: #F4D200;
+  border-color: #CFAF00;
+  text-decoration: none;
+}
+
+.coffee-icon {
+  flex-shrink: 0;
+}
+
 .link-btn {
   background: none;
   border: none;
@@ -790,6 +807,168 @@ a:hover {
 .verify-steps li span {
   color: var(--ink-secondary);
   font-size: 14.5px;
+}
+
+/* Support Section */
+.support-section {
+  padding: 52px 0;
+  background: var(--bg-desk);
+  border-bottom: 1px solid var(--border-rule);
+}
+
+.support-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+  gap: 32px;
+  align-items: center;
+  padding: 28px 32px;
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-rule);
+  border-left: 3px solid #D99B00;
+  border-radius: var(--radius-md);
+}
+
+.support-copy h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.support-copy p {
+  margin: 0;
+  color: var(--ink-secondary);
+  max-width: 56ch;
+}
+
+.support-action-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.support-cta {
+  padding: 11px 18px;
+  font-size: 14.5px;
+}
+
+.support-note {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.rail-support-link {
+  display: inline-block;
+  margin-left: 14px;
+}
+
+/* Support Popup */
+.support-popup {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  width: min(356px, calc(100vw - 32px));
+  z-index: 65;
+  background: var(--bg-sheet);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid #D99B00;
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  box-shadow: 0 12px 32px rgba(22, 33, 44, 0.16);
+  animation: supportPopIn 180ms ease-out;
+}
+
+@keyframes supportPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .support-popup {
+    animation: none;
+  }
+}
+
+.support-popup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.support-popup-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--ink-primary);
+}
+
+.support-popup-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: #FFF6CC;
+  border: 1px solid #EBD46A;
+  color: #6B4F00;
+  flex-shrink: 0;
+}
+
+.support-popup-close {
+  background: transparent;
+  border: none;
+  color: var(--ink-muted);
+  font-size: 20px;
+  line-height: 1;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.support-popup-close:hover {
+  background: var(--bg-tray);
+  color: var(--ink-primary);
+}
+
+.support-popup-body {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.support-popup-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.support-popup-actions .btn-coffee {
+  flex: 1;
+}
+
+.support-popup-offline-hint {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-rule);
+  font-size: 12px;
+  color: var(--ink-muted);
 }
 
 .site-footer {
@@ -1833,7 +2012,8 @@ mark {
   #landing-view,
   #workspace-view,
   #export-drawer,
-  #export-backdrop {
+  #export-backdrop,
+  #support-popup {
     display: none !important;
   }
   #print-mount {
@@ -1864,8 +2044,14 @@ mark {
 @media (max-width: 920px) {
   .hero-grid,
   .story-panel,
-  .verify-grid {
+  .verify-grid,
+  .support-card {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .support-card {
+    padding: 22px 20px;
+    gap: 18px;
   }
 
   .hero-left,
@@ -2106,6 +2292,32 @@ button, a, input, label {
     white-space: nowrap;
     flex-shrink: 0;
     min-height: 40px;
+  }
+
+  .support-section {
+    padding: 36px 0;
+  }
+
+  .support-action-col,
+  .support-cta {
+    width: 100%;
+  }
+
+  .support-popup {
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: auto;
+    padding: 14px 16px;
+  }
+
+  .support-popup-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .support-popup-actions .btn {
+    width: 100%;
   }
 
   /* Compact single-row mobile workspace topbar */

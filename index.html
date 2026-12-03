@@ -32,6 +32,7 @@
             <a href="#stories">Real examples</a>
             <a href="#formats">Supported files</a>
             <a href="#verify">Offline test</a>
+            <a href="#support">Support</a>
           </nav>
           <div class="network-status" id="landing-network-pill" title="Live browser connectivity state">
             <span class="status-dot" aria-hidden="true"></span>
@@ -239,6 +240,30 @@
             </ol>
           </div>
         </section>
+        <!-- SUPPORT THE DEVELOPER SECTION -->
+        <section id="support" class="support-section">
+          <div class="container">
+            <div class="support-card">
+              <div class="support-copy">
+                <h2>Free, offline, and built by one developer.</h2>
+                <p>Folio has no accounts, no file size caps, and no watermarks. If it saved you an hour formatting a visa packet, court record, or old backup, consider buying Aditya a coffee to help fund hosting and new parsers like Apple Health.</p>
+              </div>
+              <div class="support-action-col">
+                <a href="https://buymeacoffee.com/adityakandekar" target="_blank" rel="noopener noreferrer" class="btn btn-coffee support-cta">
+                  <svg class="coffee-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 8h1a4 4 0 0 1 0 8h-1"/>
+                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+                    <line x1="6" y1="2" x2="6" y2="4"/>
+                    <line x1="10" y1="2" x2="10" y2="4"/>
+                    <line x1="14" y1="2" x2="14" y2="4"/>
+                  </svg>
+                  <span>Buy Aditya a coffee</span>
+                </a>
+                <span class="support-note">Opens buymeacoffee.com/adityakandekar in a new tab. Folio itself still makes zero network requests.</span>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
       <footer class="site-footer">
@@ -246,6 +271,7 @@
           <span>Folio runs strictly inside your browser tab. No accounts, no tracking, no watermarks.</span>
           <div class="footer-links">
             <button type="button" class="link-btn" id="footer-open-file">Open a local file</button>
+            <a href="https://buymeacoffee.com/adityakandekar" target="_blank" rel="noopener noreferrer">Buy a coffee</a>
             <a href="#top">Back to top</a>
           </div>
         </div>
@@ -336,6 +362,7 @@
 
           <div class="rail-footer">
             <button type="button" class="link-btn" id="reset-filters-btn">Reset all filters</button>
+            <button type="button" class="link-btn rail-support-link" id="ws-support-btn">Support Folio</button>
             <button type="button" class="btn btn-secondary mobile-only-block" id="ws-mobile-open-another-btn">Open another file</button>
           </div>
         </aside>
@@ -441,6 +468,44 @@
         </div>
       </div>
     </aside>
+
+    <!-- SUPPORT POPUP (FLOATING CARD AFTER EXPORT OR ON EXPLORE) -->
+    <div id="support-popup" class="support-popup" role="dialog" aria-labelledby="support-popup-title" aria-describedby="support-popup-body" hidden>
+      <div class="support-popup-head">
+        <div class="support-popup-title-row">
+          <span class="support-popup-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 8h1a4 4 0 0 1 0 8h-1"/>
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+              <line x1="6" y1="2" x2="6" y2="4"/>
+              <line x1="10" y1="2" x2="10" y2="4"/>
+              <line x1="14" y1="2" x2="14" y2="4"/>
+            </svg>
+          </span>
+          <strong id="support-popup-title">Support Folio</strong>
+        </div>
+        <button type="button" class="support-popup-close" id="support-popup-close" aria-label="Dismiss support message">&times;</button>
+      </div>
+      <p id="support-popup-body" class="support-popup-body">
+        Folio stays free, offline, and watermark-free. If it saved you time today, consider buying Aditya a coffee.
+      </p>
+      <div class="support-popup-actions">
+        <a href="https://buymeacoffee.com/adityakandekar" target="_blank" rel="noopener noreferrer" class="btn btn-coffee" id="support-popup-cta">
+          <svg class="coffee-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 8h1a4 4 0 0 1 0 8h-1"/>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+            <line x1="6" y1="2" x2="6" y2="4"/>
+            <line x1="10" y1="2" x2="10" y2="4"/>
+            <line x1="14" y1="2" x2="14" y2="4"/>
+          </svg>
+          <span>Buy Aditya a coffee</span>
+        </a>
+        <button type="button" class="btn btn-quiet" id="support-popup-dismiss">Not now</button>
+      </div>
+      <div id="support-popup-offline-hint" class="support-popup-offline-hint" hidden>
+        You are offline right now. Reconnect when ready to open buymeacoffee.com/adityakandekar.
+      </div>
+    </div>
 
     <!-- DEDICATED PRINT OUTPUT CONTAINER (VISIBLE ONLY DURING WINDOW.PRINT) -->
     <div id="print-mount" class="print-mount" aria-hidden="true"></div>
