@@ -3369,6 +3369,11 @@ body {
   color: var(--ink-muted);
 }
 
+.hero-intro .hero-no-uploads {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
 .mac-window {
   background: #FFFFFF;
   border: 1px solid rgba(0, 0, 0, 0.11);

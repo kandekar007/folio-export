@@ -139,8 +139,8 @@ function updateOnlineStatus() {
   const dropCopy = document.getElementById('drop-offline-copy');
   if (dropCopy) {
     dropCopy.textContent = offline
-      ? 'You are offline. Everything still works.'
-      : 'Runs locally. Disconnect Wi-Fi to verify.';
+      ? 'Offline. No uploads. Everything still works.'
+      : 'No uploads. Runs locally. Disconnect Wi-Fi to verify.';
   }
   const supportOfflineHint = document.getElementById('support-popup-offline-hint');
   if (supportOfflineHint) {
