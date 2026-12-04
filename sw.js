@@ -1,10 +1,12 @@
-const CACHE_NAME = 'folio-archival-v10';
+const CACHE_NAME = 'folio-archival-v11';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './landing.css',
   './favicon.svg',
+  './favicon.ico',
+  './site.webmanifest',
   './js/zip.js',
   './js/apple-health.js',
   './js/mbox-stream.js',
