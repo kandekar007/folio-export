@@ -158,6 +158,10 @@
                 The main Folio app keeps <code>connect-src 'none'</code> in its Content-Security-Policy. Opening exports, searching, and building PDFs never touch the network.
               </li>
               <li>
+                <strong>No Export button counter (blame Airplane Mode)</strong>
+                We have no idea how many PDFs or CSVs people actually export, and we could not track it even if we wanted to. People flip on Airplane Mode before hitting Export, and our carrier pigeon telemetry is still on the backlog.
+              </li>
+              <li>
                 <strong>One anonymous page-load pixel</strong>
                 Loading foliokit.top requests a 1x1 transparent SVG. No cookies, no localStorage, and no third-party analytics script.
               </li>
