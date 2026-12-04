@@ -4134,6 +4134,28 @@ body {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
 }
 
+.ledger-table {
+  overflow: hidden;
+}
+
+.ledger-row {
+  grid-template-columns: 220px minmax(0, 1fr) 150px;
+  padding: 18px 24px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.065);
+}
+
+.ledger-row:last-child {
+  border-bottom: none;
+}
+
+@media (max-width: 920px) {
+  .ledger-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 20px;
+    gap: 8px;
+  }
+}
+
 .story-raw-box {
   border-radius: 10px;
   overflow: hidden;

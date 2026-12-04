@@ -1,4 +1,4 @@
-const CACHE_NAME = 'folio-archival-v15';
+const CACHE_NAME = 'folio-archival-v16';
 const ASSETS = [
   './',
   './index.html',
