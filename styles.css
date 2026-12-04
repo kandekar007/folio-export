@@ -3361,48 +3361,30 @@ body {
   color: var(--ink-primary);
 }
 
-.hero-intro .hero-no-uploads-line {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  max-width: 100%;
-  margin: 4px auto 14px;
-  padding: 7px 15px;
-  border-radius: 999px;
-  background: #E9F8EE;
-  border: 1px solid rgba(36, 138, 61, 0.26);
-  box-shadow: 0 1px 2px rgba(22, 101, 52, 0.06);
-  color: #166534;
-  font-size: 14.5px;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-}
-
-@media (max-width: 520px) {
-  .hero-intro .hero-no-uploads-line {
-    font-size: 13px;
-    padding: 7px 12px;
-    border-radius: 12px;
-    text-align: left;
-  }
-}
-
-.hero-intro .hero-no-uploads-line strong {
-  font-weight: 600;
-}
-
-.hero-intro .hero-lock-icon {
-  flex: 0 0 auto;
-  color: #248A3D;
-}
-
 .hero-intro .hero-lead {
   margin: 0 auto;
-  max-width: 650px;
-  font-size: 15px;
-  line-height: 1.5;
+  max-width: 670px;
+  font-size: 15.5px;
+  line-height: 1.56;
   color: var(--ink-muted);
+}
+
+.hero-intro .hero-marker {
+  color: var(--ink-primary);
+  font-weight: 600;
+  padding: 0.06em 0.34em 0.09em;
+  margin: 0 0.04em 0 -0.1em;
+  border-radius: 0.8em 0.3em 0.7em 0.35em / 0.25em 0.6em 0.25em 0.55em;
+  background: linear-gradient(
+    104deg,
+    rgba(255, 224, 62, 0.2) 0.9%,
+    rgba(255, 222, 54, 0.82) 3.4%,
+    rgba(255, 232, 92, 0.72) 54%,
+    rgba(255, 218, 48, 0.85) 95.5%,
+    rgba(255, 224, 62, 0.26) 99%
+  );
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .mac-window {
