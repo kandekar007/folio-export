@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://folio-stats.foliokit.workers.dev; object-src 'none'; base-uri 'self'">
+  <meta name="theme-color" content="#F5F7F8">
+  <title>ChatGPT &amp; Claude conversations.json to Markdown &amp; PDF Offline | Folio</title>
+  <meta name="description" content="Convert ChatGPT and Claude conversations.json or export.zip files into clean Markdown for Obsidian and Notion, or printable PDF transcripts right in your browser. Zero uploads.">
+  <link rel="canonical" href="https://foliokit.top/chatgpt-to-markdown/">
+  <meta property="og:site_name" content="Folio">
+  <meta property="og:title" content="ChatGPT &amp; Claude conversations.json to Markdown &amp; PDF Offline | Folio">
+  <meta property="og:description" content="Turn unreadable ChatGPT and Claude conversations.json exports into clean Markdown and PDF transcripts locally in your browser with zero uploads.">
+  <meta property="og:url" content="https://foliokit.top/chatgpt-to-markdown/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://foliokit.top/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Folio offline converter turning private exports into clean PDFs">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ChatGPT &amp; Claude conversations.json to Markdown &amp; PDF Offline | Folio">
+  <meta name="twitter:description" content="Convert ChatGPT and Claude conversations.json or export.zip into clean Markdown for Obsidian/Notion or printable PDFs offline.">
+  <meta name="twitter:image" content="https://foliokit.top/og-preview.png">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../landing.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Folio ChatGPT and Claude to Markdown Converter",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web (Desktop and Mobile Browsers)",
+        "url": "https://foliokit.top/chatgpt-to-markdown/",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Walks ChatGPT mapping trees and sharded conversations.json exports",
+          "Supports Claude data export JSON and ZIP archives",
+          "Exports clean Markdown ready for Obsidian, Notion, or Logseq",
+          "Generates printable PDF, CSV, and standalone HTML transcripts",
+          "Offline execution enforced via Content-Security-Policy connect-src none"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does Folio handle large ChatGPT ZIP exports with sharded JSON files?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Drop the full ChatGPT export .zip or conversations.json file directly into Folio. It walks OpenAI's nested mapping trees and sharded JSON archives locally without crashing your browser."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Folio also work with Claude conversations.json exports?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Folio detects both ChatGPT and Claude export structures automatically, preserving conversation titles, timestamps, user prompts, assistant replies, and code blocks."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I import the exported Markdown straight into Obsidian or Notion?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Folio writes clean Markdown with clear headings, speaker labels, timestamps, and fenced code blocks that paste or drop straight into Obsidian vaults and Notion pages."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why not just open chat.html from the ChatGPT ZIP?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "OpenAI's bundled chat.html often freezes on large histories and gives you no way to filter by topic, export individual threads to Markdown, or print a clean PDF without broken page breaks."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are my private ChatGPT or Claude chats uploaded to a server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Never. Folio sets Content-Security-Policy connect-src 'none' so your prompts and code snippets stay strictly inside your browser tab. You can turn off Wi-Fi before opening your export."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <div class="lp-shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="../" class="brand-mark" aria-label="Folio home">
+          <span class="brand-glyph" aria-hidden="true"></span>
+          <span class="brand-name">Folio</span>
+        </a>
+        <nav class="site-nav" aria-label="Guides">
+          <a href="../whatsapp-to-pdf/">WhatsApp</a>
+          <a href="../apple-health-to-pdf/">Apple Health</a>
+          <a href="../mbox-viewer/">Gmail MBOX</a>
+          <a href="../chatgpt-to-markdown/" class="is-current" aria-current="page">ChatGPT</a>
+          <a href="../stats/">Live stats</a>
+        </nav>
+        <div class="network-status" title="Runs locally in your browser">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">Offline ready</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="lp-subnav" aria-label="Guides mobile">
+      <div class="lp-subnav-inner">
+        <a href="../">Open Folio</a>
+        <a href="../whatsapp-to-pdf/">WhatsApp</a>
+        <a href="../apple-health-to-pdf/">Apple Health</a>
+        <a href="../mbox-viewer/">Gmail MBOX</a>
+        <a href="../chatgpt-to-markdown/" class="is-current" aria-current="page">ChatGPT</a>
+        <a href="../stats/">Stats</a>
+      </div>
+    </nav>
+
+    <main class="lp-main">
+      <section class="lp-hero">
+        <div class="container lp-hero-grid">
+          <div>
+            <div class="lp-eyebrow"><strong>ChatGPT &amp; Claude</strong> <span>conversations.json &amp; .zip</span></div>
+            <h1>Convert ChatGPT and Claude JSON exports to Markdown and PDF.</h1>
+            <p class="lp-lead">
+              ChatGPT's <code>conversations.json</code> nests every reply inside a brittle UUID graph, and the bundled <code>chat.html</code> freezes on big histories. Drop your ChatGPT or Claude export into Folio to search threads locally and save clean Markdown for Obsidian or Notion, or printable PDF transcripts.
+            </p>
+            <div class="lp-cta-row">
+              <a href="../?intent=chatgpt-to-markdown" class="btn btn-primary">Open your file in Folio</a>
+              <a href="../?sample=ai" class="btn btn-secondary">Try sample archive</a>
+            </div>
+            <div class="lp-trust-line">
+              <span class="lp-trust-item"><span class="status-dot" aria-hidden="true"></span><code>connect-src 'none'</code></span>
+              <span class="lp-trust-item">Obsidian &amp; Notion ready</span>
+              <span class="lp-trust-item">Zero uploads</span>
+            </div>
+          </div>
+
+          <div class="lp-preview-card" aria-label="Before and after ChatGPT to Markdown preview">
+            <div class="lp-preview-bar">
+              <span>chatgpt_export_2025.zip / conversations.json</span>
+              <span class="lp-preview-tag">MD / PDF</span>
+            </div>
+            <div class="lp-preview-raw">
+              <span class="lp-preview-raw-label">Raw conversations.json node tree</span>
+              <pre>{"mapping":{"aaa-4f2":{"parent":"root","message":{"author":{"role":"assistant"},
+"content":{"parts":["Use `CREATE INDEX CONCURRENTLY` to avoid write locks."]}}}}}</pre>
+            </div>
+            <div class="lp-preview-clean">
+              <div class="lp-preview-clean-head">
+                <strong>Postgres Zero-Downtime Migration</strong>
+                <span>MARKDOWN / PDF</span>
+              </div>
+              <div class="lp-preview-item">
+                <div class="lp-preview-meta">
+                  <strong>You</strong>
+                  <span>18 Nov 2025 · 21:14</span>
+                </div>
+                <div class="lp-preview-text">How do I add an index on a 40M-row table without locking writes?</div>
+              </div>
+              <div class="lp-preview-item">
+                <div class="lp-preview-meta">
+                  <strong>Assistant</strong>
+                  <span>18 Nov 2025 · 21:14</span>
+                </div>
+                <div class="lp-preview-text">Use <code>CREATE INDEX CONCURRENTLY</code> so Postgres builds the index without blocking reads or writes.</div>
+              </div>
+            </div>
+            <div class="lp-preview-foot">
+              <span>Clean fenced code blocks preserved</span>
+              <span>0 bytes uploaded</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section lp-section-paper">
+        <div class="container">
+          <div class="lp-section-head">
+            <h2>How to export your chats from ChatGPT or Claude</h2>
+            <p>Both platforms email you a ZIP archive containing <code>conversations.json</code>.</p>
+          </div>
+          <ol class="lp-steps-grid">
+            <li class="lp-step-card">
+              <span class="lp-step-num">1</span>
+              <h3>Open Data Controls or Privacy</h3>
+              <p>In <strong>ChatGPT</strong>, open Settings and go to <strong>Data Controls</strong>. In <strong>Claude</strong>, open Settings and go to <strong>Privacy</strong>.</p>
+            </li>
+            <li class="lp-step-card">
+              <span class="lp-step-num">2</span>
+              <h3>Request and download your export</h3>
+              <p>Click <strong>Export data</strong> and confirm. Download the ZIP file from the email link when it arrives.</p>
+            </li>
+            <li class="lp-step-card">
+              <span class="lp-step-num">3</span>
+              <h3>Drop the ZIP or JSON into Folio</h3>
+              <p>Drop the entire <code>.zip</code> or the extracted <code>conversations.json</code> into Folio to browse threads, filter by keyword, and save Markdown or PDF.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="lp-section">
+        <div class="container">
+          <div class="lp-section-head">
+            <h2>What Folio outputs from AI chat archives</h2>
+            <p>Turn buried prompts, research threads, and code snippets into durable files you own.</p>
+          </div>
+          <div class="lp-outputs-grid">
+            <article class="lp-output-card">
+              <div class="lp-output-head">
+                <h3>Clean Markdown for Obsidian and Notion</h3>
+                <span class="lp-format-chip">MARKDOWN</span>
+              </div>
+              <p>Linearizes OpenAI mapping graphs and Claude message lists into clean headings, timestamps, speaker labels, and intact fenced code blocks.</p>
+            </article>
+            <article class="lp-output-card">
+              <div class="lp-output-head">
+                <h3>Readable PDF transcripts</h3>
+                <span class="lp-format-chip">PDF</span>
+              </div>
+              <p>Export selected conversations or research notes into cleanly typeset PDF documents with optional item numbering and a local SHA-256 verification footer.</p>
+            </article>
+            <article class="lp-output-card">
+              <div class="lp-output-head">
+                <h3>Instant local full-text search</h3>
+                <span class="lp-format-chip">SEARCH</span>
+              </div>
+              <p>Find a prompt or snippet from 18 months ago across hundreds of conversations, filter by date or thread title, and bookmark only the replies worth keeping.</p>
+            </article>
+            <article class="lp-output-card">
+              <div class="lp-output-head">
+                <h3>CSV and standalone HTML archives</h3>
+                <span class="lp-format-chip">CSV / HTML</span>
+              </div>
+              <p>Need structured rows for analysis or a single offline HTML file to share with a teammate? Export the same filtered view to CSV or HTML in one click.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section">
+        <div class="container">
+          <div class="lp-verify-box">
+            <div class="lp-verify-copy">
+              <h2>Verify it offline in 5 seconds</h2>
+              <p>AI chats often contain proprietary code, drafts, health questions, and private journals. Prove Folio never transmits your archive before opening it.</p>
+              <div class="lp-verify-facts">
+                <div class="lp-verify-row">
+                  <span>Content-Security-Policy</span>
+                  <code>connect-src 'none'</code>
+                </div>
+                <div class="lp-verify-row">
+                  <span>Prompts uploaded</span>
+                  <strong>0 bytes</strong>
+                </div>
+                <div class="lp-verify-row">
+                  <span>Account or API key</span>
+                  <strong>Not needed</strong>
+                </div>
+              </div>
+            </div>
+            <ol class="lp-verify-list">
+              <li>
+                <strong>Open Folio and keep the tab open.</strong>
+                <span>The ZIP reader, JSON tree walker, and Markdown/PDF exporters run inside your browser.</span>
+              </li>
+              <li>
+                <strong>Turn on Airplane Mode or switch off Wi-Fi.</strong>
+                <span>The status badge in the top corner confirms your tab is disconnected.</span>
+              </li>
+              <li>
+                <strong>Drop conversations.json and download Markdown or PDF.</strong>
+                <span>Everything runs identically offline and clears from memory when you close or refresh the tab.</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section lp-section-paper">
+        <div class="container">
+          <div class="lp-section-head">
+            <h2>Frequently asked questions</h2>
+            <p>Details on ChatGPT sharded exports, Claude JSON files, and Markdown formatting.</p>
+          </div>
+          <div class="lp-faq-list">
+            <article class="lp-faq-item">
+              <h3>Does Folio handle large ChatGPT ZIP exports with sharded JSON files?</h3>
+              <p>Yes. Drop the full ChatGPT export <code>.zip</code> or <code>conversations.json</code> file directly into Folio. It walks OpenAI's nested mapping trees and sharded JSON archives locally without crashing your browser.</p>
+            </article>
+            <article class="lp-faq-item">
+              <h3>Does Folio also work with Claude conversations.json exports?</h3>
+              <p>Yes. Folio detects both ChatGPT and Claude export structures automatically, preserving conversation titles, timestamps, user prompts, assistant replies, and code blocks.</p>
+            </article>
+            <article class="lp-faq-item">
+              <h3>Can I import the exported Markdown straight into Obsidian or Notion?</h3>
+              <p>Yes. Folio writes clean Markdown with clear headings, speaker labels, timestamps, and fenced code blocks that paste or drop straight into Obsidian vaults and Notion pages.</p>
+            </article>
+            <article class="lp-faq-item">
+              <h3>Why not just open chat.html from the ChatGPT ZIP?</h3>
+              <p>OpenAI's bundled <code>chat.html</code> often freezes on large histories and gives you no way to filter by topic, export individual threads to Markdown, or print a clean PDF without broken page breaks.</p>
+            </article>
+            <article class="lp-faq-item">
+              <h3>Are my private ChatGPT or Claude chats uploaded to a server?</h3>
+              <p>Never. Folio sets Content-Security-Policy <code>connect-src 'none'</code> so your prompts and code snippets stay strictly inside your browser tab. You can turn off Wi-Fi before opening your export.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-bottom-cta">
+        <div class="container">
+          <div class="lp-bottom-card">
+            <div>
+              <h2>Ready to convert your ChatGPT or Claude archive?</h2>
+              <p>Export clean Markdown or PDF transcripts locally with zero accounts and zero watermarks.</p>
+            </div>
+            <div class="lp-cta-row" style="margin-bottom:0;">
+              <a href="../?intent=chatgpt-to-markdown" class="btn btn-primary">Open your file in Folio</a>
+              <a href="../?sample=ai" class="btn btn-secondary">Try sample archive</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="lp-footer">
+      <div class="container lp-footer-inner">
+        <span class="lp-footer-note">Folio runs strictly inside your browser tab. No accounts, no uploads, no watermarks.</span>
+        <div class="lp-footer-links">
+          <a href="../">Open Folio</a>
+          <a href="../whatsapp-to-pdf/">WhatsApp to PDF</a>
+          <a href="../apple-health-to-pdf/">Apple Health to PDF</a>
+          <a href="../mbox-viewer/">Gmail MBOX viewer</a>
+          <a href="../chatgpt-to-markdown/">ChatGPT to Markdown</a>
+          <a href="../stats/">Live stats</a>
+          <a href="https://buymeacoffee.com/adityakandekar" target="_blank" rel="noopener noreferrer">Buy a coffee</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <img src="https://folio-stats.foliokit.workers.dev/p.svg" alt="" width="1" height="1" decoding="async" referrerpolicy="origin" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+</body>
+</html>

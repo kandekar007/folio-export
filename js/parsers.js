@@ -1,5 +1,14 @@
 import { readZipEntries, guessMime } from './zip.js';
 import { parseAppleHealthStream } from './apple-health.js';
+import { parseMboxStream, parseMboxText } from './mbox-stream.js';
+import {
+  isMetaDmJson,
+  parseMetaDmJson,
+  isTelegramJson,
+  parseTelegramJson,
+  isAndroidSmsXml,
+  parseAndroidSmsXml,
+} from './social-parsers.js';
 
 const LARGE_HASH_THRESHOLD = 32 * 1024 * 1024; // 32 MB
 
@@ -53,6 +62,18 @@ export async function parseDroppedFile(file, onProgress = null) {
   if (lower.endsWith('.zip')) {
     const entries = await readZipEntries(file);
 
+    const buildZipMediaMap = (excludeSet = new Set()) => {
+      const mediaMap = new Map();
+      for (const entry of entries) {
+        if (excludeSet.has(entry)) continue;
+        mediaMap.set(entry.name.toLowerCase(), entry);
+        if (!mediaMap.has(entry.baseName.toLowerCase())) {
+          mediaMap.set(entry.baseName.toLowerCase(), entry);
+        }
+      }
+      return mediaMap;
+    };
+
     // 1) Check for Apple Health export inside ZIP (must check before generic .txt fallback)
     const appleHealthXml = entries.find((e) => /(^|\/)apple_health_export\/export\.xml$/i.test(e.name))
       || entries.find((e) => /(^|\/)export\.xml$/i.test(e.name));
@@ -77,14 +98,58 @@ export async function parseDroppedFile(file, onProgress = null) {
       return parseAiExportJson(merged, metaBase);
     }
 
-    // 3) Check for Gmail Takeout .mbox
-    const mboxEntry = entries.find((e) => e.name.toLowerCase().endsWith('.mbox'));
-    if (mboxEntry) {
-      const text = await mboxEntry.getText();
-      return parseMbox(text, metaBase);
+    // 3) Check for Telegram Desktop result.json inside ZIP
+    const telegramJson = entries.find((e) => /(^|\/)result\.json$/i.test(e.name));
+    if (telegramJson) {
+      try {
+        const parsed = JSON.parse(await telegramJson.getText());
+        if (isTelegramJson(parsed)) {
+          return parseTelegramJson(parsed, metaBase, buildZipMediaMap(new Set([telegramJson])));
+        }
+      } catch {
+        // Fall through to other ZIP checks
+      }
     }
 
-    // 4) Check for WhatsApp export inside ZIP
+    // 4) Check for Instagram / Facebook DM message_*.json inside ZIP
+    const metaJsonEntries = entries.filter((e) => /(^|\/)message(_\d+)?\.json$/i.test(e.name));
+    if (metaJsonEntries.length > 0) {
+      const filesOrObjects = [];
+      for (const entry of metaJsonEntries) {
+        try {
+          const parsed = JSON.parse(await entry.getText());
+          if (isMetaDmJson(parsed)) {
+            filesOrObjects.push({ threadPath: entry.name, data: parsed });
+          }
+        } catch {
+          // Skip malformed JSON fragments
+        }
+      }
+      if (filesOrObjects.length > 0) {
+        return parseMetaDmJson(filesOrObjects, metaBase, buildZipMediaMap(new Set(metaJsonEntries)));
+      }
+    }
+
+    // 5) Check for Gmail Takeout .mbox inside ZIP (streamed to handle multi-GB archives)
+    const mboxEntry = entries.find((e) => e.name.toLowerCase().endsWith('.mbox'));
+    if (mboxEntry) {
+      const stream = await mboxEntry.getStream();
+      return parseMboxStream(stream, metaBase, {
+        totalBytes: mboxEntry.uncompressedSize || file.size,
+        onProgress,
+      });
+    }
+
+    // 6) Check for Android SMS Backup & Restore XML inside ZIP
+    const smsXmlEntry = entries.find((e) => e.name.toLowerCase().endsWith('.xml'));
+    if (smsXmlEntry) {
+      const xmlText = await smsXmlEntry.getText();
+      if (isAndroidSmsXml(xmlText.slice(0, 4096))) {
+        return parseAndroidSmsXml(xmlText, metaBase);
+      }
+    }
+
+    // 7) Check for WhatsApp export inside ZIP
     const chatTxt = entries.find((e) => /(^|\/)(_chat|whatsapp chat.*)\.txt$/i.test(e.name))
       || entries.find((e) => e.name.toLowerCase().endsWith('.txt'));
     if (chatTxt) {
@@ -97,10 +162,10 @@ export async function parseDroppedFile(file, onProgress = null) {
       return parseWhatsApp(text, metaBase, mediaMap);
     }
 
-    throw new Error('Could not find an Apple Health export.xml, WhatsApp .txt, Gmail .mbox, or ChatGPT conversations.json inside this ZIP.');
+    throw new Error('Could not find a supported export (WhatsApp, Apple Health, Gmail MBOX, ChatGPT/Claude, Instagram/Facebook DM, Telegram, or Android SMS) inside this ZIP.');
   }
 
-  // Standalone Apple Health export.xml (stream directly from File without loading full text in RAM)
+  // Standalone XML: Apple Health (streamed) or Android SMS Backup & Restore
   if (lower.endsWith('.xml')) {
     const headSample = await file.slice(0, 4096).text();
     if (/<HealthData\b/i.test(headSample) || /HKQuantityTypeIdentifier/i.test(headSample)) {
@@ -110,15 +175,27 @@ export async function parseDroppedFile(file, onProgress = null) {
         onProgress,
       });
     }
+    if (isAndroidSmsXml(headSample)) {
+      const xmlText = await file.text();
+      return parseAndroidSmsXml(xmlText, metaBase);
+    }
+  }
+
+  // Standalone .mbox: check header before loading file.text() so 1-4 GB Takeout files stream cleanly
+  const headPeek = await file.slice(0, 1024).text();
+  if (lower.endsWith('.mbox') || /^From \S+ /m.test(headPeek)) {
+    return parseMboxStream(file.stream(), metaBase, {
+      totalBytes: file.size,
+      onProgress,
+    });
   }
 
   const text = await file.text();
-  if (lower.endsWith('.mbox') || /^From \S+ /m.test(text.slice(0, 500))) {
-    return parseMbox(text, metaBase);
-  }
   if (lower.endsWith('.json') || text.trim().startsWith('[') || text.trim().startsWith('{')) {
     try {
       const parsed = JSON.parse(text);
+      if (isMetaDmJson(parsed)) return parseMetaDmJson(parsed, metaBase);
+      if (isTelegramJson(parsed)) return parseTelegramJson(parsed, metaBase);
       return parseAiExportJson(parsed, metaBase);
     } catch {
       // Fall through to WhatsApp check
@@ -128,7 +205,7 @@ export async function parseDroppedFile(file, onProgress = null) {
     return parseWhatsApp(text, metaBase);
   }
 
-  throw new Error('Unsupported file format. Drop an Apple Health export.zip/.xml, WhatsApp .txt/.zip, Gmail Takeout .mbox, or ChatGPT/Claude conversations.json.');
+  throw new Error('Unsupported file format. Drop a WhatsApp .zip/.txt, Apple Health export.zip/.xml, Gmail .mbox, ChatGPT/Claude JSON, Instagram/Facebook DM JSON, Telegram result.json, or Android SMS XML.');
 }
 
 function looksLikeWhatsApp(text) {

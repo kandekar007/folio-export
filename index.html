@@ -7,11 +7,40 @@
   <meta name="theme-color" content="#F5F7F8">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="description" content="Turn WhatsApp .zip/.txt, Apple Health export.zip/.xml, Gmail Takeout .mbox, and ChatGPT/Claude JSON exports into clean PDFs, CSV, or Markdown right in your browser. Zero uploads.">
-  <meta property="og:title" content="Folio: Turn WhatsApp, Gmail, ChatGPT, and Apple Health exports into clean PDFs">
-  <meta property="og:description" content="Open unreadable WhatsApp ZIPs, Apple Health XML exports, Gmail .mbox files, and ChatGPT archives offline in your browser and export clean PDFs without uploading a single byte.">
+  <meta name="description" content="Turn WhatsApp .zip/.txt, Apple Health export.zip/.xml, Gmail Takeout .mbox, ChatGPT/Claude JSON, Instagram/Facebook DMs, Telegram JSON, and Android SMS XML into clean PDFs, CSV, or Markdown right in your browser. Zero uploads.">
+  <link rel="canonical" href="https://foliokit.top/">
+  <meta property="og:title" content="Folio: Turn private data exports into clean PDFs. Offline.">
+  <meta property="og:description" content="Open WhatsApp ZIPs, Apple Health XML, multi-GB Gmail MBOX, ChatGPT JSON, Instagram/Facebook DMs, Telegram, and Android SMS offline in your browser. Zero uploads, zero watermarks.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://foliokit.top/">
+  <meta property="og:site_name" content="Folio">
+  <meta property="og:image" content="https://foliokit.top/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Folio turning raw WhatsApp, Apple Health, Gmail MBOX, and ChatGPT exports into clean PDFs offline">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Folio: Turn private data exports into clean PDFs. Offline.">
+  <meta name="twitter:description" content="Convert WhatsApp, Apple Health, Gmail MBOX, ChatGPT, Instagram DMs, Telegram, and Android SMS exports to clean PDFs in Airplane Mode. Zero uploads.">
+  <meta name="twitter:image" content="https://foliokit.top/og-preview.png">
   <title>Folio: Turn WhatsApp, Gmail, ChatGPT, and Apple Health exports into clean PDFs</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Folio",
+    "url": "https://foliokit.top/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web (Chrome, Safari, Firefox, Edge)",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Offline browser tool that turns WhatsApp, Apple Health, Gmail Takeout MBOX, ChatGPT, Claude, Instagram/Facebook DM, Telegram, and Android SMS exports into clean PDFs, CSV, and Markdown without uploading files.",
+    "image": "https://foliokit.top/og-preview.png"
+  }
+  </script>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,7 +87,7 @@
                     <span class="desktop-only-inline">Drop your export file here</span>
                     <span class="mobile-only-inline">Choose your export file</span>
                   </div>
-                  <div class="drop-tray-sub">WhatsApp .zip or .txt, Apple Health export.zip or .xml, Gmail Takeout .mbox, or ChatGPT and Claude conversations.json</div>
+                  <div class="drop-tray-sub">WhatsApp .zip/.txt, Apple Health export.zip/.xml, Gmail Takeout .mbox, ChatGPT/Claude JSON, Instagram/Facebook DMs, Telegram result.json, or Android SMS XML</div>
                   <div class="drop-tray-actions">
                     <button type="button" class="btn btn-primary" id="choose-file-btn">Choose file</button>
                     <span class="offline-inline">
@@ -173,9 +202,22 @@
                   <strong>WhatsApp chat</strong>
                   <code>_chat.txt, Export.zip</code>
                 </div>
-                <div class="ledger-desc">Reads iOS and Android date formats, pairs inline photos from your ZIP, filters by sender or date, and prints stamped PDFs.</div>
+                <div class="ledger-desc">Reads iOS and Android date formats, pairs inline photos from your ZIP, supports one-click redaction, and prints SHA-256 stamped PDFs for visas or court.</div>
                 <div class="ledger-action">
                   <button type="button" class="link-btn" data-open-sample="whatsapp">Open sample</button>
+                  <a class="ledger-guide-link" href="./whatsapp-to-pdf/">Guide</a>
+                </div>
+              </div>
+
+              <div class="ledger-row" role="listitem">
+                <div class="ledger-name">
+                  <strong>Apple Health</strong>
+                  <code>export.zip, export.xml</code>
+                </div>
+                <div class="ledger-desc">Streams multi-hundred-MB exports locally, deduplicates Apple Watch and iPhone steps, pairs blood pressure and ECG logs, and outputs a doctor summary PDF with optional local patient header.</div>
+                <div class="ledger-action">
+                  <button type="button" class="link-btn" data-open-sample="health">Open sample</button>
+                  <a class="ledger-guide-link" href="./apple-health-to-pdf/">Guide</a>
                 </div>
               </div>
 
@@ -184,9 +226,10 @@
                   <strong>Gmail Takeout</strong>
                   <code>All mail.mbox</code>
                 </div>
-                <div class="ledger-desc">Restores Gmail labels into folders, searches subjects and bodies without installing Thunderbird, and exports individual emails to PDF or CSV.</div>
+                <div class="ledger-desc">Streams multi-GB .mbox archives without crashing your browser, restores Gmail labels into folders, and exports individual emails to PDF or CSV.</div>
                 <div class="ledger-action">
                   <button type="button" class="link-btn" data-open-sample="mbox">Open sample</button>
+                  <a class="ledger-guide-link" href="./mbox-viewer/">Guide</a>
                 </div>
               </div>
 
@@ -198,17 +241,40 @@
                 <div class="ledger-desc">Walks OpenAI message trees and sharded archives cleanly, formats code blocks, and exports clean Markdown for Obsidian or Notion.</div>
                 <div class="ledger-action">
                   <button type="button" class="link-btn" data-open-sample="ai">Open sample</button>
+                  <a class="ledger-guide-link" href="./chatgpt-to-markdown/">Guide</a>
                 </div>
               </div>
 
               <div class="ledger-row" role="listitem">
                 <div class="ledger-name">
-                  <strong>Apple Health</strong>
-                  <code>export.zip, export.xml</code>
+                  <strong>Instagram and Facebook DMs</strong>
+                  <code>message_1.json, Takeout.zip</code>
                 </div>
-                <div class="ledger-desc">Streams multi-hundred-MB exports locally, deduplicates Apple Watch and iPhone steps, pairs blood pressure and ECG logs, and outputs a doctor summary PDF, daily CSV, or AI-ready Markdown.</div>
+                <div class="ledger-desc">Merges multi-part Meta message threads, pairs attached photos, and automatically repairs Meta's broken UTF-8 emoji and non-English mojibake text.</div>
                 <div class="ledger-action">
-                  <button type="button" class="link-btn" data-open-sample="health">Open sample</button>
+                  <button type="button" class="link-btn" data-trigger-upload>Drop JSON or ZIP</button>
+                </div>
+              </div>
+
+              <div class="ledger-row" role="listitem">
+                <div class="ledger-name">
+                  <strong>Telegram Desktop</strong>
+                  <code>result.json, Export.zip</code>
+                </div>
+                <div class="ledger-desc">Reads single-chat and full-account Telegram JSON exports, flattens rich link/code entities, keeps forwarded notices, and exports clean PDFs or CSV.</div>
+                <div class="ledger-action">
+                  <button type="button" class="link-btn" data-trigger-upload>Drop JSON or ZIP</button>
+                </div>
+              </div>
+
+              <div class="ledger-row" role="listitem">
+                <div class="ledger-name">
+                  <strong>Android SMS Backup</strong>
+                  <code>sms-*.xml</code>
+                </div>
+                <div class="ledger-desc">Parses SMS Backup &amp; Restore XML files with MMS attachments, groups conversations by contact, and prints clean legal or personal transcripts offline.</div>
+                <div class="ledger-action">
+                  <button type="button" class="link-btn" data-trigger-upload>Drop XML file</button>
                 </div>
               </div>
             </div>
@@ -284,6 +350,10 @@
           <span>Folio runs strictly inside your browser tab. No accounts, no uploads, no watermarks.</span>
           <div class="footer-links">
             <button type="button" class="link-btn" id="footer-open-file">Open a local file</button>
+            <a href="./whatsapp-to-pdf/">WhatsApp to PDF</a>
+            <a href="./apple-health-to-pdf/">Apple Health PDF</a>
+            <a href="./mbox-viewer/">MBOX Viewer</a>
+            <a href="./chatgpt-to-markdown/">ChatGPT to Markdown</a>
             <a href="./stats/">Live stats</a>
             <a href="https://buymeacoffee.com/adityakandekar" target="_blank" rel="noopener noreferrer">Buy a coffee</a>
             <a href="#top">Back to top</a>
@@ -478,6 +548,53 @@
               <input type="checkbox" id="opt-sha-stamp" checked>
               <span>Add source filename and SHA-256 verification footer</span>
             </label>
+          </fieldset>
+
+          <fieldset class="control-group" id="opt-redaction-group">
+            <legend>Redaction (optional)</legend>
+            <div class="redaction-summary-row" id="opt-redacted-msg-row" hidden>
+              <span id="opt-redacted-msg-count">0 messages marked redacted</span>
+              <button type="button" class="link-btn" id="opt-clear-redactions-btn">Clear</button>
+            </div>
+            <label class="check-row">
+              <input type="checkbox" id="opt-redact-phones">
+              <span>Redact phone numbers</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="opt-redact-emails">
+              <span>Redact email addresses</span>
+            </label>
+            <label class="field-label">
+              <span>Redact custom words or names (comma-separated)</span>
+              <input type="text" id="opt-redact-terms" placeholder="e.g. account number, street address">
+            </label>
+          </fieldset>
+
+          <fieldset class="control-group" id="opt-patient-header-group" hidden>
+            <legend>Patient header (optional, local only)</legend>
+            <div class="patient-header-grid">
+              <label class="field-label">
+                <span>Full name</span>
+                <input type="text" id="opt-patient-name" placeholder="Optional">
+              </label>
+              <label class="field-label">
+                <span>DOB or age</span>
+                <input type="text" id="opt-patient-dob" placeholder="e.g. 1991-06-14">
+              </label>
+            </div>
+            <label class="field-label">
+              <span>Prepared for (clinician or clinic)</span>
+              <input type="text" id="opt-patient-clinician" placeholder="e.g. Dr. Patel, Cardiology">
+            </label>
+            <label class="field-label">
+              <span>Current medications</span>
+              <input type="text" id="opt-patient-meds" placeholder="Optional">
+            </label>
+            <label class="field-label">
+              <span>Visit notes</span>
+              <input type="text" id="opt-patient-notes" placeholder="Reason for visit or symptoms">
+            </label>
+            <span class="control-hint">Added only to this export. Never saved or sent anywhere.</span>
           </fieldset>
 
           <div class="export-actions-stack">

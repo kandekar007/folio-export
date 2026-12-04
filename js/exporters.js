@@ -1,8 +1,19 @@
 import { formatDateKey } from './parsers.js';
-import { generateArchivalPdfBytes } from './pdf.js';
+import {
+  generateArchivalPdfBytes,
+  applyRedactions,
+  applyRedactionsWithStats,
+  formatRedactionSummaryText,
+  normalizePatientHeader,
+  isChatDatasetType,
+} from './pdf.js';
 import { computeHealthSummary } from './apple-health.js';
 
+export { applyRedactions };
+
 const activeDownloadUrls = new Set();
+const REDACTION_TOKEN_SPLIT_RE = /(\[REDACTED(?: (?:PHONE|EMAIL))?\]|\[MESSAGE REDACTED\])/g;
+const REDACTION_TOKEN_EXACT_RE = /^\[(?:MESSAGE REDACTED|REDACTED(?: (?:PHONE|EMAIL))?)\]$/;
 
 export function escapeHtml(str) {
   return String(str || '')
@@ -23,6 +34,16 @@ function isPrimaryHighlightSender(sender, allSenders) {
   return false;
 }
 
+function formatTextSegmentWithRedactionsHtml(text) {
+  const tokens = String(text || '').split(REDACTION_TOKEN_SPLIT_RE);
+  return tokens.map((tok, idx) => {
+    if (idx % 2 === 1 && REDACTION_TOKEN_EXACT_RE.test(tok)) {
+      return `<span class="doc-redacted-token">${escapeHtml(tok)}</span>`;
+    }
+    return escapeHtml(tok).replace(/\n/g, '<br>');
+  }).join('');
+}
+
 function formatRichBodyHtml(rawText) {
   const text = String(rawText || '').trim();
   if (!text) return '';
@@ -30,14 +51,14 @@ function formatRichBodyHtml(rawText) {
     const label = text.replace(/^<|>$/g, '');
     return `<span class="doc-omitted-chip">${escapeHtml(label)}</span>`;
   }
-  const urlRe = /(https?:\/\/[^\s<>"']+)/g;
+  const urlRe = /(https?:\/\/[^\s<>"'\[\]]+)/g;
   const parts = text.split(urlRe);
   return parts.map((part, idx) => {
-    if (idx % 2 === 1) {
+    if (idx % 2 === 1 && !part.includes('[REDACTED')) {
       const safeUrl = escapeHtml(part);
       return `<a class="doc-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeUrl}</a>`;
     }
-    return escapeHtml(part).replace(/\n/g, '<br>');
+    return formatTextSegmentWithRedactionsHtml(part);
   }).join('');
 }
 
@@ -68,7 +89,7 @@ export function triggerDownload(filename, content, mimeType) {
 
 export function buildPdfFile(dataset, items, options = {}) {
   const bytes = generateArchivalPdfBytes(dataset, items, options);
-  const base = sanitizeFileBase(stripExt(options.title || dataset.meta.fileName));
+  const base = sanitizeFileBase(stripExt(options.title || dataset.meta?.fileName || 'archive'));
   const filename = `${base}.pdf`;
   const blob = new Blob([bytes], { type: 'application/pdf' });
   const file = typeof File === 'function'
@@ -94,13 +115,14 @@ export function exportAsPdf(dataset, items, options = {}) {
   return triggerDownload(filename, blob, 'application/pdf');
 }
 
-export function exportAsCsv(dataset, items, options = {}) {
+export function buildCsvContent(dataset, rawItems, options = {}) {
+  const { items } = applyRedactionsWithStats(rawItems, options);
   const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+  const base = sanitizeFileBase(stripExt(options.title || dataset.meta?.fileName || 'archive'));
 
   if (dataset.type === 'apple_health') {
     const hasDailyItems = items.some((i) => i.category === 'vitals');
     const summary = computeHealthSummary(dataset, items);
-    const base = sanitizeFileBase(stripExt(options.title || dataset.meta.fileName));
 
     if (hasDailyItems && summary.dailySlice.length > 0) {
       const headers = [
@@ -131,7 +153,7 @@ export function exportAsCsv(dataset, items, options = {}) {
           d.workoutCount || 0,
         ].map(csvCell).join(','));
       }
-      return triggerDownload(`${base}-daily-vitals.csv`, rows.join('\n'), 'text/csv;charset=utf-8');
+      return { filename: `${base}-daily-vitals.csv`, content: rows.join('\n') };
     }
 
     const headers = ['Record', 'Category', 'Date', 'Time', 'Title', 'Source', 'Details'];
@@ -140,14 +162,14 @@ export function exportAsCsv(dataset, items, options = {}) {
       rows.push([
         String(idx + 1).padStart(4, '0'),
         item.categoryLabel || item.category || '',
-        item.dateDisplay,
-        item.timeDisplay,
-        item.sender,
+        item.dateDisplay || (item.timestamp ? formatDateKey(item.timestamp) : ''),
+        item.timeDisplay || '',
+        item.sender || '',
         item.sourceName || '',
-        item.bodyText,
+        item.bodyText ?? item.body ?? '',
       ].map(csvCell).join(','));
     });
-    return triggerDownload(`${base}-records.csv`, rows.join('\n'), 'text/csv;charset=utf-8');
+    return { filename: `${base}-records.csv`, content: rows.join('\n') };
   }
 
   const headers = dataset.type === 'mbox'
@@ -160,44 +182,68 @@ export function exportAsCsv(dataset, items, options = {}) {
 
   items.forEach((item, idx) => {
     const num = String(idx + 1).padStart(4, '0');
-    const att = (item.attachments || []).map((a) => a.name).join('; ');
+    const att = item._redacted ? '' : (item.attachments || []).map((a) => a.name).join('; ');
+    const itemDate = item.dateDisplay || (item.timestamp ? formatDateKey(item.timestamp) : '');
+    const itemTime = item.timeDisplay || '';
+    const itemBody = item.bodyText ?? item.body ?? '';
     if (dataset.type === 'mbox') {
       rows.push([
-        num, item.dateDisplay, item.timeDisplay, item.senderFull || item.sender,
+        num, itemDate, itemTime, item.senderFull || item.sender || '',
         item.recipient || '', item.subject || '', (item.labels || []).join('; '),
-        item.bodyText, att,
+        itemBody, att,
       ].map(csvCell).join(','));
     } else if (dataset.type === 'ai') {
       rows.push([
-        num, item.threadTitle || '', item.dateDisplay, item.timeDisplay,
-        item.sender, item.bodyText,
+        num, item.threadTitle || '', itemDate, itemTime,
+        item.sender || '', itemBody,
       ].map(csvCell).join(','));
     } else {
       rows.push([
-        num, item.dateDisplay, item.timeDisplay, item.sender, item.bodyText, att,
+        num, itemDate, itemTime, item.sender || '', itemBody, att,
       ].map(csvCell).join(','));
     }
   });
 
-  const base = sanitizeFileBase(stripExt(options.title || dataset.meta.fileName));
-  return triggerDownload(`${base}-export.csv`, rows.join('\n'), 'text/csv;charset=utf-8');
+  return { filename: `${base}-export.csv`, content: rows.join('\n') };
 }
 
-export function exportAsMarkdown(dataset, items, options = {}) {
-  const docTitle = options.title || dataset.meta.fileName;
-  const base = sanitizeFileBase(stripExt(options.title || dataset.meta.fileName));
+export function exportAsCsv(dataset, items, options = {}) {
+  const { filename, content } = buildCsvContent(dataset, items, options);
+  return triggerDownload(filename, content, 'text/csv;charset=utf-8');
+}
+
+export function buildMarkdownContent(dataset, rawItems, options = {}) {
+  const { items, stats: redactionStats } = applyRedactionsWithStats(rawItems, options);
+  const sourceFileName = dataset.meta?.fileName || 'archive';
+  const sourceSha256 = dataset.meta?.sha256 || 'N/A';
+  const docTitle = options.title || sourceFileName;
+  const base = sanitizeFileBase(stripExt(docTitle));
 
   if (dataset.type === 'apple_health') {
     const summary = computeHealthSummary(dataset, items);
+    const patientHeader = normalizePatientHeader(options.patientHeader);
     const lines = [
       `# ${docTitle}`,
       '',
-      `- Source file: ${dataset.meta.fileName}`,
+      `- Source file: ${sourceFileName}`,
       `- Date range: ${summary.startDate || 'N/A'} to ${summary.endDate || 'N/A'} (${summary.daysCount} active days)`,
       `- Entries included: ${items.length}`,
       `- Exported locally: ${new Date().toISOString()}`,
-      '',
     ];
+    if (redactionStats.hasRedactions) {
+      lines.push(`- Redactions applied: ${formatRedactionSummaryText(redactionStats)}`);
+    }
+    lines.push('');
+
+    if (patientHeader) {
+      lines.push('## Patient information', '');
+      if (patientHeader.fullName) lines.push(`- **Name:** ${patientHeader.fullName}`);
+      if (patientHeader.dob) lines.push(`- **DOB / Age:** ${patientHeader.dob}`);
+      if (patientHeader.clinician) lines.push(`- **Prepared for:** ${patientHeader.clinician}`);
+      if (patientHeader.medications) lines.push(`- **Current medications:** ${patientHeader.medications}`);
+      if (patientHeader.notes) lines.push(`- **Visit notes:** ${patientHeader.notes}`);
+      lines.push('');
+    }
 
     if (options.includeHealthProfile && dataset.profile) {
       const p = dataset.profile;
@@ -232,7 +278,7 @@ export function exportAsMarkdown(dataset, items, options = {}) {
     if (notableBp.length) {
       lines.push('## Blood Pressure Log', '');
       notableBp.forEach((b) => {
-        lines.push(`- **${b.dateDisplay} ${b.timeDisplay}**: ${b.bodyText}`);
+        lines.push(`- **${b.dateDisplay} ${b.timeDisplay}**: ${b.bodyText ?? b.body ?? ''}`);
       });
       lines.push('');
     }
@@ -241,7 +287,7 @@ export function exportAsMarkdown(dataset, items, options = {}) {
     if (ecgs.length) {
       lines.push('## Apple Watch ECG Recordings', '');
       ecgs.forEach((e) => {
-        lines.push(`- **${e.dateDisplay} ${e.timeDisplay}**: ${e.bodyText}`);
+        lines.push(`- **${e.dateDisplay} ${e.timeDisplay}**: ${e.bodyText ?? e.body ?? ''}`);
       });
       lines.push('');
     }
@@ -250,7 +296,7 @@ export function exportAsMarkdown(dataset, items, options = {}) {
     if (workouts.length) {
       lines.push('## Workouts', '');
       workouts.forEach((w) => {
-        lines.push(`- **${w.dateDisplay} ${w.timeDisplay}** (${w.sender}): ${w.bodyText}`);
+        lines.push(`- **${w.dateDisplay} ${w.timeDisplay}** (${w.sender}): ${w.bodyText ?? w.body ?? ''}`);
       });
       lines.push('');
     }
@@ -270,68 +316,131 @@ export function exportAsMarkdown(dataset, items, options = {}) {
       lines.push('');
     }
 
-    return triggerDownload(`${base}-health-summary.md`, lines.join('\n'), 'text/markdown;charset=utf-8');
+    return { filename: `${base}-health-summary.md`, content: lines.join('\n') };
   }
 
   const lines = [
     `# ${docTitle}`,
     '',
-    `- Source file: ${dataset.meta.fileName}`,
-    `- Source type: ${dataset.typeLabel}`,
+    `- Source file: ${sourceFileName}`,
+    `- Source type: ${dataset.typeLabel || dataset.type || 'Archive'}`,
     `- Records included: ${items.length}`,
-    `- Source SHA-256: \`${dataset.meta.sha256}\``,
+    `- Source SHA-256: \`${sourceSha256}\``,
+  ];
+  if (redactionStats.hasRedactions) {
+    lines.push(`- Redactions applied: ${formatRedactionSummaryText(redactionStats)} (original source SHA-256 preserved)`);
+  }
+  lines.push(
     `- Exported locally: ${new Date().toISOString()}`,
     '',
     '---',
-    '',
-  ];
+    ''
+  );
 
   let lastThread = null;
   items.forEach((item, idx) => {
     const bates = options.batesNumbers ? `[#${String(idx + 1).padStart(4, '0')}] ` : '';
+    const itemDate = item.dateDisplay || (item.timestamp ? formatDateKey(item.timestamp) : '');
+    const itemTime = item.timeDisplay || '';
+    const itemBody = item.bodyText ?? item.body ?? '';
+    const timestampPart = [itemDate, itemTime].filter(Boolean).join(' ');
+
     if (dataset.type === 'ai' && item.threadTitle !== lastThread) {
-      lines.push(`## ${item.threadTitle}`, '');
+      lines.push(`## ${item.threadTitle || 'Conversation'}`, '');
       lastThread = item.threadTitle;
     }
     if (dataset.type === 'mbox') {
       lines.push(
-        `### ${bates}${item.subject}`,
-        `**From:** ${item.senderFull || item.sender}  `,
-        `**Date:** ${item.dateDisplay} ${item.timeDisplay}  `,
+        `### ${bates}${item.subject || '(no subject)'}`,
+        `**From:** ${item.senderFull || item.sender || 'Unknown'}  `,
+        `**Date:** ${timestampPart}  `,
         `**Labels:** ${(item.labels || []).join(', ')}`,
         '',
-        item.bodyText,
+        itemBody,
         '',
         '---',
         ''
       );
     } else {
-      lines.push(`**${bates}${item.sender}** (${item.dateDisplay} ${item.timeDisplay})`, '', item.bodyText, '');
-      if (item.attachments?.length) {
+      lines.push(`**${bates}${item.sender || 'Unknown'}**${timestampPart ? ` (${timestampPart})` : ''}`, '', itemBody, '');
+      if (!item._redacted && item.attachments?.length) {
         lines.push(`*Attachments: ${item.attachments.map((a) => a.name).join(', ')}*`, '');
       }
     }
   });
 
-  return triggerDownload(`${base}-export.md`, lines.join('\n'), 'text/markdown;charset=utf-8');
+  return { filename: `${base}-export.md`, content: lines.join('\n') };
 }
 
-export function buildArchivalDocumentHtml(dataset, items, options = {}) {
+export function exportAsMarkdown(dataset, items, options = {}) {
+  const { filename, content } = buildMarkdownContent(dataset, items, options);
+  return triggerDownload(filename, content, 'text/markdown;charset=utf-8');
+}
+
+export function buildArchivalDocumentHtml(dataset, rawItems, options = {}) {
   const {
     includeImages = true,
     batesNumbers = true,
     includeStamp = true,
     includeHealthProfile = false,
-    title = dataset.meta.fileName,
+    patientHeader: rawPatientHeader = null,
+    title = dataset.meta?.fileName || 'Archive',
   } = options;
+
+  const { items, stats: redactionStats } = applyRedactionsWithStats(rawItems, options);
+  const patientHeader = normalizePatientHeader(rawPatientHeader);
+  const sourceFileName = dataset.meta?.fileName || 'archive';
+  const sourceSha256 = dataset.meta?.sha256 || 'N/A';
+  const totalDatasetCount = dataset.items?.length ?? items.length;
+  const typeLabel = dataset.typeLabel || dataset.type || 'Archive';
+  const isChat = isChatDatasetType(dataset.type);
+
   const exportedOn = new Date().toLocaleString('en-US', {
     year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
   });
+
+  const redactionBannerHtml = redactionStats.hasRedactions
+    ? `<div class="doc-redaction-banner">
+        <div class="doc-redaction-banner-title">Redactions applied: ${escapeHtml(formatRedactionSummaryText(redactionStats))}</div>
+        <div class="doc-redaction-banner-hash">Source SHA-256 (original file preserved): <code>${escapeHtml(sourceSha256)}</code></div>
+      </div>`
+    : '';
 
   const isHealth = dataset.type === 'apple_health';
   let healthHeaderHtml = '';
   if (isHealth) {
     const summary = computeHealthSummary(dataset, items);
+
+    let patientBoxHtml = '';
+    if (patientHeader) {
+      const shortFields = [];
+      if (patientHeader.fullName) shortFields.push(['Name', patientHeader.fullName]);
+      if (patientHeader.dob) shortFields.push(['DOB / Age', patientHeader.dob]);
+      if (patientHeader.clinician) shortFields.push(['Prepared for', patientHeader.clinician]);
+
+      const wideFields = [];
+      if (patientHeader.medications) wideFields.push(['Current medications', patientHeader.medications]);
+      if (patientHeader.notes) wideFields.push(['Visit notes', patientHeader.notes]);
+
+      patientBoxHtml = `
+        <section class="doc-patient-header">
+          <div class="doc-patient-title">Patient Information (entered locally)</div>
+          ${shortFields.length ? `
+            <div class="doc-patient-grid">
+              ${shortFields.map(([lbl, val]) => `
+                <div class="doc-patient-field">
+                  <div class="doc-patient-lbl">${escapeHtml(lbl)}</div>
+                  <div class="doc-patient-val">${escapeHtml(val)}</div>
+                </div>`).join('')}
+            </div>` : ''}
+          ${wideFields.map(([lbl, val]) => `
+            <div class="doc-patient-field doc-patient-field-wide">
+              <div class="doc-patient-lbl">${escapeHtml(lbl)}</div>
+              <div class="doc-patient-val">${escapeHtml(val).replace(/\n/g, '<br>')}</div>
+            </div>`).join('')}
+        </section>`;
+    }
+
     let profileBar = '';
     if (includeHealthProfile && dataset.profile) {
       const p = dataset.profile;
@@ -354,6 +463,7 @@ export function buildArchivalDocumentHtml(dataset, items, options = {}) {
     ];
 
     healthHeaderHtml = `
+      ${patientBoxHtml}
       ${profileBar}
       <section class="doc-health-summary">
         <div class="doc-health-summary-title">Clinical Summary (${summary.daysCount} active days)</div>
@@ -374,17 +484,20 @@ export function buildArchivalDocumentHtml(dataset, items, options = {}) {
 
   const bodyHtml = items.map((item, idx) => {
     const num = String(idx + 1).padStart(4, '0');
+    const itemDate = item.dateDisplay || (item.timestamp ? formatDateKey(item.timestamp) : '');
+    const itemTime = item.timeDisplay || '';
+    const itemBody = item.bodyText ?? item.body ?? '';
     let divider = '';
 
-    if (dataset.type === 'whatsapp' && item.dateDisplay !== lastGroup) {
-      lastGroup = item.dateDisplay;
+    if (isChat && itemDate && itemDate !== lastGroup) {
+      lastGroup = itemDate;
       lastTimestamp = null;
-      divider = `<div class="doc-date-divider"><span>${escapeHtml(item.dateDisplay)}</span></div>`;
+      divider = `<div class="doc-date-divider"><span>${escapeHtml(itemDate)}</span></div>`;
     } else if (dataset.type === 'ai' && item.threadTitle !== lastGroup) {
       lastGroup = item.threadTitle;
-      divider = `<h2 class="doc-thread-heading">${escapeHtml(item.threadTitle)}</h2>`;
+      divider = `<h2 class="doc-thread-heading">${escapeHtml(item.threadTitle || 'Conversation')}</h2>`;
     } else if (
-      dataset.type === 'whatsapp' &&
+      isChat &&
       lastTimestamp &&
       item.timestamp &&
       (item.timestamp - lastTimestamp) > 30 * 60 * 1000
@@ -394,28 +507,35 @@ export function buildArchivalDocumentHtml(dataset, items, options = {}) {
     lastTimestamp = item.timestamp || lastTimestamp;
 
     const batesHtml = batesNumbers ? `<span class="doc-bates">ITEM ${num}</span>` : '';
-    const attachHtml = includeImages && item.attachments?.length
-      ? `<div class="doc-attachments">${item.attachments.map((att) =>
-          att.url && att.mime.startsWith('image/')
-            ? `<figure class="doc-fig"><img src="${att.url}" alt="${escapeHtml(att.name)}"><figcaption>${escapeHtml(att.name)}</figcaption></figure>`
-            : `<div class="doc-att-chip">Attachment: ${escapeHtml(att.name)}</div>`
-        ).join('')}</div>`
-      : (item.attachments?.length
-          ? `<div class="doc-att-chip">Attachments omitted (${item.attachments.map((a) => escapeHtml(a.name)).join(', ')})</div>`
-          : '');
+    const isRedactedMessage = Boolean(item._redacted);
+    const attachHtml = isRedactedMessage
+      ? ''
+      : includeImages && item.attachments?.length
+        ? `<div class="doc-attachments">${item.attachments.map((att) =>
+            att.url && att.mime?.startsWith('image/')
+              ? `<figure class="doc-fig"><img src="${att.url}" alt="${escapeHtml(att.name)}"><figcaption>${escapeHtml(att.name)}</figcaption></figure>`
+              : `<div class="doc-att-chip">Attachment: ${escapeHtml(att.name)}</div>`
+          ).join('')}</div>`
+        : (item.attachments?.length
+            ? `<div class="doc-att-chip">Attachments omitted (${item.attachments.map((a) => escapeHtml(a.name)).join(', ')})</div>`
+            : '');
+
+    const renderedBodyHtml = isRedactedMessage
+      ? '<div class="doc-body"><span class="doc-redacted-bar">REDACTED</span></div>'
+      : (itemBody ? `<div class="doc-body">${formatRichBodyHtml(itemBody)}</div>` : '');
 
     if (dataset.type === 'mbox') {
       return `
-        <article class="doc-entry doc-entry-email">
+        <article class="doc-entry doc-entry-email${isRedactedMessage ? ' doc-entry-redacted' : ''}">
           <div class="doc-entry-head">
             <div class="doc-email-meta">
-              <div class="doc-email-subject">${escapeHtml(item.subject)}</div>
-              <div class="doc-meta-line">From: ${escapeHtml(item.senderFull || item.sender)}</div>
-              <div class="doc-meta-line">Date: ${escapeHtml(item.dateDisplay)} at ${escapeHtml(item.timeDisplay)}</div>
+              <div class="doc-email-subject">${escapeHtml(item.subject || '(no subject)')}</div>
+              <div class="doc-meta-line">From: ${escapeHtml(item.senderFull || item.sender || 'Unknown')}</div>
+              <div class="doc-meta-line">Date: ${escapeHtml(itemDate)}${itemTime ? ` at ${escapeHtml(itemTime)}` : ''}</div>
             </div>
             <div class="doc-head-right">${batesHtml}</div>
           </div>
-          <div class="doc-body">${formatRichBodyHtml(item.bodyText)}</div>
+          ${renderedBodyHtml}
           ${attachHtml}
         </article>`;
     }
@@ -423,49 +543,59 @@ export function buildArchivalDocumentHtml(dataset, items, options = {}) {
     const self = isHealth
       ? (item.category === 'bp' || item.category === 'ecg')
       : isPrimaryHighlightSender(item.sender, uniqueSenders);
-    const entryClass = self ? 'doc-entry doc-entry-self' : 'doc-entry doc-entry-other';
-    const timeLabel = dataset.type === 'whatsapp'
-      ? item.timeDisplay
+    const entryClass = `${self ? 'doc-entry doc-entry-self' : 'doc-entry doc-entry-other'}${isRedactedMessage ? ' doc-entry-redacted' : ''}`;
+    const timeLabel = isChat
+      ? (itemTime || itemDate)
       : isHealth && item.category === 'vitals'
-        ? item.dateDisplay
-        : `${item.dateDisplay} ${item.timeDisplay}`;
+        ? itemDate
+        : [itemDate, itemTime].filter(Boolean).join(' ');
 
     return `
       ${divider}
       <article class="${entryClass}">
         <div class="doc-entry-head">
-          <span class="doc-sender">${escapeHtml(item.sender)}</span>
+          <span class="doc-sender">${escapeHtml(item.sender || 'Unknown')}</span>
           <span class="doc-head-right">
             <span class="doc-time">${escapeHtml(timeLabel)}</span>
             ${batesHtml}
           </span>
         </div>
-        ${item.bodyText ? `<div class="doc-body">${formatRichBodyHtml(item.bodyText)}</div>` : ''}
+        ${renderedBodyHtml}
         ${attachHtml}
       </article>`;
   }).join('\n');
 
+  const stampRedactionLine = redactionStats.hasRedactions
+    ? `<div><strong>Redactions applied:</strong> ${escapeHtml(formatRedactionSummaryText(redactionStats))} (original source SHA-256 preserved)</div>`
+    : '';
+
   const stampHtml = includeStamp ? `
     <footer class="doc-stamp">
       <div class="doc-stamp-title">Archival Verification Stamp</div>
-      <div>Source file: <code>${escapeHtml(dataset.meta.fileName)}</code></div>
-      <div>Source SHA-256: <code>${escapeHtml(dataset.meta.sha256)}</code></div>
-      <div>Records exported: ${items.length} of ${dataset.items.length} &middot; Generated locally in browser on ${escapeHtml(exportedOn)}</div>
+      <div>Source file: <code>${escapeHtml(sourceFileName)}</code></div>
+      <div>Source SHA-256: <code>${escapeHtml(sourceSha256)}</code></div>
+      ${stampRedactionLine}
+      <div>Records exported: ${items.length} of ${totalDatasetCount} &middot; Generated locally in browser on ${escapeHtml(exportedOn)}</div>
     </footer>` : '';
 
-  const rangeText = items.length
-    ? `${formatDateKey(items[0].timestamp)} to ${formatDateKey(items[items.length - 1].timestamp)}`
-    : '';
+  const firstTs = items.length ? items[0].timestamp : null;
+  const lastTs = items.length ? items[items.length - 1].timestamp : null;
+  const rangeText = firstTs && lastTs
+    ? `${formatDateKey(firstTs)} to ${formatDateKey(lastTs)}`
+    : (items.length && items[0].dateDisplay && items[items.length - 1].dateDisplay
+        ? `${items[0].dateDisplay} to ${items[items.length - 1].dateDisplay}`
+        : '');
 
   return `
     <div class="archival-sheet">
       <header class="doc-header">
         <div class="doc-header-main">
           <h1 class="doc-title">${escapeHtml(title)}</h1>
-          <div class="doc-subtitle">${escapeHtml(isHealth ? 'Apple Health Doctor Summary' : dataset.typeLabel)} &middot; ${items.length} ${isHealth ? 'entries' : 'records'}</div>
+          <div class="doc-subtitle">${escapeHtml(isHealth ? 'Apple Health Doctor Summary' : typeLabel)} &middot; ${items.length} ${isHealth ? 'entries' : 'records'}</div>
         </div>
         ${rangeText ? `<div class="doc-range">${escapeHtml(rangeText)}</div>` : ''}
       </header>
+      ${redactionBannerHtml}
       ${healthHeaderHtml}
       <div class="doc-records">${bodyHtml}</div>
       ${stampHtml}
@@ -474,7 +604,7 @@ export function buildArchivalDocumentHtml(dataset, items, options = {}) {
 
 export function buildPrintableHtmlDocument(dataset, items, options = {}) {
   const inner = buildArchivalDocumentHtml(dataset, items, options);
-  const docTitle = options?.title || dataset.meta.fileName;
+  const docTitle = options?.title || dataset.meta?.fileName || 'Archive';
   const safeFooterTitle = escapeHtml(docTitle).replace(/"/g, '\\"');
   return `<!doctype html>
 <html lang="en">
@@ -751,6 +881,98 @@ export function buildPrintableHtmlDocument(dataset, items, options = {}) {
     font-size: 10px;
     color: #5A6B7C;
   }
+  .doc-redaction-banner {
+    margin-bottom: 16px;
+    padding: 9px 13px;
+    border: 1px solid #CBD6E0;
+    border-left: 3px solid #111827;
+    background: #F7F9FB;
+    border-radius: 3px;
+    font-size: 11px;
+    color: #16212C;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .doc-redaction-banner-title {
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .doc-redaction-banner-hash {
+    font-size: 10px;
+    color: #526272;
+  }
+  .doc-redaction-banner-hash code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #1B6B4A;
+    word-break: break-all;
+  }
+  .doc-entry-redacted {
+    border-left-color: #111827;
+  }
+  .doc-redacted-bar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 140px;
+    padding: 3px 12px;
+    background: #111827;
+    color: #FFFFFF;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    border-radius: 2px;
+  }
+  .doc-redacted-token {
+    display: inline-block;
+    padding: 0 5px;
+    background: #111827;
+    color: #FFFFFF;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    border-radius: 2px;
+    vertical-align: baseline;
+  }
+  .doc-patient-header {
+    margin-bottom: 14px;
+    padding: 11px 14px;
+    border: 1px solid #D0DAE2;
+    border-left: 3px solid #1A56DB;
+    background: #F8FAFB;
+    border-radius: 3px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .doc-patient-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: #16212C;
+    border-bottom: 1px solid #DFE6EC;
+    padding-bottom: 5px;
+    margin-bottom: 9px;
+  }
+  .doc-patient-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 14px;
+    margin-bottom: 8px;
+  }
+  .doc-patient-field-wide {
+    margin-top: 6px;
+  }
+  .doc-patient-lbl {
+    font-size: 9.5px;
+    color: #526272;
+    margin-bottom: 1px;
+  }
+  .doc-patient-val {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #16212C;
+    overflow-wrap: anywhere;
+  }
   @media print {
     body { background: #FFFFFF; padding: 0; }
     .archival-sheet { border: none; padding: 0; max-width: none; margin: 0; }
@@ -763,7 +985,7 @@ export function buildPrintableHtmlDocument(dataset, items, options = {}) {
 
 export function exportAsStandaloneHtml(dataset, items, options = {}) {
   const fullHtml = buildPrintableHtmlDocument(dataset, items, options);
-  const base = sanitizeFileBase(stripExt(options.title || dataset.meta.fileName));
+  const base = sanitizeFileBase(stripExt(options.title || dataset.meta?.fileName || 'archive'));
   return triggerDownload(`${base}-record.html`, fullHtml, 'text/html;charset=utf-8');
 }
 

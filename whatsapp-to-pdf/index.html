@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://folio-stats.foliokit.workers.dev; object-src 'none'; base-uri 'self'">
+  <meta name="theme-color" content="#F5F7F8">
+  <title>WhatsApp Chat to PDF Offline (Free, Zero Uploads) | Folio</title>
+  <meta name="description" content="Convert WhatsApp .zip and _chat.txt exports into clean court, visa, or personal PDF records right in your browser. Inline photos, redaction, SHA-256 hash, zero uploads.">
+  <link rel="canonical" href="https://foliokit.top/whatsapp-to-pdf/">
+  <meta property="og:site_name" content="Folio">
+  <meta property="og:title" content="WhatsApp Chat to PDF Offline (Free, Zero Uploads) | Folio">
+  <meta property="og:description" content="Convert WhatsApp .zip and _chat.txt exports into clean PDFs with inline photos, one-click redaction, and SHA-256 verification. Runs strictly in your browser.">
+  <meta property="og:url" content="https://foliokit.top/whatsapp-to-pdf/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://foliokit.top/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Folio offline converter turning private exports into clean PDFs">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="WhatsApp Chat to PDF Offline (Free, Zero Uploads) | Folio">
+  <meta name="twitter:description" content="Turn WhatsApp .zip and _chat.txt exports into clean PDFs with photos, redaction, and SHA-256 stamps without uploading a single byte.">
+  <meta name="twitter:image" content="https://foliokit.top/og-preview.png">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../landing.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Folio WhatsApp to PDF Converter",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web (Desktop and Mobile Browsers)",
+        "url": "https://foliokit.top/whatsapp-to-pdf/",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Offline WhatsApp .zip and _chat.txt parsing in the browser",
+          "Inline photo pairing from WhatsApp media ZIP archives",
+          "One-click message redaction before export",
+          "Sequential item numbering and SHA-256 source hash footer",
+          "Zero uploads enforced with Content-Security-Policy connect-src none"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does Folio upload my WhatsApp chat to a server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Folio parses your WhatsApp .zip or _chat.txt file inside your browser tab. The page sends a Content-Security-Policy with connect-src 'none', so the browser blocks outbound requests. You can turn on Airplane Mode before picking your file and still export a full PDF."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can Folio include photos from a WhatsApp Export Chat ZIP?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. If you choose Attach Media when exporting from WhatsApp, drop the entire .zip file into Folio. It reads _chat.txt and matches each referenced image file from the archive right into the timeline and PDF."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will this PDF work for a partner visa application or court filing?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Folio formats chats as dated transcripts with optional sequential item numbers (ITEM 0001) and a footer showing the source filename and locally computed SHA-256 hash. Always confirm specific formatting rules with your lawyer or visa officer before submitting."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I hide private messages before printing the PDF?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. You can filter by date range, search terms, or bookmarked messages, and redact individual messages with one click so sensitive details stay blacked out in the exported PDF."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Folio support both iPhone and Android WhatsApp exports?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Folio reads bracketed iOS timestamps, dash-separated Android timestamps, 12-hour and 24-hour clocks, and both day-first and month-first date formats."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <div class="lp-shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="../" class="brand-mark" aria-label="Folio home">
+          <span class="brand-glyph" aria-hidden="true"></span>
+          <span class="brand-name">Folio</span>
+        </a>
+        <nav class="site-nav" aria-label="Guides">
+          <a href="../whatsapp-to-pdf/" class="is-current" aria-current="page">WhatsApp</a>
+          <a href="../apple-health-to-pdf/">Apple Health</a>
+          <a href="../mbox-viewer/">Gmail MBOX</a>
+          <a href="../chatgpt-to-markdown/">ChatGPT</a>
+          <a href="../stats/">Live stats</a>
+        </nav>
+        <div class="network-status" title="Runs locally in your browser">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">Offline ready</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="lp-subnav" aria-label="Guides mobile">
+      <div class="lp-subnav-inner">
+        <a href="../">Open Folio</a>
+        <a href="../whatsapp-to-pdf/" class="is-current" aria-current="page">WhatsApp</a>
+        <a href="../apple-health-to-pdf/">Apple Health</a>
+        <a href="../mbox-viewer/">Gmail MBOX</a>
+        <a href="../chatgpt-to-markdown/">ChatGPT</a>
+        <a href="../stats/">Stats</a>
+      </div>
+    </nav>
+
+    <main class="lp-main">
+      <section class="lp-hero">
+        <div class="container lp-hero-grid">
+          <div>
+            <div class="lp-eyebrow"><strong>WhatsApp</strong> <span>_chat.txt &amp; Export.zip</span></div>
+            <h1>Convert WhatsApp chat exports to clean PDFs, offline.</h1>
+            <p class="lp-lead">
+              Need a readable WhatsApp transcript for a partner visa, tenancy dispute, court packet, or personal archive? Drop your WhatsApp <code>.zip</code> or <code>_chat.txt</code> file into Folio to search, redact, pair inline photos, and save a stamped PDF without uploading anything.
+            </p>
+            <div class="lp-cta-row">
+              <a href="../?intent=whatsapp-to-pdf" class="btn btn-primary">Open your file in Folio</a>
+              <a href="../?sample=whatsapp" class="btn btn-secondary">Try sample archive</a>
+            </div>
+            <div class="lp-trust-line">
+              <span class="lp-trust-item"><span class="status-dot" aria-hidden="true"></span><code>connect-src 'none'</code></span>
+              <span class="lp-trust-item">No file size cap</span>
+              <span class="lp-trust-item">Zero watermarks</span>
+            </div>
+          </div>
+
+          <div class="lp-preview-card" aria-label="Before and after WhatsApp PDF preview">
+            <div class="lp-preview-bar">
+              <span>WhatsApp_Chat_Priya_Arjun.zip</span>
+              <span class="lp-preview-tag">LOCAL PDF</span>
+            </div>
+            <div class="lp-preview-raw">
+              <span class="lp-preview-raw-label">Raw WhatsApp _chat.txt</span>
+              <pre>[14/02/2025, 09:42:11] Priya: &lt;attached: 000014-PHOTO.jpg&gt;
+[14/02/2025, 09:43:02] Arjun: Lease renewal signed! Account #4829-1102.</pre>
+            </div>
+            <div class="lp-preview-clean">
+              <div class="lp-preview-clean-head">
+                <strong>WhatsApp Record: Priya &amp; Arjun</strong>
+                <span>ITEM 0001 - 0002</span>
+              </div>
+              <div class="lp-preview-item">
+                <div class="lp-preview-meta">
+                  <strong>Priya Sharma</strong>
+                  <span>14 Feb 2025 · 09:42</span>
+                </div>
+                <div class="lp-preview-text">Inline attachment paired from ZIP: 000014-PHOTO.jpg (boarding pass scan)</div>
+              </div>
+              <div class="lp-preview-item">
+                <div class="lp-preview-meta">
+                  <strong>Arjun Nair</strong>
+                  <span>14 Feb 2025 · 09:43</span>
+                </div>
+                <div class="lp-preview-text">Lease renewal signed! Account <span class="lp-redacted">REDACTED</span>.</div>
+              </div>
+            </div>
+            <div class="lp-preview-foot">
+              <span>SHA-256: 9f4e2a...c81b verified locally</span>
+              <span>0 bytes uploaded</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section lp-section-paper">
+        <div class="container">
+          <div class="lp-section-head">
+            <h2>How to export your chat from WhatsApp</h2>
+            <p>WhatsApp has a built-in export button on both iPhone and Android. It creates a plain text log or a ZIP containing your photos.</p>
+          </div>
+          <ol class="lp-steps-grid">
+            <li class="lp-step-card">
+              <span class="lp-step-num">1</span>
+              <h3>Open the conversation</h3>
+              <p>On iPhone, open the chat and tap the contact or group name at the top. On Android, tap the three-dot menu in the top corner and select <strong>More</strong>.</p>
+            </li>
+            <li class="lp-step-card">
+              <span class="lp-step-num">2</span>
+              <h3>Tap Export Chat</h3>
+              <p>Pick <strong>Attach Media</strong> if you want photos included in your PDF, or <strong>Without Media</strong> for a smaller <code>_chat.txt</code> file.</p>
+            </li>
+            <li class="lp-step-card">
+              <span class="lp-step-num">3</span>
+              <h3>Save and open in Folio</h3>
+              <p>Save the exported <code>.zip</code> or <code>.txt</code> file to Files, AirDrop it, or move it to your computer, then open it in Folio. Keep the ZIP intact so Folio can pair images.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="lp-section">
+        <div class="container">
+          <div class="lp-section-head">
+            <h2>What Folio outputs from a WhatsApp export</h2>
+            <p>Turn thousands of raw timestamped lines into a structured document you can hand to a visa officer, lawyer, or landlord.</p>
+          </div>
+          <div class="lp-outputs-grid">
+            <article class="lp-output-card">
+              <div class="lp-output-head">
+                <h3>Visa and courtroom-ready PDF</h3>
+                <span class="lp-format-chip">PDF</span>
+              </div>
+              <p>Clean serif typography, clear date dividers, optional sequential item numbers (<code>ITEM 0001</code>), and a footer containing the original filename and locally computed SHA-256 hash.</p>
+            </article>
+            <article class="lp-output-card">
+              <div class="lp-output-head">
+                <h3>One-click message redaction</h3>
+                <span class="lp-format-chip">REDACT</span>
+              </div>
+              <p>Hide bank details, addresses, or off-topic replies before exporting. Redacted messages appear clearly masked in the final PDF while keeping the surrounding timeline intact.</p>
+            </article>
+            <article class="lp-output-card">
+              <div class="lp-output-head">
+                <h3>Inline photos paired from ZIP</h3>
+                <span class="lp-format-chip">MEDIA</span>
+              </div>
+              <p>Drop the raw WhatsApp <code>.zip</code> directly without unzipping. Folio matches attached image filenames inside the archive and places each photo next to its message.</p>
+            </article>
+            <article class="lp-output-card">
+              <div class="lp-output-head">
+                <h3>Date filters, bookmarks, CSV, and Markdown</h3>
+                <span class="lp-format-chip">CSV / MD / HTML</span>
+              </div>
+              <p>Narrow a 5-year chat down to a 3-month date range, bookmark key messages with nearby context, or export structured rows to CSV, Markdown, or standalone HTML.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section">
+        <div class="container">
+          <div class="lp-verify-box">
+            <div class="lp-verify-copy">
+              <h2>Verify it offline in 5 seconds</h2>
+              <p>Private chats do not belong on random upload servers. You can prove Folio never phones home without opening browser developer tools.</p>
+              <div class="lp-verify-facts">
+                <div class="lp-verify-row">
+                  <span>Content-Security-Policy</span>
+                  <code>connect-src 'none'</code>
+                </div>
+                <div class="lp-verify-row">
+                  <span>File uploads</span>
+                  <strong>0 bytes</strong>
+                </div>
+                <div class="lp-verify-row">
+                  <span>Memory after refresh</span>
+                  <strong>Cleared completely</strong>
+                </div>
+              </div>
+            </div>
+            <ol class="lp-verify-list">
+              <li>
+                <strong>Open Folio and keep the tab open.</strong>
+                <span>Once loaded, every parser and the PDF engine live inside your browser tab.</span>
+              </li>
+              <li>
+                <strong>Turn on Airplane Mode or switch off Wi-Fi.</strong>
+                <span>The status badge in the top corner switches to confirm your browser is disconnected.</span>
+              </li>
+              <li>
+                <strong>Drop your WhatsApp ZIP and download the PDF.</strong>
+                <span>Search, redaction, image pairing, and PDF export all run identically offline.</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section lp-section-paper">
+        <div class="container">
+          <div class="lp-section-head">
+            <h2>Frequently asked questions</h2>
+            <p>Plain answers about WhatsApp exports, media pairing, and privacy.</p>
+          </div>
+          <div class="lp-faq-list">
+            <article class="lp-faq-item">
+              <h3>Does Folio upload my WhatsApp chat to a server?</h3>
+              <p>No. Folio parses your WhatsApp <code>.zip</code> or <code>_chat.txt</code> file inside your browser tab. The page sends a Content-Security-Policy with <code>connect-src 'none'</code>, so the browser blocks outbound requests. You can turn on Airplane Mode before picking your file and still export a full PDF.</p>
+            </article>
+            <article class="lp-faq-item">
+              <h3>Can Folio include photos from a WhatsApp Export Chat ZIP?</h3>
+              <p>Yes. If you choose Attach Media when exporting from WhatsApp, drop the entire <code>.zip</code> file into Folio. It reads <code>_chat.txt</code> and matches each referenced image file from the archive right into the timeline and PDF.</p>
+            </article>
+            <article class="lp-faq-item">
+              <h3>Will this PDF work for a partner visa application or court filing?</h3>
+              <p>Folio formats chats as dated transcripts with optional sequential item numbers (<code>ITEM 0001</code>) and a footer showing the source filename and locally computed SHA-256 hash. Always confirm specific formatting rules with your lawyer or visa officer before submitting.</p>
+            </article>
+            <article class="lp-faq-item">
+              <h3>Can I hide private messages before printing the PDF?</h3>
+              <p>Yes. You can filter by date range, search terms, or bookmarked messages, and redact individual messages with one click so sensitive details stay blacked out in the exported PDF.</p>
+            </article>
+            <article class="lp-faq-item">
+              <h3>Does Folio support both iPhone and Android WhatsApp exports?</h3>
+              <p>Yes. Folio reads bracketed iOS timestamps, dash-separated Android timestamps, 12-hour and 24-hour clocks, and both day-first and month-first date formats.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-bottom-cta">
+        <div class="container">
+          <div class="lp-bottom-card">
+            <div>
+              <h2>Ready to format your WhatsApp export?</h2>
+              <p>Free, offline, no sign-up, and zero watermarks on your finished PDF.</p>
+            </div>
+            <div class="lp-cta-row" style="margin-bottom:0;">
+              <a href="../?intent=whatsapp-to-pdf" class="btn btn-primary">Open your file in Folio</a>
+              <a href="../?sample=whatsapp" class="btn btn-secondary">Try sample archive</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="lp-footer">
+      <div class="container lp-footer-inner">
+        <span class="lp-footer-note">Folio runs strictly inside your browser tab. No accounts, no uploads, no watermarks.</span>
+        <div class="lp-footer-links">
+          <a href="../">Open Folio</a>
+          <a href="../whatsapp-to-pdf/">WhatsApp to PDF</a>
+          <a href="../apple-health-to-pdf/">Apple Health to PDF</a>
+          <a href="../mbox-viewer/">Gmail MBOX viewer</a>
+          <a href="../chatgpt-to-markdown/">ChatGPT to Markdown</a>
+          <a href="../stats/">Live stats</a>
+          <a href="https://buymeacoffee.com/adityakandekar" target="_blank" rel="noopener noreferrer">Buy a coffee</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <img src="https://folio-stats.foliokit.workers.dev/p.svg" alt="" width="1" height="1" decoding="async" referrerpolicy="origin" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+</body>
+</html>

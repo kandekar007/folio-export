@@ -18,6 +18,7 @@ const state = {
   previewMode: 'clean',
   activeStory: 'whatsapp',
   dataset: null,
+  redactedIds: new Set(),
   filters: {
     search: '',
     sender: 'ALL',
@@ -33,6 +34,10 @@ const state = {
   },
   visibleLimit: 250,
 };
+
+function isChatType(type) {
+  return type === 'whatsapp' || type === 'social_dm' || type === 'telegram' || type === 'sms';
+}
 
 // Elements
 const landingView = document.getElementById('landing-view');
@@ -271,6 +276,10 @@ document.querySelectorAll('[data-open-sample]').forEach((btn) => {
   btn.addEventListener('click', () => openSample(btn.dataset.openSample));
 });
 
+document.querySelectorAll('[data-trigger-upload]').forEach((btn) => {
+  btn.addEventListener('click', () => fileInput.click());
+});
+
 // ================= FILE DROP & PICKER =================
 function showError(msg) {
   uploadError.textContent = msg;
@@ -305,7 +314,7 @@ function setParseProgress(visible, label = '', pct = 0, meta = '') {
 async function handleFile(file) {
   if (!file) return;
   clearError();
-  const isLarge = file.size > 4 * 1024 * 1024 || /\.(zip|xml)$/i.test(file.name || '');
+  const isLarge = file.size > 4 * 1024 * 1024 || /\.(zip|xml|mbox)$/i.test(file.name || '');
   if (isLarge) {
     setParseProgress(true, `Opening ${file.name}...`, 5, formatBytes(file.size));
   }
@@ -315,8 +324,15 @@ async function handleFile(file) {
       if (prog.stage === 'ecg') {
         setParseProgress(true, `Parsing Apple Watch ECGs (${prog.ecgsParsed || 0})...`, 96, '96%');
       } else {
-        const pct = prog.totalBytes ? Math.min(95, (prog.bytesRead / prog.totalBytes) * 95) : 50;
-        const countLabel = prog.recordsScanned ? `${prog.recordsScanned.toLocaleString('en-US')} records` : `${Math.round(pct)}%`;
+        const bytesRead = prog.bytesRead ?? prog.loadedBytes ?? 0;
+        const pct = prog.percent != null
+          ? Math.min(98, prog.percent)
+          : (prog.totalBytes ? Math.min(95, (bytesRead / prog.totalBytes) * 95) : 50);
+        const countLabel = prog.recordsScanned
+          ? `${prog.recordsScanned.toLocaleString('en-US')} records`
+          : prog.messageCount
+            ? `${prog.messageCount.toLocaleString('en-US')} emails`
+            : `${Math.round(pct)}%`;
         setParseProgress(true, `Streaming ${file.name} locally...`, pct, countLabel);
       }
     });
@@ -435,9 +451,20 @@ function resetFiltersForDataset(dataset) {
 
 function openWorkspace(dataset) {
   state.dataset = dataset;
+  state.redactedIds = new Set();
   resetFiltersForDataset(dataset);
   const profileCheck = document.getElementById('opt-health-profile');
   if (profileCheck) profileCheck.checked = false;
+  const redactPhones = document.getElementById('opt-redact-phones');
+  const redactEmails = document.getElementById('opt-redact-emails');
+  const redactTerms = document.getElementById('opt-redact-terms');
+  if (redactPhones) redactPhones.checked = false;
+  if (redactEmails) redactEmails.checked = false;
+  if (redactTerms) redactTerms.value = '';
+  ['opt-patient-name', 'opt-patient-dob', 'opt-patient-clinician', 'opt-patient-meds', 'opt-patient-notes'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
 
   landingView.hidden = true;
   workspaceView.hidden = false;
@@ -446,9 +473,12 @@ function openWorkspace(dataset) {
   document.getElementById('ws-filename').textContent = dataset.meta.fileName;
   document.getElementById('ws-type-pill').textContent = dataset.typeLabel;
   document.getElementById('ws-sample-pill').hidden = !dataset.meta.isSample;
+  const mojibakeSuffix = dataset.stats?.mojibakeFixedCount
+    ? ` · ${dataset.stats.mojibakeFixedCount} encoding fixes`
+    : '';
   document.getElementById('ws-count-meta').textContent = dataset.type === 'apple_health' && dataset.stats
     ? `${dataset.stats.recordsScanned.toLocaleString('en-US')} raw records -> ${dataset.items.length} summaries (${formatBytes(dataset.meta.fileSize)})`
-    : `${dataset.items.length} records (${formatBytes(dataset.meta.fileSize)})`;
+    : `${dataset.items.length} records (${formatBytes(dataset.meta.fileSize)})${mojibakeSuffix}`;
   document.getElementById('ws-hash-short').textContent = `${dataset.meta.sha256.slice(0, 12)}...`;
 
   const banner = document.getElementById('ws-sample-banner');
@@ -504,7 +534,8 @@ function getFilteredItems() {
 
   for (let idx = 0; idx < ds.items.length; idx++) {
     const item = ds.items[idx];
-    if (ds.type === 'whatsapp' && f.sender !== 'ALL' && item.sender !== f.sender) continue;
+    if (isChatType(ds.type) && f.sender !== 'ALL' && item.sender !== f.sender) continue;
+    if (isChatType(ds.type) && f.threadId !== 'ALL' && item.threadId !== f.threadId) continue;
     if (ds.type === 'mbox' && f.folder !== 'ALL' && !(item.labels || []).includes(f.folder)) continue;
     if (ds.type === 'ai' && f.threadId !== 'ALL' && item.threadId !== f.threadId) continue;
     if (ds.type === 'apple_health' && f.category !== 'ALL' && item.category !== f.category) continue;
@@ -565,17 +596,32 @@ function renderPrimaryFacets() {
   const ds = state.dataset;
   const container = document.getElementById('rail-primary-facets');
 
-  if (ds.type === 'whatsapp') {
+  if (isChatType(ds.type)) {
+    const threads = ds.facets.threads || [];
+    const threadSectionHtml = threads.length > 1
+      ? `<div class="rail-heading">Conversations</div><div class="facet-list" style="margin-bottom:16px">
+          <button type="button" class="facet-btn ${state.filters.threadId === 'ALL' ? 'is-active' : ''}" data-facet-thread="ALL"><span class="facet-title">All threads</span><span class="facet-count">${threads.length}</span></button>
+          ${threads.map((t) =>
+            `<button type="button" class="facet-btn ${state.filters.threadId === t.id ? 'is-active' : ''}" data-facet-thread="${escapeHtml(t.id)}" title="${escapeHtml(t.title)}"><span class="facet-title">${escapeHtml(t.title)}</span><span class="facet-count">${t.messageCount}</span></button>`
+          ).join('')}
+        </div>`
+      : '';
     const buttons = [
       `<button type="button" class="facet-btn ${state.filters.sender === 'ALL' ? 'is-active' : ''}" data-facet-sender="ALL"><span class="facet-title">All participants</span><span class="facet-count">${ds.items.length}</span></button>`,
       ...ds.facets.senders.map((s) =>
         `<button type="button" class="facet-btn ${state.filters.sender === s.name ? 'is-active' : ''}" data-facet-sender="${escapeHtml(s.name)}"><span class="facet-title">${escapeHtml(s.name)}</span><span class="facet-count">${s.count}</span></button>`
       ),
     ];
-    container.innerHTML = `<div class="rail-heading">Participants</div><div class="facet-list">${buttons.join('')}</div>`;
+    container.innerHTML = `${threadSectionHtml}<div class="rail-heading">Participants</div><div class="facet-list">${buttons.join('')}</div>`;
     container.querySelectorAll('[data-facet-sender]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.filters.sender = btn.dataset.facetSender;
+        renderWorkspace();
+      });
+    });
+    container.querySelectorAll('[data-facet-thread]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.filters.threadId = btn.dataset.facetThread;
         renderWorkspace();
       });
     });
@@ -803,15 +849,22 @@ function renderStream(items) {
     ? `<div class="stream-load-more"><button type="button" class="btn btn-secondary" id="stream-load-more-btn">Show next ${Math.min(250, remaining)} records (${remaining} more remaining)</button></div>`
     : '';
 
-  if (ds.type === 'whatsapp') {
+  if (isChatType(ds.type)) {
     let lastDate = '';
+    let lastThread = '';
+    const multiThread = (ds.facets.threads || []).length > 1;
     const html = visibleItems.map((item) => {
+      const threadHeader = multiThread && item.threadTitle && item.threadTitle !== lastThread
+        ? `<div class="ai-thread-header"><h2>${escapeHtml(item.threadTitle)}</h2><span>${escapeHtml(ds.typeLabel)}</span></div>`
+        : '';
+      if (multiThread && item.threadTitle) lastThread = item.threadTitle;
       const divider = item.dateDisplay !== lastDate
         ? `<div class="date-divider">${escapeHtml(item.dateDisplay)}</div>`
         : '';
       lastDate = item.dateDisplay;
       const sideClass = item.sender === ds.facets.primarySender ? 'is-primary' : 'is-other';
-      const attachHtml = item.attachments.length
+      const isRedacted = state.redactedIds.has(item.id);
+      const attachHtml = !isRedacted && item.attachments.length
         ? `<div class="item-attachments">${item.attachments.map((att) =>
             att.url && att.mime.startsWith('image/')
               ? `<figure class="inline-photo"><img src="${att.url}" alt="${escapeHtml(att.name)}"><figcaption>${escapeHtml(att.name)}</figcaption></figure>`
@@ -820,29 +873,37 @@ function renderStream(items) {
         : '';
 
       return `
+        ${threadHeader}
         ${divider}
         <div class="wa-row ${sideClass}" id="record-${escapeHtml(item.id)}">
-          <div class="wa-bubble ${item.bookmarked ? 'is-bookmarked' : ''}">
+          <div class="wa-bubble ${item.bookmarked ? 'is-bookmarked' : ''} ${isRedacted ? 'is-redacted' : ''}">
             <div class="item-head">
               <span class="item-sender">${escapeHtml(item.sender)}</span>
               <span class="item-head-right">
                 <span>${escapeHtml(item.timeDisplay)}</span>
+                <button type="button" class="redact-btn ${isRedacted ? 'is-active' : ''}" data-toggle-redact="${escapeHtml(item.id)}">${isRedacted ? 'Redacted' : 'Redact'}</button>
                 <button type="button" class="bookmark-btn ${item.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(item.id)}">${item.bookmarked ? 'Bookmarked' : 'Bookmark'}</button>
               </span>
             </div>
-            ${item.bodyText ? `<div class="item-body">${highlightText(item.bodyText, q)}</div>` : ''}
-            ${attachHtml}
+            ${isRedacted
+              ? `<div class="redacted-inline-bar">[REDACTED]</div>`
+              : `${item.bodyText ? `<div class="item-body">${highlightText(item.bodyText, q)}</div>` : ''}${attachHtml}`}
           </div>
         </div>`;
     }).join('');
     streamEl.innerHTML = html + loadMoreHtml;
   } else if (ds.type === 'mbox') {
-    streamEl.innerHTML = visibleItems.map((item) => `
-      <article class="email-card ${item.bookmarked ? 'is-bookmarked' : ''}" id="record-${escapeHtml(item.id)}">
+    streamEl.innerHTML = visibleItems.map((item) => {
+      const isRedacted = state.redactedIds.has(item.id);
+      return `
+      <article class="email-card ${item.bookmarked ? 'is-bookmarked' : ''} ${isRedacted ? 'is-redacted' : ''}" id="record-${escapeHtml(item.id)}">
         <div class="email-head">
           <div class="email-subject-row">
             <h3 class="email-subject">${highlightText(item.subject, q)}</h3>
-            <button type="button" class="bookmark-btn ${item.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(item.id)}">${item.bookmarked ? 'Bookmarked' : 'Bookmark'}</button>
+            <span class="item-head-right">
+              <button type="button" class="redact-btn ${isRedacted ? 'is-active' : ''}" data-toggle-redact="${escapeHtml(item.id)}">${isRedacted ? 'Redacted' : 'Redact'}</button>
+              <button type="button" class="bookmark-btn ${item.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(item.id)}">${item.bookmarked ? 'Bookmarked' : 'Bookmark'}</button>
+            </span>
           </div>
           <div class="email-meta">
             <span>From: ${highlightText(item.senderFull || item.sender, q)}</span>
@@ -852,10 +913,11 @@ function renderStream(items) {
             ${(item.labels || []).map((l) => `<span class="mini-label">${escapeHtml(l)}</span>`).join('')}
           </div>
         </div>
-        <div class="email-body">${highlightText(item.bodyText, q)}</div>
-        ${item.attachments.length ? `<div style="padding:0 16px 14px">${item.attachments.map((a) => `<span class="att-file-chip">Attachment: ${escapeHtml(a.name)}</span>`).join(' ')}</div>` : ''}
+        <div class="email-body">${isRedacted ? '<div class="redacted-inline-bar">[REDACTED]</div>' : highlightText(item.bodyText, q)}</div>
+        ${!isRedacted && item.attachments.length ? `<div style="padding:0 16px 14px">${item.attachments.map((a) => `<span class="att-file-chip">Attachment: ${escapeHtml(a.name)}</span>`).join(' ')}</div>` : ''}
       </article>
-    `).join('') + loadMoreHtml;
+    `;
+    }).join('') + loadMoreHtml;
   } else if (ds.type === 'apple_health') {
     streamEl.innerHTML = visibleItems.map((item) => {
       const badgeHtml = item.category === 'bp' && item.metrics?.status
@@ -890,17 +952,19 @@ function renderStream(items) {
         : '';
       lastThread = item.threadTitle;
       const isUser = item.sender === 'You';
+      const isRedacted = state.redactedIds.has(item.id);
       return `
         ${threadHeader}
-        <article class="ai-turn ${isUser ? 'is-user' : ''} ${item.bookmarked ? 'is-bookmarked' : ''}" id="record-${escapeHtml(item.id)}">
+        <article class="ai-turn ${isUser ? 'is-user' : ''} ${item.bookmarked ? 'is-bookmarked' : ''} ${isRedacted ? 'is-redacted' : ''}" id="record-${escapeHtml(item.id)}">
           <div class="item-head">
             <span class="item-sender">${escapeHtml(item.sender)}</span>
             <span class="item-head-right">
               <span>${escapeHtml(item.dateDisplay)} ${escapeHtml(item.timeDisplay)}</span>
+              <button type="button" class="redact-btn ${isRedacted ? 'is-active' : ''}" data-toggle-redact="${escapeHtml(item.id)}">${isRedacted ? 'Redacted' : 'Redact'}</button>
               <button type="button" class="bookmark-btn ${item.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(item.id)}">${item.bookmarked ? 'Bookmarked' : 'Bookmark'}</button>
             </span>
           </div>
-          ${renderMarkdownSimple(item.bodyText, q)}
+          ${isRedacted ? '<div class="redacted-inline-bar">[REDACTED]</div>' : renderMarkdownSimple(item.bodyText, q)}
         </article>`;
     }).join('') + loadMoreHtml;
   }
@@ -908,6 +972,15 @@ function renderStream(items) {
   document.getElementById('stream-load-more-btn')?.addEventListener('click', () => {
     state.visibleLimit += 250;
     renderStream(items);
+  });
+
+  streamEl.querySelectorAll('[data-toggle-redact]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.toggleRedact;
+      if (state.redactedIds.has(id)) state.redactedIds.delete(id);
+      else state.redactedIds.add(id);
+      renderWorkspace();
+    });
   });
 
   streamEl.querySelectorAll('[data-toggle-bookmark]').forEach((btn) => {
@@ -1077,13 +1150,37 @@ function getExportSelection() {
 }
 
 function getExportOptions() {
+  const isHealth = state.dataset?.type === 'apple_health';
+  const patientHeader = isHealth
+    ? {
+        fullName: document.getElementById('opt-patient-name')?.value.trim() || '',
+        dob: document.getElementById('opt-patient-dob')?.value.trim() || '',
+        clinician: document.getElementById('opt-patient-clinician')?.value.trim() || '',
+        medications: document.getElementById('opt-patient-meds')?.value.trim() || '',
+        notes: document.getElementById('opt-patient-notes')?.value.trim() || '',
+      }
+    : null;
+
   return {
     title: document.getElementById('export-doc-title').value.trim() || state.dataset.meta.fileName,
     includeImages: document.getElementById('opt-include-images').checked,
     includeHealthProfile: document.getElementById('opt-health-profile')?.checked || false,
     batesNumbers: document.getElementById('opt-bates-numbers').checked,
     includeStamp: document.getElementById('opt-sha-stamp').checked,
+    redactedIds: state.redactedIds,
+    redactPhones: document.getElementById('opt-redact-phones')?.checked || false,
+    redactEmails: document.getElementById('opt-redact-emails')?.checked || false,
+    redactedTerms: document.getElementById('opt-redact-terms')?.value || '',
+    patientHeader,
   };
+}
+
+function updateRedactionDrawerRow() {
+  const row = document.getElementById('opt-redacted-msg-row');
+  const countEl = document.getElementById('opt-redacted-msg-count');
+  const n = state.redactedIds.size;
+  if (row) row.hidden = n === 0;
+  if (countEl) countEl.textContent = `${n} ${n === 1 ? 'message' : 'messages'} marked redacted`;
 }
 
 function renderExportPreview() {
@@ -1157,6 +1254,13 @@ function openExportDrawer() {
   if (profileWrap) profileWrap.hidden = !hasProfile;
   if (profileCheck && !hasProfile) profileCheck.checked = false;
 
+  const redactionGroup = document.getElementById('opt-redaction-group');
+  if (redactionGroup) redactionGroup.hidden = isHealth;
+  updateRedactionDrawerRow();
+
+  const patientHeaderGroup = document.getElementById('opt-patient-header-group');
+  if (patientHeaderGroup) patientHeaderGroup.hidden = !isHealth;
+
   document.getElementById('do-download-pdf-btn').textContent = isHealth ? 'Download Doctor PDF' : 'Download PDF';
   document.getElementById('do-csv-btn').textContent = isHealth ? 'Download Daily CSV' : 'Download CSV';
   document.getElementById('do-md-btn').textContent = isHealth ? 'Download AI Markdown' : 'Download Markdown';
@@ -1181,13 +1285,26 @@ document.getElementById('ws-export-btn').addEventListener('click', openExportDra
 document.getElementById('close-export-btn').addEventListener('click', closeExportDrawer);
 exportBackdrop.addEventListener('click', closeExportDrawer);
 
-document.querySelectorAll('input[name="export-scope"], #opt-include-images, #opt-health-profile, #opt-bates-numbers, #opt-sha-stamp').forEach((el) => {
+document.querySelectorAll('input[name="export-scope"], #opt-include-images, #opt-health-profile, #opt-bates-numbers, #opt-sha-stamp, #opt-redact-phones, #opt-redact-emails').forEach((el) => {
   el.addEventListener('change', () => {
     clearExportStatus();
     renderExportPreview();
   });
 });
-document.getElementById('export-doc-title').addEventListener('input', renderExportPreview);
+
+['export-doc-title', 'opt-redact-terms', 'opt-patient-name', 'opt-patient-dob', 'opt-patient-clinician', 'opt-patient-meds', 'opt-patient-notes'].forEach((id) => {
+  document.getElementById(id)?.addEventListener('input', () => {
+    clearExportStatus();
+    renderExportPreview();
+  });
+});
+
+document.getElementById('opt-clear-redactions-btn')?.addEventListener('click', () => {
+  state.redactedIds.clear();
+  updateRedactionDrawerRow();
+  renderWorkspace();
+  renderExportPreview();
+});
 
 document.getElementById('do-download-pdf-btn').addEventListener('click', () => {
   const items = getExportSelection();
@@ -1430,6 +1547,31 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Init landing view
+// Init landing view & deep-link support (?sample= and ?intent= from SEO landing pages)
+function applyInitialUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  const intentMap = {
+    'whatsapp-to-pdf': 'whatsapp',
+    'apple-health-to-pdf': 'health',
+    'mbox-viewer': 'mbox',
+    'chatgpt-to-markdown': 'ai',
+  };
+  const intent = params.get('intent');
+  if (intent && intentMap[intent]) {
+    const key = intentMap[intent];
+    state.previewFormat = key;
+    state.activeStory = key;
+    renderHeroArtifact();
+    renderStoryPanel();
+    dropTray?.focus?.();
+    return;
+  }
+  const sample = params.get('sample');
+  if (sample && ['whatsapp', 'health', 'mbox', 'ai'].includes(sample)) {
+    openSample(sample);
+  }
+}
+
 renderHeroArtifact();
 renderStoryPanel();
+applyInitialUrlParams();

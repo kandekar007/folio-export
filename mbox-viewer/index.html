@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://folio-stats.foliokit.workers.dev; object-src 'none'; base-uri 'self'">
+  <meta name="theme-color" content="#F5F7F8">
+  <title>Free Offline Gmail MBOX Viewer &amp; PDF Converter | Folio</title>
+  <meta name="description" content="Open and search large Google Takeout .mbox email archives directly in your browser without Thunderbird. Restores Gmail labels, reads attachments, and exports clean PDFs or CSV offline.">
+  <link rel="canonical" href="https://foliokit.top/mbox-viewer/">
+  <meta property="og:site_name" content="Folio">
+  <meta property="og:title" content="Free Offline Gmail MBOX Viewer &amp; PDF Converter | Folio">
+  <meta property="og:description" content="Stream multi-GB Google Takeout .mbox files locally in your browser. Filter by Gmail labels, inspect attachments, and export emails to PDF or CSV with zero uploads.">
+  <meta property="og:url" content="https://foliokit.top/mbox-viewer/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://foliokit.top/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Folio offline converter turning private exports into clean PDFs">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Free Offline Gmail MBOX Viewer &amp; PDF Converter | Folio">
+  <meta name="twitter:description" content="Open multi-GB Google Takeout .mbox backups in your browser without Thunderbird. Zero uploads, label filtering, and PDF/CSV export.">
+  <meta name="twitter:image" content="https://foliokit.top/og-preview.png">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../landing.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Folio Offline MBOX Viewer and PDF Converter",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web (Desktop and Mobile Browsers)",
+        "url": "https://foliokit.top/mbox-viewer/",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Streams large multi-GB Google Takeout .mbox files locally",
+          "Restores X-Gmail-Labels into clickable folders",
+          "Full-text search across sender, recipient, subject, and body",
+          "Reads MIME email attachments and exports selected emails to PDF or CSV",
+          "Strict offline execution with Content-Security-Policy connect-src none"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I open a multi-GB Google Takeout .mbox file without installing Thunderbird?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Folio streams .mbox files locally inside your browser tab without importing them into a desktop mail client or uploading them to any server."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Folio keep my Gmail labels and folders?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Google Takeout writes your Gmail labels into the X-Gmail-Labels header of each message. Folio reads those headers and rebuilds clickable label filters in the sidebar."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I search for one invoice or work email and save just that message as a PDF?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Search by sender, subject, keyword, or date range, bookmark the emails you need, and export only the filtered or bookmarked messages to a stamped PDF or CSV."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What about email attachments inside the MBOX archive?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Folio decodes MIME parts inside the .mbox file locally so you can filter for messages with attachments, inspect attachment names and inline images, and include them in your export."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my old work or personal email uploaded anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Folio sets connect-src 'none' in its Content-Security-Policy so zero bytes leave your browser. Turn off Wi-Fi before dropping your .mbox file to verify."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <div class="lp-shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="../" class="brand-mark" aria-label="Folio home">
+          <span class="brand-glyph" aria-hidden="true"></span>
+          <span class="brand-name">Folio</span>
+        </a>
+        <nav class="site-nav" aria-label="Guides">
+          <a href="../whatsapp-to-pdf/">WhatsApp</a>
+          <a href="../apple-health-to-pdf/">Apple Health</a>
+          <a href="../mbox-viewer/" class="is-current" aria-current="page">Gmail MBOX</a>
+          <a href="../chatgpt-to-markdown/">ChatGPT</a>
+          <a href="../stats/">Live stats</a>
+        </nav>
+        <div class="network-status" title="Runs locally in your browser">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">Offline ready</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="lp-subnav" aria-label="Guides mobile">
+      <div class="lp-subnav-inner">
+        <a href="../">Open Folio</a>
+        <a href="../whatsapp-to-pdf/">WhatsApp</a>
+        <a href="../apple-health-to-pdf/">Apple Health</a>
+        <a href="../mbox-viewer/" class="is-current" aria-current="page">Gmail MBOX</a>
+        <a href="../chatgpt-to-markdown/">ChatGPT</a>
+        <a href="../stats/">Stats</a>
+      </div>
+    </nav>
+
+    <main class="lp-main">
+      <section class="lp-hero">
+        <div class="container lp-hero-grid">
+          <div>
+            <div class="lp-eyebrow"><strong>Gmail Takeout</strong> <span>All mail.mbox</span></div>
+            <h1>Open and search Gmail MBOX files offline, without Thunderbird.</h1>
+            <p class="lp-lead">
+              Left a job or closed an old Google account and got stuck with a giant <code>.mbox</code> file? Drop it into Folio to stream multi-GB backups right in your browser, restore Gmail labels into folders, inspect attachments, and export clean PDFs or CSV logs with zero uploads.
+            </p>
+            <div class="lp-cta-row">
+              <a href="../?intent=mbox-viewer" class="btn btn-primary">Open your file in Folio</a>
+              <a href="../?sample=mbox" class="btn btn-secondary">Try sample archive</a>
+            </div>
+            <div class="lp-trust-line">
+              <span class="lp-trust-item"><span class="status-dot" aria-hidden="true"></span><code>connect-src 'none'</code></span>
+              <span class="lp-trust-item">Streams multi-GB MBOX</span>
+              <span class="lp-trust-item">No desktop install</span>
+            </div>
+          </div>
+
+          <div class="lp-preview-card" aria-label="Before and after MBOX viewer preview">
+            <div class="lp-preview-bar">
+              <span>All mail Including Spam and Trash.mbox</span>
+              <span class="lp-preview-tag">LOCAL READER</span>
+            </div>
+            <div class="lp-preview-raw">
+              <span class="lp-preview-raw-label">Raw Google Takeout .mbox</span>
+              <pre>From 179482019@xxx Sat Mar 01 11:20:04 +0000 2025
+X-Gmail-Labels: Inbox,Tax-2024,Important
+Content-Transfer-Encoding: quoted-printable</pre>
+            </div>
+            <div class="lp-preview-clean">
+              <div class="lp-preview-clean-head">
+                <strong>Label: Tax-2024</strong>
+                <span>PDF / CSV</span>
+              </div>
+              <div class="lp-preview-item">
+                <div class="lp-preview-meta">
+                  <strong>Payroll &amp; Benefits</strong>
+                  <span>01 Mar 2025 · 11:20</span>
+                </div>
+                <div class="lp-preview-text">2024 W-2 and final equity vesting schedule attached (W2_2024_Final.pdf).</div>
+              </div>
+              <div class="lp-preview-item">
+                <div class="lp-preview-meta">
+                  <strong>HR Offboarding</strong>
+                  <span>03 Mar 2025 · 16:05</span>
+                </div>
+                <div class="lp-preview-text">Confirmation of final paycheck and COBRA continuation notice.</div>
+              </div>
+            </div>
+            <div class="lp-preview-foot">
+              <span>SHA-256: 3a91c0...7e42 verified locally</span>
+              <span>0 bytes uploaded</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section lp-section-paper">
+        <div class="container">
+          <div class="lp-section-head">
+            <h2>How to export your Gmail archive from Google Takeout</h2>
+            <p>Google Takeout packages your Gmail history into one or more <code>.mbox</code> files inside a downloadable ZIP.</p>
+          </div>
+          <ol class="lp-steps-grid">
+            <li class="lp-step-card">
+              <span class="lp-step-num">1</span>
+              <h3>Select Mail in Google Takeout</h3>
+              <p>Go to <strong>takeout.google.com</strong>, click <strong>Deselect all</strong>, then check <strong>Mail</strong>. Click <strong>All Mail data included</strong> if you only want specific Gmail labels.</p>
+            </li>
+            <li class="lp-step-card">
+              <span class="lp-step-num">2</span>
+              <h3>Create and download the export</h3>
+              <p>Choose your delivery link and file size, click <strong>Create export</strong>, and download the finished archive when Google emails you.</p>
+            </li>
+            <li class="lp-step-card">
+              <span class="lp-step-num">3</span>
+              <h3>Open the .mbox file in Folio</h3>
+              <p>Extract the <code>.mbox</code> file from the Takeout ZIP and drop it straight into Folio. No Thunderbird setup, no plugins, and no server upload.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="lp-section">
+        <div class="container">
+          <div class="lp-section-head">
+            <h2>What Folio outputs from an MBOX archive</h2>
+            <p>Browse an old inbox like a calm archive ledger and pull out only the emails you actually need.</p>
+          </div>
+          <div class="lp-outputs-grid">
+            <article class="lp-output-card">
+              <div class="lp-output-head">
+                <h3>Streaming multi-GB MBOX reader</h3>
+                <span class="lp-format-chip">STREAMING</span>
+              </div>
+              <p>Reads large <code>.mbox</code> files in chunks inside your browser tab without freezing, decoding quoted-printable, Base64, and UTF-8 headers automatically.</p>
+            </article>
+            <article class="lp-output-card">
+              <div class="lp-output-head">
+                <h3>Restored Gmail labels and attachments</h3>
+                <span class="lp-format-chip">LABELS</span>
+              </div>
+              <p>Turns raw <code>X-Gmail-Labels</code> headers back into clickable folders, filters for messages with attachments, and displays inline images and file references.</p>
+            </article>
+            <article class="lp-output-card">
+              <div class="lp-output-head">
+                <h3>Stamped PDF records for selected emails</h3>
+                <span class="lp-format-chip">PDF</span>
+              </div>
+              <p>Search by sender, subject, or date, bookmark key threads, and print clean PDFs with sequential item numbers (<code>ITEM 0001</code>) and a local SHA-256 verification footer.</p>
+            </article>
+            <article class="lp-output-card">
+              <div class="lp-output-head">
+                <h3>Structured CSV, Markdown, and HTML</h3>
+                <span class="lp-format-chip">CSV / MD / HTML</span>
+              </div>
+              <p>Export a filtered table of dates, senders, subjects, labels, and bodies to CSV for spreadsheets, or save readable Markdown and standalone HTML copies.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section">
+        <div class="container">
+          <div class="lp-verify-box">
+            <div class="lp-verify-copy">
+              <h2>Verify it offline in 5 seconds</h2>
+              <p>An MBOX archive often holds years of tax documents, HR letters, and private correspondence. Confirm zero network access before opening yours.</p>
+              <div class="lp-verify-facts">
+                <div class="lp-verify-row">
+                  <span>Content-Security-Policy</span>
+                  <code>connect-src 'none'</code>
+                </div>
+                <div class="lp-verify-row">
+                  <span>Emails uploaded</span>
+                  <strong>0 bytes</strong>
+                </div>
+                <div class="lp-verify-row">
+                  <span>Third-party mail sync</span>
+                  <strong>None required</strong>
+                </div>
+              </div>
+            </div>
+            <ol class="lp-verify-list">
+              <li>
+                <strong>Open Folio and keep the tab open.</strong>
+                <span>The MBOX parser, MIME decoder, and PDF builder all reside locally in your tab.</span>
+              </li>
+              <li>
+                <strong>Turn on Airplane Mode or switch off Wi-Fi.</strong>
+                <span>The top corner badge switches to confirm your browser is offline.</span>
+              </li>
+              <li>
+                <strong>Drop your .mbox file and search or export.</strong>
+                <span>Everything runs identically with zero network connection and clears when you refresh.</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section lp-section-paper">
+        <div class="container">
+          <div class="lp-section-head">
+            <h2>Frequently asked questions</h2>
+            <p>Quick answers about reading Google Takeout MBOX files in Folio.</p>
+          </div>
+          <div class="lp-faq-list">
+            <article class="lp-faq-item">
+              <h3>Can I open a multi-GB Google Takeout .mbox file without installing Thunderbird?</h3>
+              <p>Yes. Folio streams <code>.mbox</code> files locally inside your browser tab without importing them into a desktop mail client or uploading them to any server.</p>
+            </article>
+            <article class="lp-faq-item">
+              <h3>Does Folio keep my Gmail labels and folders?</h3>
+              <p>Yes. Google Takeout writes your Gmail labels into the <code>X-Gmail-Labels</code> header of each message. Folio reads those headers and rebuilds clickable label filters in the sidebar.</p>
+            </article>
+            <article class="lp-faq-item">
+              <h3>Can I search for one invoice or work email and save just that message as a PDF?</h3>
+              <p>Yes. Search by sender, subject, keyword, or date range, bookmark the emails you need, and export only the filtered or bookmarked messages to a stamped PDF or CSV.</p>
+            </article>
+            <article class="lp-faq-item">
+              <h3>What about email attachments inside the MBOX archive?</h3>
+              <p>Folio decodes MIME parts inside the <code>.mbox</code> file locally so you can filter for messages with attachments, inspect attachment names and inline images, and include them in your export.</p>
+            </article>
+            <article class="lp-faq-item">
+              <h3>Is my old work or personal email uploaded anywhere?</h3>
+              <p>No. Folio sets <code>connect-src 'none'</code> in its Content-Security-Policy so zero bytes leave your browser. Turn off Wi-Fi before dropping your <code>.mbox</code> file to verify.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-bottom-cta">
+        <div class="container">
+          <div class="lp-bottom-card">
+            <div>
+              <h2>Ready to open your MBOX backup?</h2>
+              <p>Search years of email locally and export clean PDFs without installing a desktop mail app.</p>
+            </div>
+            <div class="lp-cta-row" style="margin-bottom:0;">
+              <a href="../?intent=mbox-viewer" class="btn btn-primary">Open your file in Folio</a>
+              <a href="../?sample=mbox" class="btn btn-secondary">Try sample archive</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="lp-footer">
+      <div class="container lp-footer-inner">
+        <span class="lp-footer-note">Folio runs strictly inside your browser tab. No accounts, no uploads, no watermarks.</span>
+        <div class="lp-footer-links">
+          <a href="../">Open Folio</a>
+          <a href="../whatsapp-to-pdf/">WhatsApp to PDF</a>
+          <a href="../apple-health-to-pdf/">Apple Health to PDF</a>
+          <a href="../mbox-viewer/">Gmail MBOX viewer</a>
+          <a href="../chatgpt-to-markdown/">ChatGPT to Markdown</a>
+          <a href="../stats/">Live stats</a>
+          <a href="https://buymeacoffee.com/adityakandekar" target="_blank" rel="noopener noreferrer">Buy a coffee</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <img src="https://folio-stats.foliokit.workers.dev/p.svg" alt="" width="1" height="1" decoding="async" referrerpolicy="origin" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+</body>
+</html>

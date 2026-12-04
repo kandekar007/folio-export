@@ -1,0 +1,36 @@
+# Folio (foliokit.top)
+
+> Offline browser tool that turns private personal data exports into clean PDFs, CSV spreadsheets, Markdown notes, and HTML records without uploading a single byte.
+
+Folio runs strictly inside your browser tab. Every parser, search index, redaction tool, and PDF builder executes locally on your device. It is free to use, requires no account, sets no file size limits, and adds no watermarks.
+
+## Supported Export Formats
+
+- **WhatsApp Chat (`_chat.txt`, `.zip`)**: Parses iOS and Android timestamp formats, pairs inline photos and attachments from ZIP exports, filters by sender or date range, supports one-click message redaction, and prints court or visa-ready PDFs with sequential item numbers (`ITEM 0001`) and a local SHA-256 verification footer.
+- **Apple Health (`export.zip`, `export.xml`)**: Streams multi-hundred-MB exports locally in the browser, deduplicates overlapping Apple Watch and iPhone step counts, pairs blood pressure readings and ECG logs, and outputs a 2-page Doctor Summary PDF (with optional patient profile header), daily vitals CSV, or AI-ready Markdown.
+- **Gmail Takeout (`.mbox`)**: Streams multi-GB `.mbox` archives locally without installing Thunderbird, restores Gmail labels into folders, displays attachments, supports full-text search across subjects and bodies, and exports selected messages to PDF or CSV.
+- **ChatGPT and Claude (`conversations.json`, `.zip`)**: Walks OpenAI message trees and sharded export archives, preserves formatted code blocks and math/headings, and exports clean Markdown (ready for Obsidian or Notion) or printable PDF transcripts.
+- **Instagram and Facebook DM JSON**: Reads Meta direct-message JSON exports locally into searchable, printable conversation records.
+- **Telegram (`result.json`)**: Parses Telegram Desktop JSON exports into clean chronological records for PDF, CSV, or Markdown output.
+- **Android SMS Backup & Restore XML**: Reads SMS Backup & Restore XML files locally into readable, printable message logs.
+
+## How Offline Verification Works
+
+- **Browser-enforced zero network policy**: Folio sets `connect-src 'none'` in its Content-Security-Policy header and meta tag, blocking the browser from making `fetch`, `XMLHttpRequest`, or `WebSocket` calls from the app.
+- **5-second Airplane Mode check**: Open `https://foliokit.top/`, switch your device to Airplane Mode or turn off Wi-Fi, then drop your export file and generate your PDF, CSV, or Markdown. Everything works identically offline, and refreshing the tab clears memory completely.
+- **Zero uploads, no server storage**: Files never leave your computer or phone. Source file SHA-256 hashes are computed locally via Web Crypto.
+
+## Key Pages
+
+- [Folio App](https://foliokit.top/): Main offline workspace with drag-and-drop file loader and built-in fictional sample archives.
+- [WhatsApp to PDF Guide](https://foliokit.top/whatsapp-to-pdf/): Convert WhatsApp `.zip` and `_chat.txt` exports into clean visa, court, or personal PDF records offline.
+- [Apple Health to PDF Guide](https://foliokit.top/apple-health-to-pdf/): Turn Apple Health `export.zip` or `export.xml` into a 2-page Doctor Summary PDF, daily CSV, or Markdown.
+- [Gmail MBOX Viewer Guide](https://foliokit.top/mbox-viewer/): Open and search large Google Takeout `.mbox` backups in your browser without Thunderbird.
+- [ChatGPT to Markdown Guide](https://foliokit.top/chatgpt-to-markdown/): Convert ChatGPT and Claude `conversations.json` exports into clean Markdown and PDF archives.
+- [Public Live Stats](https://foliokit.top/stats/): Anonymous, cookieless daily and cumulative visitor counts for foliokit.top (zero file tracking).
+
+## Pricing and Access
+
+- Free with no account or sign-up.
+- No file size limits and no watermarks.
+- Built by Aditya Kandekar. Optional reader support at https://buymeacoffee.com/adityakandekar.

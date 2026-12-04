@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://folio-stats.foliokit.workers.dev; object-src 'none'; base-uri 'self'">
+  <meta name="theme-color" content="#F5F7F8">
+  <title>Apple Health export.xml to Doctor Summary PDF &amp; CSV Offline | Folio</title>
+  <meta name="description" content="Convert Apple Health export.zip or export.xml into a clean 2-page Doctor Summary PDF, daily vitals CSV, or AI-ready Markdown right in your browser. Streams huge files offline.">
+  <link rel="canonical" href="https://foliokit.top/apple-health-to-pdf/">
+  <meta property="og:site_name" content="Folio">
+  <meta property="og:title" content="Apple Health export.xml to Doctor Summary PDF &amp; CSV Offline | Folio">
+  <meta property="og:description" content="Turn multi-hundred-MB Apple Health export.zip and export.xml files into a 2-page Doctor Summary PDF, daily vitals CSV, or Markdown with zero uploads.">
+  <meta property="og:url" content="https://foliokit.top/apple-health-to-pdf/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://foliokit.top/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Folio offline converter turning private exports into clean PDFs">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Apple Health export.xml to Doctor Summary PDF &amp; CSV Offline | Folio">
+  <meta name="twitter:description" content="Convert Apple Health export.zip or export.xml into a 2-page Doctor Summary PDF, daily CSV, or AI Markdown strictly offline in your browser.">
+  <meta name="twitter:image" content="https://foliokit.top/og-preview.png">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../landing.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Folio Apple Health to PDF and CSV Converter",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "Web (Desktop and Mobile Browsers)",
+        "url": "https://foliokit.top/apple-health-to-pdf/",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Streams large Apple Health export.zip and export.xml files locally",
+          "Deduplicates overlapping Apple Watch and iPhone step counts",
+          "Pairs systolic and diastolic blood pressure readings and ECG logs",
+          "Generates a 2-page Doctor Summary PDF with optional patient profile header",
+          "Exports clean daily vitals CSV and AI-ready Markdown offline"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can Folio open a 500 MB or 1 GB Apple Health export.xml without crashing?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Instead of loading the entire XML tree into memory at once, Folio streams export.zip and export.xml in chunks right inside your browser so large multi-year exports stay responsive."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Folio double-count steps from my Apple Watch and iPhone?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Apple Health often records overlapping step intervals from both devices. Folio deduplicates overlapping time windows so daily step totals match what you see in the Health app."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my health data ever uploaded or stored?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Never. Folio enforces Content-Security-Policy connect-src 'none' so your browser blocks outbound network requests. Your medical readings stay in local tab memory and clear as soon as you refresh or close the tab."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What metrics appear in the 2-page Doctor Summary PDF?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The summary highlights your selected date window (30 days, 90 days, 12 months, or custom), optional patient profile header (age, biological sex, blood type), blood pressure averages and flags, resting heart rate, HRV, sleep, steps, weight, and ECG logs."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I export Apple Health data to Excel or ask an AI assistant about it?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Alongside the printable Doctor Summary PDF, Folio exports a clean daily vitals CSV that opens directly in Excel or Google Sheets, plus a compact Markdown summary designed to paste into Claude or ChatGPT without hitting token limits."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <div class="lp-shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="../" class="brand-mark" aria-label="Folio home">
+          <span class="brand-glyph" aria-hidden="true"></span>
+          <span class="brand-name">Folio</span>
+        </a>
+        <nav class="site-nav" aria-label="Guides">
+          <a href="../whatsapp-to-pdf/">WhatsApp</a>
+          <a href="../apple-health-to-pdf/" class="is-current" aria-current="page">Apple Health</a>
+          <a href="../mbox-viewer/">Gmail MBOX</a>
+          <a href="../chatgpt-to-markdown/">ChatGPT</a>
+          <a href="../stats/">Live stats</a>
+        </nav>
+        <div class="network-status" title="Runs locally in your browser">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">Offline ready</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="lp-subnav" aria-label="Guides mobile">
+      <div class="lp-subnav-inner">
+        <a href="../">Open Folio</a>
+        <a href="../whatsapp-to-pdf/">WhatsApp</a>
+        <a href="../apple-health-to-pdf/" class="is-current" aria-current="page">Apple Health</a>
+        <a href="../mbox-viewer/">Gmail MBOX</a>
+        <a href="../chatgpt-to-markdown/">ChatGPT</a>
+        <a href="../stats/">Stats</a>
+      </div>
+    </nav>
+
+    <main class="lp-main">
+      <section class="lp-hero">
+        <div class="container lp-hero-grid">
+          <div>
+            <div class="lp-eyebrow"><strong>Apple Health</strong> <span>export.zip &amp; export.xml</span></div>
+            <h1>Turn Apple Health XML into a 2-page Doctor Summary PDF.</h1>
+            <p class="lp-lead">
+              Apple Health exports hundreds of megabytes of raw XML that neither Excel nor your doctor can read. Drop <code>export.zip</code> or <code>export.xml</code> into Folio to stream it locally, deduplicate Apple Watch and iPhone steps, and download a Doctor Summary PDF, daily vitals CSV, or AI-ready Markdown.
+            </p>
+            <div class="lp-cta-row">
+              <a href="../?intent=apple-health-to-pdf" class="btn btn-primary">Open your file in Folio</a>
+              <a href="../?sample=health" class="btn btn-secondary">Try sample archive</a>
+            </div>
+            <div class="lp-trust-line">
+              <span class="lp-trust-item"><span class="status-dot" aria-hidden="true"></span><code>connect-src 'none'</code></span>
+              <span class="lp-trust-item">Streams 500+ MB locally</span>
+              <span class="lp-trust-item">Zero uploads</span>
+            </div>
+          </div>
+
+          <div class="lp-preview-card" aria-label="Before and after Apple Health PDF preview">
+            <div class="lp-preview-bar">
+              <span>apple_health_export.zip (418 MB)</span>
+              <span class="lp-preview-tag">DOCTOR PDF</span>
+            </div>
+            <div class="lp-preview-raw">
+              <span class="lp-preview-raw-label">Raw Apple Health export.xml</span>
+              <pre>&lt;Record type="HKQuantityTypeIdentifierBloodPressureSystolic" value="121"/&gt;
+&lt;Record type="HKQuantityTypeIdentifierBloodPressureDiastolic" value="78"/&gt;
+&lt;Record type="HKQuantityTypeIdentifierRestingHeartRate" value="62"/&gt;</pre>
+            </div>
+            <div class="lp-preview-clean">
+              <div class="lp-preview-clean-head">
+                <strong>90-Day Health Summary</strong>
+                <span>2-PAGE REPORT</span>
+              </div>
+              <div class="lp-preview-metrics">
+                <div class="lp-metric-box">
+                  <span>Blood pressure</span>
+                  <strong>121 / 78</strong>
+                </div>
+                <div class="lp-metric-box">
+                  <span>Resting HR</span>
+                  <strong>62 bpm</strong>
+                </div>
+                <div class="lp-metric-box">
+                  <span>Daily steps</span>
+                  <strong>8,420</strong>
+                </div>
+              </div>
+              <div class="lp-preview-item">
+                <div class="lp-preview-meta">
+                  <strong>ECG &amp; Sleep Log</strong>
+                  <span>90 days · Watch + iPhone</span>
+                </div>
+                <div class="lp-preview-text">Sinus rhythm logged (4 readings). Avg sleep 7h 18m. Overlapping Watch/iPhone steps deduplicated.</div>
+              </div>
+            </div>
+            <div class="lp-preview-foot">
+              <span>Optional patient header: off by default</span>
+              <span>0 bytes uploaded</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section lp-section-paper">
+        <div class="container">
+          <div class="lp-section-head">
+            <h2>How to export your data from iPhone Apple Health</h2>
+            <p>Exporting takes about a minute on your iPhone. You do not need to unzip the archive before opening it in Folio.</p>
+          </div>
+          <ol class="lp-steps-grid">
+            <li class="lp-step-card">
+              <span class="lp-step-num">1</span>
+              <h3>Open Health and tap your profile</h3>
+              <p>Open the Apple <strong>Health</strong> app on your iPhone, tap <strong>Summary</strong> at the bottom, then tap your profile photo or initials in the top-right corner.</p>
+            </li>
+            <li class="lp-step-card">
+              <span class="lp-step-num">2</span>
+              <h3>Tap Export All Health Data</h3>
+              <p>Scroll to the bottom of your profile screen, tap <strong>Export All Health Data</strong>, and confirm. Wait for iOS to build <code>export.zip</code>.</p>
+            </li>
+            <li class="lp-step-card">
+              <span class="lp-step-num">3</span>
+              <h3>Save and open in Folio</h3>
+              <p>Save <code>export.zip</code> to Files or AirDrop it to your Mac or laptop, then drop the ZIP straight into Folio. It streams <code>export.xml</code> without uploading a byte.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="lp-section">
+        <div class="container">
+          <div class="lp-section-head">
+            <h2>What Folio outputs from Apple Health</h2>
+            <p>Pick a 30-day, 90-day, 12-month, or custom date window and download the exact format you need.</p>
+          </div>
+          <div class="lp-outputs-grid">
+            <article class="lp-output-card">
+              <div class="lp-output-head">
+                <h3>2-page Doctor Summary PDF</h3>
+                <span class="lp-format-chip">PDF</span>
+              </div>
+              <p>Compact clinic printout with paired blood pressure readings, resting heart rate, HRV, weight, sleep, deduplicated steps, ECG logs, and an optional patient header (age, sex, blood type).</p>
+            </article>
+            <article class="lp-output-card">
+              <div class="lp-output-head">
+                <h3>Daily vitals spreadsheet</h3>
+                <span class="lp-format-chip">CSV</span>
+              </div>
+              <p>One clean row per day with normalized columns ready for Excel, Numbers, or Google Sheets. No raw XML tags or duplicate device rows to clean up.</p>
+            </article>
+            <article class="lp-output-card">
+              <div class="lp-output-head">
+                <h3>AI-ready Markdown summary</h3>
+                <span class="lp-format-chip">MARKDOWN</span>
+              </div>
+              <p>Distills hundreds of megabytes of XML into a crisp Markdown table small enough to review in Obsidian or paste into an AI assistant without hitting context limits.</p>
+            </article>
+            <article class="lp-output-card">
+              <div class="lp-output-head">
+                <h3>Streaming parser with step deduplication</h3>
+                <span class="lp-format-chip">STREAMING</span>
+              </div>
+              <p>Reads <code>export.zip</code> and <code>export.xml</code> incrementally in browser memory so multi-year archives parse fast and Apple Watch plus iPhone steps are never double-counted.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section">
+        <div class="container">
+          <div class="lp-verify-box">
+            <div class="lp-verify-copy">
+              <h2>Verify it offline in 5 seconds</h2>
+              <p>Medical records are among the most sensitive files you own. Confirm Folio works completely disconnected before opening your export.</p>
+              <div class="lp-verify-facts">
+                <div class="lp-verify-row">
+                  <span>Content-Security-Policy</span>
+                  <code>connect-src 'none'</code>
+                </div>
+                <div class="lp-verify-row">
+                  <span>Health data uploaded</span>
+                  <strong>0 bytes</strong>
+                </div>
+                <div class="lp-verify-row">
+                  <span>Patient profile header</span>
+                  <strong>Opt-in only</strong>
+                </div>
+              </div>
+            </div>
+            <ol class="lp-verify-list">
+              <li>
+                <strong>Open Folio and keep the tab open.</strong>
+                <span>All streaming ZIP and Apple Health XML parsers load right into browser memory.</span>
+              </li>
+              <li>
+                <strong>Turn on Airplane Mode or switch off Wi-Fi.</strong>
+                <span>The top-right badge updates immediately to show your browser is offline.</span>
+              </li>
+              <li>
+                <strong>Drop export.zip and download your PDF or CSV.</strong>
+                <span>The 2-page Doctor Summary PDF and daily CSV generate strictly on your device.</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section lp-section-paper">
+        <div class="container">
+          <div class="lp-section-head">
+            <h2>Frequently asked questions</h2>
+            <p>Common questions about Apple Health XML exports, accuracy, and privacy.</p>
+          </div>
+          <div class="lp-faq-list">
+            <article class="lp-faq-item">
+              <h3>Can Folio open a 500 MB or 1 GB Apple Health export.xml without crashing?</h3>
+              <p>Yes. Instead of loading the entire XML tree into memory at once, Folio streams <code>export.zip</code> and <code>export.xml</code> in chunks right inside your browser so large multi-year exports stay responsive.</p>
+            </article>
+            <article class="lp-faq-item">
+              <h3>Does Folio double-count steps from my Apple Watch and iPhone?</h3>
+              <p>No. Apple Health often records overlapping step intervals from both devices. Folio deduplicates overlapping time windows so daily step totals match what you see in the Health app.</p>
+            </article>
+            <article class="lp-faq-item">
+              <h3>Is my health data ever uploaded or stored?</h3>
+              <p>Never. Folio enforces Content-Security-Policy <code>connect-src 'none'</code> so your browser blocks outbound network requests. Your medical readings stay in local tab memory and clear as soon as you refresh or close the tab.</p>
+            </article>
+            <article class="lp-faq-item">
+              <h3>What metrics appear in the 2-page Doctor Summary PDF?</h3>
+              <p>The summary highlights your selected date window (30 days, 90 days, 12 months, or custom), optional patient profile header (age, biological sex, blood type), blood pressure averages and flags, resting heart rate, HRV, sleep, steps, weight, and ECG logs.</p>
+            </article>
+            <article class="lp-faq-item">
+              <h3>Can I export Apple Health data to Excel or ask an AI assistant about it?</h3>
+              <p>Yes. Alongside the printable Doctor Summary PDF, Folio exports a clean daily vitals CSV that opens directly in Excel or Google Sheets, plus a compact Markdown summary designed to paste into Claude or ChatGPT without hitting token limits.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-bottom-cta">
+        <div class="container">
+          <div class="lp-bottom-card">
+            <div>
+              <h2>Ready to read your Apple Health export?</h2>
+              <p>Bring a clean 2-page summary to your next appointment without uploading private medical history.</p>
+            </div>
+            <div class="lp-cta-row" style="margin-bottom:0;">
+              <a href="../?intent=apple-health-to-pdf" class="btn btn-primary">Open your file in Folio</a>
+              <a href="../?sample=health" class="btn btn-secondary">Try sample archive</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="lp-footer">
+      <div class="container lp-footer-inner">
+        <span class="lp-footer-note">Folio runs strictly inside your browser tab. No accounts, no uploads, no watermarks.</span>
+        <div class="lp-footer-links">
+          <a href="../">Open Folio</a>
+          <a href="../whatsapp-to-pdf/">WhatsApp to PDF</a>
+          <a href="../apple-health-to-pdf/">Apple Health to PDF</a>
+          <a href="../mbox-viewer/">Gmail MBOX viewer</a>
+          <a href="../chatgpt-to-markdown/">ChatGPT to Markdown</a>
+          <a href="../stats/">Live stats</a>
+          <a href="https://buymeacoffee.com/adityakandekar" target="_blank" rel="noopener noreferrer">Buy a coffee</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <img src="https://folio-stats.foliokit.workers.dev/p.svg" alt="" width="1" height="1" decoding="async" referrerpolicy="origin" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+</body>
+</html>
