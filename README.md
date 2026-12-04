@@ -1,8 +1,18 @@
 # Folio
 
-Turn WhatsApp `.zip`/`.txt`, Gmail Takeout `.mbox`, and ChatGPT/Claude `conversations.json` exports into searchable views and clean PDF, CSV, Markdown, or HTML records directly inside your browser.
+**Live app:** [foliokit.top](https://foliokit.top/)
 
-Zero servers. Zero uploads. Enforces `connect-src 'none'` via Content Security Policy and caches itself with a Service Worker so you can turn off Wi-Fi before dropping your files.
+Turn WhatsApp `.zip`/`.txt`, Apple Health `export.zip`/`.xml`, Gmail Takeout `.mbox`, ChatGPT/Claude `conversations.json`, Instagram/Facebook DMs, Telegram `result.json`, and Android SMS Backup XML into searchable views and clean PDF, CSV, Markdown, or HTML records directly inside your browser.
+
+Zero servers. Zero uploads. Enforces `connect-src 'none'` via Content Security Policy and caches itself with a Service Worker so you can turn on Airplane Mode before dropping your files.
+
+## Guides
+
+- [WhatsApp chat to PDF](https://foliokit.top/whatsapp-to-pdf/) (with Bates numbering, SHA-256 stamp, and one-click redaction)
+- [Apple Health export to Doctor Summary PDF](https://foliokit.top/apple-health-to-pdf/) (with optional local-only Patient Header)
+- [Gmail Takeout MBOX viewer and exporter](https://foliokit.top/mbox-viewer/) (streams multi-GB `.mbox` files locally)
+- [ChatGPT and Claude conversations.json to Markdown](https://foliokit.top/chatgpt-to-markdown/) (Obsidian and Notion ready)
+- [Public live user count](https://foliokit.top/stats/)
 
 ## Run locally
 
