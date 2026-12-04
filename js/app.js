@@ -19,6 +19,10 @@ const state = {
   activeStory: 'whatsapp',
   dataset: null,
   redactedIds: new Set(),
+  meSender: null,
+  selectedEmailId: null,
+  mboxViewMode: 'split',
+  mobileMailReading: false,
   filters: {
     search: '',
     sender: 'ALL',
@@ -38,6 +42,64 @@ const state = {
 function isChatType(type) {
   return type === 'whatsapp' || type === 'social_dm' || type === 'telegram' || type === 'sms';
 }
+
+const SENDER_PALETTE = [
+  { fg: '#008069', bg: '#E6F5F0' },
+  { fg: '#1D4ED8', bg: '#EBF2FF' },
+  { fg: '#B45309', bg: '#FEF3E2' },
+  { fg: '#7C3AED', bg: '#F2ECFE' },
+  { fg: '#BE185D', bg: '#FCEBF3' },
+  { fg: '#047857', bg: '#E6F7F1' },
+];
+
+function hashString(str) {
+  let h = 0;
+  for (let i = 0; i < (str || '').length; i += 1) {
+    h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+  }
+  return Math.abs(h);
+}
+
+function getSenderColor(name) {
+  return SENDER_PALETTE[hashString(name || 'User') % SENDER_PALETTE.length];
+}
+
+function getInitials(name) {
+  const clean = String(name || '?')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/["']/g, '')
+    .trim();
+  const parts = clean.split(/[\s._-]+/).filter((p) => /[A-Za-z0-9]/.test(p));
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function getDefaultMeSender(dataset) {
+  if (!dataset || !isChatType(dataset.type)) return null;
+  const senders = (dataset.facets?.senders || []).map((s) => s.name);
+  if (senders.length === 0) return null;
+  const explicit = senders.find((s) => /^(me|you)$/i.test(s.trim()));
+  if (explicit) return explicit;
+  if (senders.length >= 2) {
+    const firstItemSender = dataset.items[0]?.sender;
+    const other = senders.find((s) => s !== firstItemSender);
+    if (other) return other;
+  }
+  return senders[0];
+}
+
+const DOUBLE_CHECK_SVG = `<svg class="chat-check-icon" width="15" height="10" viewBox="0 0 16 11" fill="none" aria-hidden="true"><path d="M1.5 5.8L4.6 9L10.5 2.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 5.8L8.9 9L14.8 2.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const HEALTH_ICONS = {
+  heart: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`,
+  bp: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+  hrv: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`,
+  sleep: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+  weight: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10a4 4 0 0 1 8 0"/><line x1="12" y1="10" x2="14" y2="7.5"/></svg>`,
+  workout: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+};
 
 // Elements
 const landingView = document.getElementById('landing-view');
@@ -129,7 +191,12 @@ async function renderHeroArtifact() {
     btn.classList.toggle('is-active', btn.dataset.previewMode === mode);
   });
 
+  const extMap = { whatsapp: '.ZIP', health: '.XML', mbox: '.MBOX', ai: '.JSON' };
+  const dropExtBadge = document.getElementById('drop-ext-badge');
+  if (dropExtBadge) dropExtBadge.textContent = extMap[fmt] || '.ZIP';
+
   const bodyEl = document.getElementById('artifact-body');
+  bodyEl.dataset.qlFormat = mode === 'raw' ? 'raw' : fmt;
   if (mode === 'raw') {
     bodyEl.innerHTML = `<pre class="artifact-raw-pre">${escapeHtml(story.rawSnippet)}</pre>`;
     return;
@@ -139,23 +206,30 @@ async function renderHeroArtifact() {
     const m0 = dataset.items[0];
     const m1 = dataset.items[1];
     const photoUrl = m0.attachments[0]?.url;
+    const c0 = getSenderColor(m0.sender);
     bodyEl.innerHTML = `
-      <div class="artifact-clean-doc">
-        <div class="artifact-clean-date">${escapeHtml(m0.dateDisplay)}</div>
-        <div class="artifact-msg">
-          <div class="artifact-msg-head">
-            <strong>${escapeHtml(m0.sender)}</strong>
-            <span>${escapeHtml(m0.timeDisplay)}</span>
+      <div class="ql-wa-canvas">
+        <div class="ql-wa-header">
+          <span class="ql-wa-avatar">${escapeHtml(getInitials(m0.sender))}</span>
+          <div class="ql-wa-head-copy">
+            <strong>${escapeHtml(m0.sender)} &amp; ${escapeHtml(m1.sender)}</strong>
+            <span>WhatsApp chat &middot; local Quick Look</span>
           </div>
-          ${photoUrl ? `<div class="artifact-photo-card"><img src="${photoUrl}" alt="Boarding pass photo"></div>` : ''}
-          <div class="artifact-msg-text">${escapeHtml(m0.bodyText)}</div>
         </div>
-        <div class="artifact-msg">
-          <div class="artifact-msg-head">
-            <strong>${escapeHtml(m1.sender)}</strong>
-            <span>${escapeHtml(m1.timeDisplay)}</span>
+        <div class="ql-wa-date-pill">${escapeHtml(m0.dateDisplay)}</div>
+        <div class="ql-wa-row is-in">
+          <div class="ql-wa-bubble is-in">
+            <div class="ql-wa-sender" style="color:${c0.fg}">${escapeHtml(m0.sender)}</div>
+            ${photoUrl ? `<div class="ql-wa-photo"><img src="${photoUrl}" alt="Boarding pass photo"></div>` : ''}
+            <div class="ql-wa-text">${escapeHtml(m0.bodyText)}</div>
+            <div class="ql-wa-meta"><span>${escapeHtml(m0.timeDisplay)}</span></div>
           </div>
-          <div class="artifact-msg-text">${escapeHtml(m1.bodyText)}</div>
+        </div>
+        <div class="ql-wa-row is-out">
+          <div class="ql-wa-bubble is-out">
+            <div class="ql-wa-text">${escapeHtml(m1.bodyText)}</div>
+            <div class="ql-wa-meta"><span>${escapeHtml(m1.timeDisplay)}</span>${DOUBLE_CHECK_SVG}</div>
+          </div>
         </div>
       </div>`;
   } else if (fmt === 'health') {
@@ -163,66 +237,83 @@ async function renderHeroArtifact() {
     const notableBp = dataset.items.find((i) => i.category === 'bp' && i.metrics?.sys >= 130);
     const ecg = dataset.items.find((i) => i.category === 'ecg');
     bodyEl.innerHTML = `
-      <div class="artifact-clean-doc">
-        <div class="artifact-clean-date">Doctor Summary (Last 90 days)</div>
-        <div class="artifact-health-grid">
-          <div class="artifact-health-cell"><span>Resting HR</span><strong>${summary.restingHrAvg} bpm</strong></div>
-          <div class="artifact-health-cell"><span>Blood Pressure</span><strong>${summary.bpAvgSys}/${summary.bpAvgDia}</strong></div>
-          <div class="artifact-health-cell"><span>Sleep Avg</span><strong>${summary.sleepAvg} hrs</strong></div>
-          <div class="artifact-health-cell"><span>Daily Steps</span><strong>${summary.stepsAvg.toLocaleString('en-US')}</strong></div>
+      <div class="ql-health-canvas">
+        <div class="ql-health-title">
+          <strong>Summary</strong>
+          <span>Last 90 days</span>
+        </div>
+        <div class="ql-health-grid">
+          <div class="ql-health-card is-heart">
+            <span class="ql-health-lbl">${HEALTH_ICONS.heart} Resting HR</span>
+            <strong>${summary.restingHrAvg} <small>bpm</small></strong>
+          </div>
+          <div class="ql-health-card is-bp">
+            <span class="ql-health-lbl">${HEALTH_ICONS.bp} Blood Pressure</span>
+            <strong>${summary.bpAvgSys}/${summary.bpAvgDia} <small>mmHg</small></strong>
+          </div>
+          <div class="ql-health-card is-sleep">
+            <span class="ql-health-lbl">${HEALTH_ICONS.sleep} Sleep Avg</span>
+            <strong>${summary.sleepAvg} <small>hrs</small></strong>
+          </div>
+          <div class="ql-health-card is-workout">
+            <span class="ql-health-lbl">${HEALTH_ICONS.workout} Daily Steps</span>
+            <strong>${summary.stepsAvg.toLocaleString('en-US')}</strong>
+          </div>
         </div>
         ${notableBp ? `
-          <div class="artifact-msg">
-            <div class="artifact-msg-head">
+          <div class="ql-health-event">
+            <div class="ql-health-event-head">
               <strong>${escapeHtml(notableBp.sender)}</strong>
-              <span>${escapeHtml(notableBp.dateDisplay)}</span>
+              <span class="health-status-badge is-${escapeHtml(notableBp.metrics?.status?.tone || 'warn')}">${escapeHtml(notableBp.metrics?.status?.label || 'Elevated')}</span>
             </div>
-            <div class="artifact-msg-text">${escapeHtml(notableBp.bodyText)}</div>
+            <div class="ql-health-event-body">${escapeHtml(notableBp.bodyText)}</div>
           </div>` : ''}
         ${ecg ? `
-          <div class="artifact-msg">
-            <div class="artifact-msg-head">
+          <div class="ql-health-event">
+            <div class="ql-health-event-head">
               <strong>${escapeHtml(ecg.sender)}</strong>
               <span>${escapeHtml(ecg.dateDisplay)}</span>
             </div>
-            <div class="artifact-msg-text">${escapeHtml(ecg.bodyText)}</div>
+            <div class="ql-health-event-body">${escapeHtml(ecg.bodyText)}</div>
           </div>` : ''}
       </div>`;
   } else if (fmt === 'mbox') {
     const email = dataset.items.find((e) => e.subject.includes('Equity')) || dataset.items[0];
+    const col = getSenderColor(email.sender);
     bodyEl.innerHTML = `
-      <div class="artifact-clean-doc">
-        <div class="artifact-label-row">
-          ${email.labels.map((l) => `<span class="mini-label">${escapeHtml(l)}</span>`).join('')}
-        </div>
-        <div class="artifact-msg">
-          <div class="artifact-msg-head">
-            <strong>${escapeHtml(email.subject)}</strong>
-            <span>${escapeHtml(email.dateDisplay)}</span>
+      <div class="ql-mail-canvas">
+        <div class="ql-mail-head">
+          <div class="ql-mail-subject">${escapeHtml(email.subject)}</div>
+          <div class="ql-mail-sender-row">
+            <span class="mail-avatar" style="background:${col.bg};color:${col.fg}">${escapeHtml(getInitials(email.sender))}</span>
+            <div class="ql-mail-sender-meta">
+              <strong>${escapeHtml(email.sender)}</strong>
+              <span>${escapeHtml(email.senderFull)}</span>
+            </div>
+            <span class="ql-mail-date">${escapeHtml(email.dateDisplay)}</span>
           </div>
-          <div class="artifact-msg-text" style="margin-bottom:8px;font-family:var(--font-sans);font-size:12.5px;color:var(--ink-secondary)">From ${escapeHtml(email.senderFull)}</div>
-          <div class="artifact-msg-text">${escapeHtml(email.bodyText.slice(0, 320))}...</div>
+          <div class="artifact-label-row">
+            ${email.labels.map((l) => `<span class="mini-label">${escapeHtml(l)}</span>`).join('')}
+          </div>
         </div>
+        <div class="ql-mail-body">${escapeHtml(email.bodyText.slice(0, 320))}...</div>
       </div>`;
   } else {
     const firstTurn = dataset.items[0];
     const secondTurn = dataset.items[1];
     bodyEl.innerHTML = `
-      <div class="artifact-clean-doc">
-        <div class="artifact-clean-date">${escapeHtml(firstTurn.threadTitle)}</div>
-        <div class="artifact-msg">
-          <div class="artifact-msg-head">
-            <strong>${escapeHtml(firstTurn.sender)}</strong>
-            <span>${escapeHtml(firstTurn.dateDisplay)}</span>
-          </div>
-          <div class="artifact-msg-text">${escapeHtml(firstTurn.bodyText)}</div>
+      <div class="ql-ai-canvas">
+        <div class="ql-ai-thread">${escapeHtml(firstTurn.threadTitle)}</div>
+        <div class="ql-ai-user-row">
+          <div class="ql-ai-user-bubble">${escapeHtml(firstTurn.bodyText)}</div>
         </div>
-        <div class="artifact-msg">
-          <div class="artifact-msg-head">
+        <div class="ql-ai-assistant">
+          <div class="ql-ai-asst-head">
+            <span class="ql-ai-badge" aria-hidden="true">AI</span>
             <strong>${escapeHtml(secondTurn.sender)}</strong>
             <span>Active branch</span>
           </div>
-          <div class="artifact-msg-text">${escapeHtml(secondTurn.bodyText.slice(0, 260))}...</div>
+          <div class="ql-ai-asst-body">${escapeHtml(secondTurn.bodyText.slice(0, 260))}...</div>
         </div>
       </div>`;
   }
@@ -242,8 +333,16 @@ document.querySelectorAll('[data-preview-mode]').forEach((btn) => {
   });
 });
 
-document.getElementById('artifact-open-btn').addEventListener('click', () => {
+document.getElementById('artifact-open-btn')?.addEventListener('click', () => {
   openSample(state.previewFormat);
+});
+
+document.getElementById('artifact-open-full-btn')?.addEventListener('click', () => {
+  openSample(state.previewFormat);
+});
+
+document.getElementById('choose-file-btn-top')?.addEventListener('click', () => {
+  fileInput.click();
 });
 
 // ================= STORY SWITCHER =================
@@ -452,6 +551,10 @@ function resetFiltersForDataset(dataset) {
 function openWorkspace(dataset) {
   state.dataset = dataset;
   state.redactedIds = new Set();
+  state.meSender = getDefaultMeSender(dataset);
+  state.selectedEmailId = dataset.type === 'mbox' ? (dataset.items[0]?.id || null) : null;
+  state.mboxViewMode = 'split';
+  state.mobileMailReading = false;
   resetFiltersForDataset(dataset);
   const profileCheck = document.getElementById('opt-health-profile');
   if (profileCheck) profileCheck.checked = false;
@@ -468,6 +571,7 @@ function openWorkspace(dataset) {
 
   landingView.hidden = true;
   workspaceView.hidden = false;
+  workspaceView.dataset.format = dataset.type;
   window.scrollTo({ top: 0, behavior: 'instant' });
 
   document.getElementById('ws-filename').textContent = dataset.meta.fileName;
@@ -698,6 +802,11 @@ function renderBookmarksRail() {
         state.filters.threadId = item.threadId;
         renderWorkspace();
       }
+      if (state.dataset.type === 'mbox' && item) {
+        state.selectedEmailId = item.id;
+        state.mobileMailReading = true;
+        renderWorkspace();
+      }
       const domEl = document.getElementById(`record-${targetId}`);
       closeMobileFilters();
       if (domEl) domEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -713,17 +822,58 @@ function highlightText(raw, query) {
   return safe.replace(new RegExp(`(${pattern})`, 'gi'), '<mark>$1</mark>');
 }
 
+function formatEmailBodyHtml(raw, query) {
+  const lines = String(raw || '').split(/\r?\n/);
+  const blocks = [];
+  let quoteBuf = [];
+  let normalBuf = [];
+
+  const flushNormal = () => {
+    if (!normalBuf.length) return;
+    blocks.push(`<div class="mail-body-chunk">${highlightText(normalBuf.join('\n'), query)}</div>`);
+    normalBuf = [];
+  };
+  const flushQuote = () => {
+    if (!quoteBuf.length) return;
+    blocks.push(`<blockquote class="mail-quote">${highlightText(quoteBuf.join('\n'), query)}</blockquote>`);
+    quoteBuf = [];
+  };
+
+  for (const line of lines) {
+    if (/^\s*>/.test(line)) {
+      flushNormal();
+      quoteBuf.push(line.replace(/^\s*>\s?/, ''));
+    } else {
+      flushQuote();
+      normalBuf.push(line);
+    }
+  }
+  flushNormal();
+  flushQuote();
+  return blocks.join('');
+}
+
 function renderMarkdownSimple(raw, query) {
   const parts = raw.split(/```(\w*)\n([\s\S]*?)```/g);
   let html = '';
   for (let i = 0; i < parts.length; i += 3) {
     const textPart = parts[i] || '';
-    const formatted = highlightText(textPart, query)
-      .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
-    html += `<div class="item-body">${formatted}</div>`;
+    if (textPart.trim()) {
+      const formatted = highlightText(textPart.trim(), query)
+        .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+      html += `<div class="item-body">${formatted}</div>`;
+    }
     if (i + 2 < parts.length) {
-      const code = parts[i + 2];
-      html += `<pre class="ai-code-block"><code>${escapeHtml(code.trim())}</code></pre>`;
+      const lang = (parts[i + 1] || 'code').trim();
+      const code = parts[i + 2].trim();
+      html += `
+        <div class="ai-code-wrap">
+          <div class="ai-code-head">
+            <span>${escapeHtml(lang)}</span>
+            <button type="button" class="ai-copy-btn" data-copy-code>Copy</button>
+          </div>
+          <pre class="ai-code-block"><code>${escapeHtml(code)}</code></pre>
+        </div>`;
     }
   }
   return html;
@@ -742,26 +892,36 @@ function renderHealthSummaryStrip(filteredItems) {
   const s = computeHealthSummary(ds, filteredItems);
   const cards = [
     {
+      tone: 'heart',
+      icon: HEALTH_ICONS.heart,
       label: 'Resting HR',
       value: s.restingHrAvg != null ? `${s.restingHrAvg} bpm` : 'No data',
-      sub: s.restingHrMin != null ? `Range ${s.restingHrMin}-${s.restingHrMax}` : '',
+      sub: s.restingHrMin != null ? `Range ${s.restingHrMin}-${s.restingHrMax} bpm` : '',
     },
     {
+      tone: 'bp',
+      icon: HEALTH_ICONS.bp,
       label: 'Blood Pressure',
       value: s.bpAvgSys != null ? `${s.bpAvgSys}/${s.bpAvgDia}` : 'No data',
-      sub: s.bpPeakSys != null ? `Peak ${s.bpPeakSys}/${s.bpPeakDia} (${s.bpCount})` : 'No cuff logs',
+      sub: s.bpPeakSys != null ? `Peak ${s.bpPeakSys}/${s.bpPeakDia} (${s.bpCount} logs)` : 'No cuff logs',
     },
     {
+      tone: 'hrv',
+      icon: HEALTH_ICONS.hrv,
       label: 'HRV / SpO2',
       value: s.hrvAvg != null ? `${s.hrvAvg} ms` : (s.spo2Avg != null ? `${s.spo2Avg}%` : 'No data'),
       sub: s.hrvAvg != null && s.spo2Avg != null ? `SpO2 ${s.spo2Avg}% avg` : '',
     },
     {
+      tone: 'sleep',
+      icon: HEALTH_ICONS.sleep,
       label: 'Sleep Avg',
       value: s.sleepAvg != null ? `${s.sleepAvg} hrs` : 'No data',
       sub: s.stepsAvg != null ? `${s.stepsAvg.toLocaleString('en-US')} steps/day` : '',
     },
     {
+      tone: 'weight',
+      icon: HEALTH_ICONS.weight,
       label: 'Weight',
       value: s.latestWeight != null ? `${s.latestWeight} ${s.weightUnit}` : 'No data',
       sub: s.weightDelta != null && Math.abs(s.weightDelta) >= 0.1
@@ -769,6 +929,8 @@ function renderHealthSummaryStrip(filteredItems) {
         : '',
     },
     {
+      tone: 'workout',
+      icon: HEALTH_ICONS.workout,
       label: 'Workouts & ECG',
       value: `${s.workoutsCount} workouts`,
       sub: s.ecgCount > 0
@@ -784,13 +946,13 @@ function renderHealthSummaryStrip(filteredItems) {
   container.hidden = false;
   container.innerHTML = `
     <div class="health-summary-head">
-      <strong>Clinical overview</strong>
+      <strong>Health Summary</strong>
       <span>${escapeHtml(windowLabel)} &middot; ${s.daysCount} active days</span>
     </div>
     <div class="health-kpi-grid">
       ${cards.map((c) => `
-        <div class="health-kpi-card">
-          <span class="health-kpi-label">${escapeHtml(c.label)}</span>
+        <div class="health-kpi-card is-${c.tone}">
+          <span class="health-kpi-label"><span class="health-kpi-ico">${c.icon}</span>${escapeHtml(c.label)}</span>
           <strong class="health-kpi-value">${escapeHtml(c.value)}</strong>
           ${c.sub ? `<span class="health-kpi-sub">${escapeHtml(c.sub)}</span>` : ''}
         </div>`).join('')}
@@ -801,20 +963,27 @@ function renderHealthMetricsHtml(item, query) {
   if (item.category === 'vitals' && item.metrics) {
     const m = item.metrics;
     const chips = [];
-    if (m.restingHr != null) chips.push(`<span><b>RHR</b> ${m.restingHr} bpm</span>`);
-    if (m.hrAvg != null) chips.push(`<span><b>HR</b> ${m.hrAvg} (${m.hrMin}-${m.hrMax})</span>`);
-    if (m.hrv != null) chips.push(`<span><b>HRV</b> ${m.hrv} ms</span>`);
-    if (m.bpSys != null && m.bpDia != null) chips.push(`<span><b>BP</b> ${m.bpSys}/${m.bpDia}</span>`);
-    if (m.spo2 != null) chips.push(`<span><b>SpO2</b> ${m.spo2}%</span>`);
-    if (m.sleepHours != null) chips.push(`<span><b>Sleep</b> ${m.sleepHours}h</span>`);
-    if (m.steps != null) chips.push(`<span><b>Steps</b> ${m.steps.toLocaleString('en-US')}</span>`);
-    if (m.activeKcal != null) chips.push(`<span><b>Active</b> ${m.activeKcal} kcal</span>`);
-    if (m.weight != null) chips.push(`<span><b>Weight</b> ${m.weight} ${escapeHtml(m.weightUnit)}</span>`);
+    if (m.restingHr != null) chips.push(`<span class="h-metric is-heart"><b>RHR</b> ${m.restingHr} bpm</span>`);
+    if (m.hrAvg != null) chips.push(`<span class="h-metric is-heart"><b>HR</b> ${m.hrAvg} (${m.hrMin}-${m.hrMax})</span>`);
+    if (m.hrv != null) chips.push(`<span class="h-metric is-hrv"><b>HRV</b> ${m.hrv} ms</span>`);
+    if (m.bpSys != null && m.bpDia != null) chips.push(`<span class="h-metric is-bp"><b>BP</b> ${m.bpSys}/${m.bpDia}</span>`);
+    if (m.spo2 != null) chips.push(`<span class="h-metric is-hrv"><b>SpO2</b> ${m.spo2}%</span>`);
+    if (m.sleepHours != null) chips.push(`<span class="h-metric is-sleep"><b>Sleep</b> ${m.sleepHours}h</span>`);
+    if (m.steps != null) {
+      const pct = Math.min(100, Math.round((m.steps / 10000) * 100));
+      chips.push(`<span class="h-metric is-workout"><b>Steps</b> ${m.steps.toLocaleString('en-US')}<span class="h-step-bar" aria-hidden="true"><span style="width:${pct}%"></span></span></span>`);
+    }
+    if (m.activeKcal != null) chips.push(`<span class="h-metric is-workout"><b>Active</b> ${m.activeKcal} kcal</span>`);
+    if (m.weight != null) chips.push(`<span class="h-metric is-weight"><b>Weight</b> ${m.weight} ${escapeHtml(m.weightUnit)}</span>`);
     if (chips.length && !query) {
       return `<div class="health-metrics-row">${chips.join('')}</div>`;
     }
   }
   return `<div class="item-body">${highlightText(item.bodyText, query)}</div>`;
+}
+
+function getMailSnippet(bodyText) {
+  return String(bodyText || '').replace(/\s+/g, ' ').trim().slice(0, 110);
 }
 
 function renderStream(items) {
@@ -828,6 +997,8 @@ function renderStream(items) {
   summaryEl.textContent = items.length === ds.items.length
     ? `Showing all ${items.length} records`
     : `Showing ${items.length} of ${ds.items.length} records`;
+
+  streamEl.dataset.format = ds.type;
 
   if (items.length === 0) {
     streamEl.innerHTML = `
@@ -850,24 +1021,67 @@ function renderStream(items) {
     : '';
 
   if (isChatType(ds.type)) {
+    const senders = (ds.facets.senders || []).map((s) => s.name);
+    if (!state.meSender || (senders.length && !senders.includes(state.meSender))) {
+      state.meSender = getDefaultMeSender(ds);
+    }
+    const otherSenders = senders.filter((s) => s !== state.meSender);
+    const chatTitle = otherSenders.length === 1
+      ? otherSenders[0]
+      : (otherSenders.length > 1 ? `${otherSenders.slice(0, 2).join(', ')}${otherSenders.length > 2 ? ` +${otherSenders.length - 2}` : ''}` : ds.meta.fileName);
+    const headerAvatar = getInitials(chatTitle);
+    const headerCol = getSenderColor(chatTitle);
+    const showSenderName = senders.length > 2 || ds.type === 'whatsapp';
+    const isWaOrTg = ds.type === 'whatsapp' || ds.type === 'telegram';
+
+    const chatHeaderHtml = `
+      <div class="chat-stage-header">
+        <div class="chat-stage-peer">
+          <span class="chat-stage-avatar" style="background:${headerCol.bg};color:${headerCol.fg}">${escapeHtml(headerAvatar)}</span>
+          <div class="chat-stage-title">
+            <strong>${escapeHtml(chatTitle)}</strong>
+            <span>${escapeHtml(ds.typeLabel)} &middot; ${senders.length} participant${senders.length === 1 ? '' : 's'} &middot; ${items.length} messages</span>
+          </div>
+        </div>
+        ${senders.length >= 2 ? `
+          <div class="chat-side-switcher">
+            <label for="chat-me-select">My side</label>
+            <select id="chat-me-select" aria-label="Choose which participant appears on the right">
+              ${senders.map((s) => `<option value="${escapeHtml(s)}" ${s === state.meSender ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+            </select>
+          </div>` : ''}
+      </div>`;
+
     let lastDate = '';
     let lastThread = '';
+    let lastSender = '';
     const multiThread = (ds.facets.threads || []).length > 1;
     const html = visibleItems.map((item) => {
       const threadHeader = multiThread && item.threadTitle && item.threadTitle !== lastThread
-        ? `<div class="ai-thread-header"><h2>${escapeHtml(item.threadTitle)}</h2><span>${escapeHtml(ds.typeLabel)}</span></div>`
+        ? `<div class="chat-thread-pill"><span>${escapeHtml(item.threadTitle)}</span></div>`
         : '';
-      if (multiThread && item.threadTitle) lastThread = item.threadTitle;
-      const divider = item.dateDisplay !== lastDate
-        ? `<div class="date-divider">${escapeHtml(item.dateDisplay)}</div>`
+      if (multiThread && item.threadTitle) {
+        if (item.threadTitle !== lastThread) lastSender = '';
+        lastThread = item.threadTitle;
+      }
+      const dateChanged = item.dateDisplay !== lastDate;
+      const divider = dateChanged
+        ? `<div class="chat-date-pill"><span>${escapeHtml(item.dateDisplay)}</span></div>`
         : '';
-      lastDate = item.dateDisplay;
-      const sideClass = item.sender === ds.facets.primarySender ? 'is-primary' : 'is-other';
+      if (dateChanged) {
+        lastDate = item.dateDisplay;
+        lastSender = '';
+      }
+      const isOutgoing = item.sender === state.meSender;
+      const sideClass = isOutgoing ? 'is-outgoing' : 'is-incoming';
+      const isContinuation = item.sender === lastSender && !dateChanged;
+      lastSender = item.sender;
+      const senderColor = getSenderColor(item.sender);
       const isRedacted = state.redactedIds.has(item.id);
       const attachHtml = !isRedacted && item.attachments.length
-        ? `<div class="item-attachments">${item.attachments.map((att) =>
+        ? `<div class="chat-attachments">${item.attachments.map((att) =>
             att.url && att.mime.startsWith('image/')
-              ? `<figure class="inline-photo"><img src="${att.url}" alt="${escapeHtml(att.name)}"><figcaption>${escapeHtml(att.name)}</figcaption></figure>`
+              ? `<figure class="chat-photo"><img src="${att.url}" alt="${escapeHtml(att.name)}"><figcaption>${escapeHtml(att.name)}</figcaption></figure>`
               : `<span class="att-file-chip">${escapeHtml(att.name)}</span>`
           ).join('')}</div>`
         : '';
@@ -875,51 +1089,200 @@ function renderStream(items) {
       return `
         ${threadHeader}
         ${divider}
-        <div class="wa-row ${sideClass}" id="record-${escapeHtml(item.id)}">
-          <div class="wa-bubble ${item.bookmarked ? 'is-bookmarked' : ''} ${isRedacted ? 'is-redacted' : ''}">
-            <div class="item-head">
-              <span class="item-sender">${escapeHtml(item.sender)}</span>
-              <span class="item-head-right">
-                <span>${escapeHtml(item.timeDisplay)}</span>
+        <div class="wa-row ${sideClass} ${isContinuation ? 'is-cont' : 'is-tail'}" id="record-${escapeHtml(item.id)}">
+          <div class="wa-bubble ${sideClass} ${item.bookmarked ? 'is-bookmarked' : ''} ${isRedacted ? 'is-redacted' : ''}">
+            <div class="chat-bubble-top">
+              ${!isOutgoing && showSenderName && !isContinuation
+                ? `<span class="chat-sender-name" style="color:${senderColor.fg}">${escapeHtml(item.sender)}</span>`
+                : '<span></span>'}
+              <span class="chat-bubble-actions ${item.bookmarked || isRedacted ? 'is-pinned' : ''}">
                 <button type="button" class="redact-btn ${isRedacted ? 'is-active' : ''}" data-toggle-redact="${escapeHtml(item.id)}">${isRedacted ? 'Redacted' : 'Redact'}</button>
-                <button type="button" class="bookmark-btn ${item.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(item.id)}">${item.bookmarked ? 'Bookmarked' : 'Bookmark'}</button>
+                <button type="button" class="bookmark-btn ${item.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(item.id)}">${item.bookmarked ? 'Saved' : 'Bookmark'}</button>
               </span>
             </div>
             ${isRedacted
               ? `<div class="redacted-inline-bar">[REDACTED]</div>`
-              : `${item.bodyText ? `<div class="item-body">${highlightText(item.bodyText, q)}</div>` : ''}${attachHtml}`}
+              : `${attachHtml}${item.bodyText ? `<div class="chat-bubble-text">${highlightText(item.bodyText, q)}</div>` : ''}`}
+            <div class="chat-bubble-footer">
+              <span class="chat-time">${escapeHtml(item.timeDisplay)}</span>
+              ${isOutgoing && isWaOrTg ? DOUBLE_CHECK_SVG : ''}
+            </div>
           </div>
         </div>`;
     }).join('');
-    streamEl.innerHTML = html + loadMoreHtml;
+
+    streamEl.innerHTML = `<div class="chat-stage is-${escapeHtml(ds.type)}">${chatHeaderHtml}<div class="chat-messages">${html}${loadMoreHtml}</div></div>`;
+
+    document.getElementById('chat-me-select')?.addEventListener('change', (e) => {
+      state.meSender = e.target.value;
+      renderStream(items);
+    });
   } else if (ds.type === 'mbox') {
-    streamEl.innerHTML = visibleItems.map((item) => {
-      const isRedacted = state.redactedIds.has(item.id);
-      return `
-      <article class="email-card ${item.bookmarked ? 'is-bookmarked' : ''} ${isRedacted ? 'is-redacted' : ''}" id="record-${escapeHtml(item.id)}">
-        <div class="email-head">
-          <div class="email-subject-row">
-            <h3 class="email-subject">${highlightText(item.subject, q)}</h3>
-            <span class="item-head-right">
-              <button type="button" class="redact-btn ${isRedacted ? 'is-active' : ''}" data-toggle-redact="${escapeHtml(item.id)}">${isRedacted ? 'Redacted' : 'Redact'}</button>
-              <button type="button" class="bookmark-btn ${item.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(item.id)}">${item.bookmarked ? 'Bookmarked' : 'Bookmark'}</button>
-            </span>
+    const selectedExists = visibleItems.some((i) => i.id === state.selectedEmailId);
+    if (!selectedExists) {
+      state.selectedEmailId = visibleItems[0]?.id || null;
+    }
+    const selectedIdx = Math.max(0, visibleItems.findIndex((i) => i.id === state.selectedEmailId));
+    const selectedEmail = visibleItems[selectedIdx] || visibleItems[0];
+
+    if (state.mboxViewMode === 'stream') {
+      const toolbarHtml = `
+        <div class="mail-view-bar">
+          <span>Showing ${visibleItems.length} messages in full stream</span>
+          <button type="button" class="btn btn-quiet btn-sm" id="mail-toggle-mode">Switch to Split Inbox</button>
+        </div>`;
+      const cardsHtml = visibleItems.map((item) => {
+        const isRedacted = state.redactedIds.has(item.id);
+        const col = getSenderColor(item.sender);
+        return `
+          <article class="email-card ${item.bookmarked ? 'is-bookmarked' : ''} ${isRedacted ? 'is-redacted' : ''}" id="record-${escapeHtml(item.id)}">
+            <div class="email-head">
+              <div class="email-subject-row">
+                <h3 class="email-subject">${highlightText(item.subject, q)}</h3>
+                <span class="item-head-right">
+                  <button type="button" class="redact-btn ${isRedacted ? 'is-active' : ''}" data-toggle-redact="${escapeHtml(item.id)}">${isRedacted ? 'Redacted' : 'Redact'}</button>
+                  <button type="button" class="bookmark-btn ${item.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(item.id)}">${item.bookmarked ? 'Bookmarked' : 'Bookmark'}</button>
+                </span>
+              </div>
+              <div class="email-meta">
+                <span class="mail-sender-inline"><span class="mail-avatar mail-avatar-sm" style="background:${col.bg};color:${col.fg}">${escapeHtml(getInitials(item.sender))}</span>${highlightText(item.senderFull || item.sender, q)}</span>
+                <span>${escapeHtml(item.dateDisplay)} at ${escapeHtml(item.timeDisplay)}</span>
+              </div>
+              <div class="email-labels">
+                ${(item.labels || []).map((l) => `<span class="mini-label">${escapeHtml(l)}</span>`).join('')}
+              </div>
+            </div>
+            <div class="email-body">${isRedacted ? '<div class="redacted-inline-bar">[REDACTED]</div>' : formatEmailBodyHtml(item.bodyText, q)}</div>
+            ${!isRedacted && item.attachments.length ? `<div class="mail-att-row">${item.attachments.map((a) => `<span class="att-file-chip">Attachment: ${escapeHtml(a.name)}</span>`).join(' ')}</div>` : ''}
+          </article>`;
+      }).join('');
+      streamEl.innerHTML = `${toolbarHtml}<div class="mail-stream-list">${cardsHtml}${loadMoreHtml}</div>`;
+    } else {
+      const selRedacted = state.redactedIds.has(selectedEmail.id);
+      const selCol = getSenderColor(selectedEmail.sender);
+      const listRowsHtml = visibleItems.map((item) => {
+        const active = item.id === selectedEmail.id;
+        const isRedacted = state.redactedIds.has(item.id);
+        const col = getSenderColor(item.sender);
+        return `
+          <button type="button" class="mail-list-row ${active ? 'is-selected' : ''} ${item.bookmarked ? 'is-bookmarked' : ''} ${isRedacted ? 'is-redacted' : ''}" id="record-${escapeHtml(item.id)}" data-select-mail="${escapeHtml(item.id)}">
+            <span class="mail-avatar" style="background:${active ? 'rgba(255,255,255,0.22)' : col.bg};color:${active ? '#FFFFFF' : col.fg}">${escapeHtml(getInitials(item.sender))}</span>
+            <div class="mail-row-content">
+              <div class="mail-row-top">
+                <strong class="mail-row-sender">${highlightText(item.sender, q)}</strong>
+                <span class="mail-row-date">${escapeHtml(item.dateDisplay)}</span>
+              </div>
+              <div class="mail-row-subject">${highlightText(item.subject, q)}</div>
+              <div class="mail-row-snippet">${isRedacted ? '[REDACTED]' : escapeHtml(getMailSnippet(item.bodyText))}</div>
+              <div class="mail-row-tags">
+                ${item.bookmarked ? '<span class="mail-flag-pill is-saved">Bookmarked</span>' : ''}
+                ${isRedacted ? '<span class="mail-flag-pill is-redacted">Redacted</span>' : ''}
+                ${(item.labels || []).slice(0, 2).map((l) => `<span class="mail-row-label">${escapeHtml(l)}</span>`).join('')}
+              </div>
+            </div>
+          </button>`;
+      }).join('');
+
+      streamEl.innerHTML = `
+        <div class="mail-workbench ${state.mobileMailReading ? 'is-reading-mobile' : ''}">
+          <div class="mail-inbox-pane" role="listbox" aria-label="Email list">
+            <div class="mail-pane-head">
+              <strong>Inbox (${items.length})</strong>
+              <button type="button" class="link-btn" id="mail-toggle-mode">All cards</button>
+            </div>
+            <div class="mail-inbox-scroll">
+              ${listRowsHtml}
+              ${loadMoreHtml}
+            </div>
           </div>
-          <div class="email-meta">
-            <span>From: ${highlightText(item.senderFull || item.sender, q)}</span>
-            <span>${escapeHtml(item.dateDisplay)} at ${escapeHtml(item.timeDisplay)}</span>
-          </div>
-          <div class="email-labels">
-            ${(item.labels || []).map((l) => `<span class="mini-label">${escapeHtml(l)}</span>`).join('')}
-          </div>
-        </div>
-        <div class="email-body">${isRedacted ? '<div class="redacted-inline-bar">[REDACTED]</div>' : highlightText(item.bodyText, q)}</div>
-        ${!isRedacted && item.attachments.length ? `<div style="padding:0 16px 14px">${item.attachments.map((a) => `<span class="att-file-chip">Attachment: ${escapeHtml(a.name)}</span>`).join(' ')}</div>` : ''}
-      </article>
-    `;
-    }).join('') + loadMoreHtml;
+
+          <article class="mail-reader-pane ${selectedEmail.bookmarked ? 'is-bookmarked' : ''} ${selRedacted ? 'is-redacted' : ''}">
+            <div class="mail-reader-toolbar">
+              <button type="button" class="btn btn-quiet btn-sm mail-mobile-back" id="mail-mobile-back-btn">&larr; Inbox</button>
+              <div class="mail-reader-nav">
+                <button type="button" class="btn btn-quiet btn-sm" id="mail-prev-btn" ${selectedIdx <= 0 ? 'disabled' : ''}>Prev</button>
+                <span class="mail-reader-pos">${selectedIdx + 1} / ${visibleItems.length}</span>
+                <button type="button" class="btn btn-quiet btn-sm" id="mail-next-btn" ${selectedIdx >= visibleItems.length - 1 ? 'disabled' : ''}>Next</button>
+              </div>
+              <div class="mail-reader-actions">
+                <button type="button" class="redact-btn ${selRedacted ? 'is-active' : ''}" data-toggle-redact="${escapeHtml(selectedEmail.id)}">${selRedacted ? 'Redacted' : 'Redact'}</button>
+                <button type="button" class="bookmark-btn ${selectedEmail.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(selectedEmail.id)}">${selectedEmail.bookmarked ? 'Bookmarked' : 'Bookmark'}</button>
+              </div>
+            </div>
+
+            <div class="mail-reader-header">
+              <h2 class="mail-reader-subject">${highlightText(selectedEmail.subject, q)}</h2>
+              <div class="mail-reader-from">
+                <span class="mail-avatar mail-avatar-lg" style="background:${selCol.bg};color:${selCol.fg}">${escapeHtml(getInitials(selectedEmail.sender))}</span>
+                <div class="mail-reader-from-copy">
+                  <strong>${highlightText(selectedEmail.sender, q)}</strong>
+                  <span>${highlightText(selectedEmail.senderFull || selectedEmail.sender, q)}</span>
+                </div>
+                <div class="mail-reader-time">
+                  <strong>${escapeHtml(selectedEmail.dateDisplay)}</strong>
+                  <span>${escapeHtml(selectedEmail.timeDisplay)}</span>
+                </div>
+              </div>
+              ${(selectedEmail.labels || []).length ? `
+                <div class="email-labels">
+                  ${selectedEmail.labels.map((l) => `<span class="mini-label">${escapeHtml(l)}</span>`).join('')}
+                </div>` : ''}
+            </div>
+
+            <div class="mail-reader-body">
+              ${selRedacted
+                ? '<div class="redacted-inline-bar">[REDACTED MESSAGE]</div>'
+                : formatEmailBodyHtml(selectedEmail.bodyText, q)}
+            </div>
+
+            ${!selRedacted && selectedEmail.attachments.length ? `
+              <div class="mail-att-row">
+                ${selectedEmail.attachments.map((a) => `<span class="att-file-chip">Attachment: ${escapeHtml(a.name)}</span>`).join('')}
+              </div>` : ''}
+          </article>
+        </div>`;
+
+      streamEl.querySelectorAll('[data-select-mail]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedEmailId = btn.dataset.selectMail;
+          state.mobileMailReading = true;
+          renderStream(items);
+        });
+      });
+
+      document.getElementById('mail-mobile-back-btn')?.addEventListener('click', () => {
+        state.mobileMailReading = false;
+        renderStream(items);
+      });
+
+      document.getElementById('mail-prev-btn')?.addEventListener('click', () => {
+        if (selectedIdx > 0) {
+          state.selectedEmailId = visibleItems[selectedIdx - 1].id;
+          renderStream(items);
+        }
+      });
+
+      document.getElementById('mail-next-btn')?.addEventListener('click', () => {
+        if (selectedIdx < visibleItems.length - 1) {
+          state.selectedEmailId = visibleItems[selectedIdx + 1].id;
+          renderStream(items);
+        }
+      });
+    }
+
+    document.getElementById('mail-toggle-mode')?.addEventListener('click', () => {
+      state.mboxViewMode = state.mboxViewMode === 'split' ? 'stream' : 'split';
+      renderStream(items);
+    });
   } else if (ds.type === 'apple_health') {
-    streamEl.innerHTML = visibleItems.map((item) => {
+    const catIconMap = {
+      vitals: HEALTH_ICONS.heart,
+      bp: HEALTH_ICONS.bp,
+      workout: HEALTH_ICONS.workout,
+      workouts: HEALTH_ICONS.workout,
+      ecg: HEALTH_ICONS.bp,
+    };
+    streamEl.innerHTML = `<div class="health-stream">${visibleItems.map((item) => {
       const badgeHtml = item.category === 'bp' && item.metrics?.status
         ? `<span class="health-status-badge is-${escapeHtml(item.metrics.status.tone)}">${escapeHtml(item.metrics.status.label)}</span>`
         : item.sender !== item.categoryLabel
@@ -928,10 +1291,12 @@ function renderStream(items) {
       const timeMeta = item.category === 'vitals'
         ? item.dateDisplay
         : `${item.dateDisplay} at ${item.timeDisplay}`;
+      const ico = catIconMap[item.category] || HEALTH_ICONS.heart;
       return `
         <article class="health-card is-${escapeHtml(item.category)} ${item.bookmarked ? 'is-bookmarked' : ''}" id="record-${escapeHtml(item.id)}">
           <div class="item-head">
             <span class="health-card-title">
+              <span class="health-cat-ico is-${escapeHtml(item.category)}">${ico}</span>
               <span class="item-sender">${highlightText(item.sender, q)}</span>
               ${badgeHtml}
             </span>
@@ -943,10 +1308,10 @@ function renderStream(items) {
           ${renderHealthMetricsHtml(item, q)}
           ${item.sourceName ? `<div class="health-source-meta">Source: ${escapeHtml(item.sourceName)}</div>` : ''}
         </article>`;
-    }).join('') + loadMoreHtml;
+    }).join('')}${loadMoreHtml}</div>`;
   } else {
     let lastThread = '';
-    streamEl.innerHTML = visibleItems.map((item) => {
+    streamEl.innerHTML = `<div class="ai-stream">${visibleItems.map((item) => {
       const threadHeader = item.threadTitle !== lastThread
         ? `<div class="ai-thread-header"><h2>${highlightText(item.threadTitle, q)}</h2><span>${escapeHtml(item.dateDisplay)}</span></div>`
         : '';
@@ -955,9 +1320,12 @@ function renderStream(items) {
       const isRedacted = state.redactedIds.has(item.id);
       return `
         ${threadHeader}
-        <article class="ai-turn ${isUser ? 'is-user' : ''} ${item.bookmarked ? 'is-bookmarked' : ''} ${isRedacted ? 'is-redacted' : ''}" id="record-${escapeHtml(item.id)}">
+        <article class="ai-turn ${isUser ? 'is-user' : 'is-assistant'} ${item.bookmarked ? 'is-bookmarked' : ''} ${isRedacted ? 'is-redacted' : ''}" id="record-${escapeHtml(item.id)}">
           <div class="item-head">
-            <span class="item-sender">${escapeHtml(item.sender)}</span>
+            <span class="ai-sender-wrap">
+              ${isUser ? '' : '<span class="ql-ai-badge" aria-hidden="true">AI</span>'}
+              <span class="item-sender">${escapeHtml(item.sender)}</span>
+            </span>
             <span class="item-head-right">
               <span>${escapeHtml(item.dateDisplay)} ${escapeHtml(item.timeDisplay)}</span>
               <button type="button" class="redact-btn ${isRedacted ? 'is-active' : ''}" data-toggle-redact="${escapeHtml(item.id)}">${isRedacted ? 'Redacted' : 'Redact'}</button>
@@ -966,7 +1334,17 @@ function renderStream(items) {
           </div>
           ${isRedacted ? '<div class="redacted-inline-bar">[REDACTED]</div>' : renderMarkdownSimple(item.bodyText, q)}
         </article>`;
-    }).join('') + loadMoreHtml;
+    }).join('')}${loadMoreHtml}</div>`;
+
+    streamEl.querySelectorAll('[data-copy-code]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const codeText = btn.closest('.ai-code-wrap')?.querySelector('code')?.textContent || '';
+        navigator.clipboard?.writeText(codeText).then(() => {
+          btn.textContent = 'Copied';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
+        }).catch(() => {});
+      });
+    });
   }
 
   document.getElementById('stream-load-more-btn')?.addEventListener('click', () => {

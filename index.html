@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' blob: data: https://folio-stats.foliokit.workers.dev; media-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'">
-  <meta name="theme-color" content="#F5F7F8">
+  <meta name="theme-color" content="#F5F5F7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="description" content="Turn WhatsApp, Apple Health, Gmail MBOX, ChatGPT, Instagram DMs, Telegram, and Android SMS exports into clean PDFs, CSV, or Markdown offline. Zero uploads.">
@@ -59,7 +59,7 @@
       <header class="site-header">
         <div class="container header-inner">
           <a href="#top" class="brand-mark" aria-label="Folio home">
-            <span class="brand-glyph" aria-hidden="true"></span>
+            <span class="brand-glyph" aria-hidden="true">F</span>
             <span class="brand-name">Folio</span>
           </a>
           <nav class="site-nav" aria-label="Primary">
@@ -76,82 +76,149 @@
       </header>
 
       <main id="top">
-        <!-- HERO: LEFT DROP TRAY + RIGHT INTERACTIVE BEFORE/AFTER ARTIFACT -->
+        <!-- HERO: MACOS UTILITY WINDOW SHOWCASE -->
         <section class="hero-section">
-          <div class="container hero-grid">
-            <div class="hero-left">
+          <div class="container">
+            <div class="hero-intro">
               <h1>Turn WhatsApp, Gmail, ChatGPT, and Apple Health exports into clean PDFs.</h1>
               <p class="hero-lead">
-                Need old messages for a visa or court filing, a doctor summary from Apple Health, or an old backup, but only got an unreadable ZIP, .xml, .mbox, or JSON dump? Drop the file here to search, filter, and save a clean PDF, CSV, or Markdown record without uploading a single byte.
+                Need old messages for a visa or court filing, a doctor summary from Apple Health, or an old Gmail backup? Drop any raw ZIP, .xml, .mbox, or JSON dump here to browse, redact, and export offline.
               </p>
+            </div>
 
-              <div class="drop-tray" id="drop-tray" tabindex="0" role="button" aria-label="Choose or drop a data export file">
-                <input type="file" id="file-input" class="sr-only">
-                <div class="drop-tray-inner">
-                  <div class="drop-tray-heading">
-                    <span class="desktop-only-inline">Drop your export file here</span>
-                    <span class="mobile-only-inline">Choose your export file</span>
+            <div class="mac-window" aria-label="Folio offline utility window">
+              <div class="mac-titlebar">
+                <div class="mac-titlebar-left">
+                  <div class="mac-traffic-lights" aria-hidden="true">
+                    <span class="tl tl-r"></span>
+                    <span class="tl tl-y"></span>
+                    <span class="tl tl-g"></span>
                   </div>
-                  <div class="drop-tray-sub">WhatsApp .zip/.txt, Apple Health export.zip/.xml, Gmail Takeout .mbox, ChatGPT/Claude JSON, Instagram/Facebook DMs, Telegram result.json, or Android SMS XML</div>
-                  <div class="drop-tray-actions">
-                    <button type="button" class="btn btn-primary" id="choose-file-btn">Choose file</button>
+                  <span class="mac-win-title">Folio</span>
+                </div>
+
+                <div class="artifact-mode-toggle mac-segmented" role="group" aria-label="View raw or clean output">
+                  <button type="button" class="mode-btn" data-preview-mode="raw">Raw export</button>
+                  <button type="button" class="mode-btn is-active" data-preview-mode="clean">Clean Quick Look</button>
+                </div>
+
+                <div class="mac-titlebar-right">
+                  <button type="button" class="btn btn-secondary btn-mac-sm" id="artifact-open-btn">Open sample</button>
+                  <button type="button" class="btn btn-primary btn-mac-sm" id="choose-file-btn-top">Choose file...</button>
+                </div>
+              </div>
+
+              <div class="mac-window-body">
+                <!-- LEFT: FINDER SIDEBAR FOR FORMATS -->
+                <aside class="mac-sidebar" aria-label="Preview format">
+                  <div class="mac-sidebar-group">
+                    <div class="mac-sidebar-label">Interactive samples</div>
+                    <div class="artifact-format-tabs mac-sidebar-list" role="tablist" aria-label="Preview format">
+                      <button type="button" class="tab-chip mac-sb-item is-active" role="tab" aria-selected="true" data-preview-format="whatsapp">
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-wa" aria-hidden="true"></span>WhatsApp</span>
+                        <span class="mac-sb-ext">.zip</span>
+                      </button>
+                      <button type="button" class="tab-chip mac-sb-item" role="tab" aria-selected="false" data-preview-format="health">
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-health" aria-hidden="true"></span>Apple Health</span>
+                        <span class="mac-sb-ext">.xml</span>
+                      </button>
+                      <button type="button" class="tab-chip mac-sb-item" role="tab" aria-selected="false" data-preview-format="mbox">
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-mbox" aria-hidden="true"></span>Gmail Takeout</span>
+                        <span class="mac-sb-ext">.mbox</span>
+                      </button>
+                      <button type="button" class="tab-chip mac-sb-item" role="tab" aria-selected="false" data-preview-format="ai">
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-ai" aria-hidden="true"></span>ChatGPT &amp; Claude</span>
+                        <span class="mac-sb-ext">.json</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="mac-sidebar-group mac-sidebar-more">
+                    <div class="mac-sidebar-label">Also supported</div>
+                    <div class="mac-sidebar-list">
+                      <button type="button" class="mac-sb-item" data-trigger-upload>
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-ig" aria-hidden="true"></span>Instagram / FB DMs</span>
+                        <span class="mac-sb-ext">.json</span>
+                      </button>
+                      <button type="button" class="mac-sb-item" data-trigger-upload>
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-tg" aria-hidden="true"></span>Telegram Desktop</span>
+                        <span class="mac-sb-ext">.json</span>
+                      </button>
+                      <button type="button" class="mac-sb-item" data-trigger-upload>
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-sms" aria-hidden="true"></span>Android SMS</span>
+                        <span class="mac-sb-ext">.xml</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="mac-sandbox-card">
+                    <strong>Local Sandbox</strong>
+                    <span>CSP <code>connect-src 'none'</code></span>
+                    <span>Turn off Wi-Fi to verify.</span>
+                  </div>
+                </aside>
+
+                <!-- CENTER: DROP WELL -->
+                <div class="mac-drop-pane">
+                  <div class="drop-tray" id="drop-tray" tabindex="0" role="button" aria-label="Choose or drop a data export file">
+                    <input type="file" id="file-input" class="sr-only">
+                    <div class="drop-tray-inner">
+                      <div class="mac-file-icon" id="drop-ext-badge" aria-hidden="true">.ZIP</div>
+                      <div class="drop-tray-heading">
+                        <span class="desktop-only-inline">Drop your export file here</span>
+                        <span class="mobile-only-inline">Choose your export file</span>
+                      </div>
+                      <div class="drop-tray-sub">WhatsApp, Apple Health, multi-GB Gmail .mbox, ChatGPT/Claude, Instagram/FB DMs, Telegram, or Android SMS</div>
+                      <div class="drop-tray-actions">
+                        <button type="button" class="btn btn-primary" id="choose-file-btn">Select from device...</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mac-local-meter">
                     <span class="offline-inline">
                       <span class="status-dot" aria-hidden="true"></span>
                       <span id="drop-offline-copy">Stays on your device. Turn off Wi-Fi to verify.</span>
                     </span>
+                    <strong class="pine-text">0 bytes sent</strong>
                   </div>
-                </div>
-              </div>
 
-              <div id="parse-progress" class="parse-progress" role="status" aria-live="polite" hidden>
-                <div class="parse-progress-head">
-                  <strong id="parse-progress-label">Reading export locally...</strong>
-                  <span id="parse-progress-meta">0%</span>
-                </div>
-                <div class="parse-progress-track">
-                  <div class="parse-progress-fill" id="parse-progress-fill" style="width:0%"></div>
-                </div>
-              </div>
-
-              <div id="upload-error" class="inline-error" role="alert" hidden></div>
-
-              <div class="sample-strip">
-                <span class="sample-strip-label">Try with a fictional sample first:</span>
-                <div class="sample-links">
-                  <button type="button" class="link-btn" data-open-sample="whatsapp">WhatsApp visa chat</button>
-                  <button type="button" class="link-btn" data-open-sample="health">Apple Health doctor summary</button>
-                  <button type="button" class="link-btn" data-open-sample="mbox">Gmail .mbox backup</button>
-                  <button type="button" class="link-btn" data-open-sample="ai">ChatGPT JSON export</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- RIGHT: INTERACTIVE BEFORE / AFTER ARTIFACT -->
-            <div class="hero-right">
-              <div class="artifact-frame" aria-label="Before and after export preview">
-                <div class="artifact-topbar">
-                  <div class="artifact-format-tabs" role="tablist" aria-label="Preview format">
-                    <button type="button" class="tab-chip is-active" role="tab" aria-selected="true" data-preview-format="whatsapp">WhatsApp</button>
-                    <button type="button" class="tab-chip" role="tab" aria-selected="false" data-preview-format="health">Apple Health</button>
-                    <button type="button" class="tab-chip" role="tab" aria-selected="false" data-preview-format="mbox">Gmail .mbox</button>
-                    <button type="button" class="tab-chip" role="tab" aria-selected="false" data-preview-format="ai">ChatGPT JSON</button>
+                  <div id="parse-progress" class="parse-progress" role="status" aria-live="polite" hidden>
+                    <div class="parse-progress-head">
+                      <strong id="parse-progress-label">Reading export locally...</strong>
+                      <span id="parse-progress-meta">0%</span>
+                    </div>
+                    <div class="parse-progress-track">
+                      <div class="parse-progress-fill" id="parse-progress-fill" style="width:0%"></div>
+                    </div>
                   </div>
-                  <div class="artifact-mode-toggle" role="group" aria-label="View raw or clean output">
-                    <button type="button" class="mode-btn" data-preview-mode="raw">Raw export</button>
-                    <button type="button" class="mode-btn is-active" data-preview-mode="clean">Clean record</button>
+
+                  <div id="upload-error" class="inline-error" role="alert" hidden></div>
+
+                  <div class="sample-strip">
+                    <span class="sample-strip-label">Or open a sample archive:</span>
+                    <div class="sample-links">
+                      <button type="button" class="link-btn" data-open-sample="whatsapp">WhatsApp</button>
+                      <button type="button" class="link-btn" data-open-sample="health">Apple Health</button>
+                      <button type="button" class="link-btn" data-open-sample="mbox">Gmail .mbox</button>
+                      <button type="button" class="link-btn" data-open-sample="ai">ChatGPT</button>
+                    </div>
                   </div>
                 </div>
 
-                <div class="artifact-filebar">
-                  <code id="artifact-filename">WhatsApp_Chat_Priya_Arjun_2024_2025.zip</code>
-                  <span id="artifact-state-label">Formatted locally</span>
-                </div>
+                <!-- RIGHT: FORMAT-NATIVE QUICK LOOK PREVIEW -->
+                <div class="artifact-frame mac-quicklook" aria-label="Before and after export preview">
+                  <div class="artifact-filebar">
+                    <code id="artifact-filename">WhatsApp_Chat_Priya_Arjun_2024_2025.zip</code>
+                    <span id="artifact-state-label">Formatted locally</span>
+                  </div>
 
-                <div class="artifact-body" id="artifact-body"></div>
+                  <div class="artifact-body" id="artifact-body"></div>
 
-                <div class="artifact-footer">
-                  <span class="artifact-hash" id="artifact-hash">SHA-256 verified locally</span>
-                  <button type="button" class="link-btn" id="artifact-open-btn">Open full sample</button>
+                  <div class="artifact-footer">
+                    <span class="artifact-hash" id="artifact-hash">SHA-256 verified locally</span>
+                    <button type="button" class="link-btn" id="artifact-open-full-btn">Inspect full sample</button>
+                  </div>
                 </div>
               </div>
             </div>
