@@ -16,7 +16,7 @@
   --accent-danger: #D70015;
   --accent-danger-tint: rgba(255, 59, 48, 0.10);
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Public Sans", "Segoe UI", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "SF Arabic", "Kohinoor Devanagari", "Noto Sans Devanagari", "Noto Sans Arabic", "Public Sans", "Segoe UI", sans-serif;
   --font-serif: "Literata", Georgia, "Times New Roman", serif;
   --font-mono: "SF Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -5372,6 +5372,354 @@ body {
 
   .ai-turn.is-user {
     max-width: 92%;
+  }
+}
+
+/* ==========================================================================
+   MULTI-LANGUAGE PICKER, SCRIPT TYPOGRAPHY & ARABIC RTL SUPPORT
+   ========================================================================== */
+
+.header-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.lang-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px 0 9px;
+  height: 30px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  color: var(--ink-primary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.lang-picker:hover {
+  background: #FFFFFF;
+  border-color: rgba(0, 0, 0, 0.22);
+}
+
+.lang-picker:focus-within {
+  border-color: var(--accent-cobalt);
+  box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.18);
+}
+
+.lang-picker-icon {
+  color: var(--ink-muted);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.lang-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: none;
+  margin: 0;
+  padding: 0 14px 0 0;
+  height: 100%;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-primary);
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.lang-select:focus {
+  outline: none;
+}
+
+.lang-picker::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -4px;
+  border-right: 1.5px solid var(--ink-muted);
+  border-bottom: 1.5px solid var(--ink-muted);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.lang-picker-ws {
+  height: 32px;
+}
+
+/* Script-specific line-height & letter-spacing polish */
+html[lang="mr"] body,
+html[lang="hi"] body {
+  letter-spacing: 0;
+  line-height: 1.62;
+}
+
+html[lang="mr"] .hero-title,
+html[lang="hi"] .hero-title {
+  line-height: 1.24;
+  letter-spacing: 0;
+}
+
+html[lang="ar"] body {
+  letter-spacing: 0;
+  line-height: 1.68;
+}
+
+html[lang="ar"] .hero-title {
+  line-height: 1.26;
+  letter-spacing: 0;
+}
+
+html[lang="ar"] .marker-highlight,
+html[lang="mr"] .marker-highlight,
+html[lang="hi"] .marker-highlight {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Arabic RTL layout overrides */
+html[dir="rtl"] .lang-picker {
+  padding: 0 9px 0 8px;
+}
+
+html[dir="rtl"] .lang-select {
+  padding: 0 0 0 14px;
+}
+
+html[dir="rtl"] .lang-picker::after {
+  right: auto;
+  left: 8px;
+}
+
+html[dir="rtl"] .mac-sidebar {
+  border-right: none;
+  border-left: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+html[dir="rtl"] .mac-drop-pane {
+  border-right: none;
+  border-left: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+html[dir="rtl"] .mac-sb-item {
+  text-align: right;
+}
+
+html[dir="rtl"] .mac-sb-ext,
+html[dir="rtl"] .mac-drop-doc,
+html[dir="rtl"] #drop-ext-badge,
+html[dir="rtl"] .artifact-hash,
+html[dir="rtl"] .mail-reader-pos,
+html[dir="rtl"] #ws-hash-btn,
+html[dir="rtl"] #artifact-filename,
+html[dir="rtl"] #ws-filename,
+html[dir="rtl"] #story-filename,
+html[dir="rtl"] .chat-photo figcaption,
+html[dir="rtl"] .doc-attach-cap,
+html[dir="rtl"] .story-raw-pre,
+html[dir="rtl"] .artifact-raw-pre,
+html[dir="rtl"] code {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Preserve natural script direction for user-exported messages/emails in RTL UI */
+html[dir="rtl"] .ql-wa-text,
+html[dir="rtl"] .chat-bubble-text,
+html[dir="rtl"] .mail-body-chunk,
+html[dir="rtl"] .mail-quote,
+html[dir="rtl"] .mail-row-subject,
+html[dir="rtl"] .mail-row-snippet,
+html[dir="rtl"] .mail-reader-subject,
+html[dir="rtl"] .mail-reader-from-copy span,
+html[dir="rtl"] .doc-body,
+html[dir="rtl"] .doc-subject,
+html[dir="rtl"] .bookmark-jump span,
+html[dir="rtl"] .item-body {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+html[dir="rtl"] .story-raw-pre,
+html[dir="rtl"] .artifact-raw-pre {
+  text-align: left;
+}
+
+html[dir="rtl"] .ledger-action {
+  align-items: flex-start;
+  text-align: left;
+}
+
+html[dir="rtl"] .ws-sidebar {
+  border-right: none;
+  border-left: 1px solid var(--border-rule);
+}
+
+html[dir="rtl"] .mail-inbox-pane {
+  border-right: none;
+  border-left: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+html[dir="rtl"] .mail-list-row {
+  text-align: right;
+}
+
+html[dir="rtl"] .mail-reader-time {
+  text-align: left;
+}
+
+html[dir="rtl"] .export-drawer {
+  right: auto;
+  left: 0;
+  border-left: none;
+  border-right: 1px solid var(--border-strong);
+}
+
+html[dir="rtl"] .drawer-controls {
+  border-right: none;
+  border-left: 1px solid var(--border-rule);
+}
+
+html[dir="rtl"] .support-popup {
+  right: auto;
+  left: 20px;
+}
+
+html[dir="rtl"] .health-card {
+  border-left: 1px solid var(--border-rule);
+  border-right: 3px solid #6B8196;
+}
+
+html[dir="rtl"] .health-card.is-bp {
+  border-right-color: #C25E00;
+}
+
+html[dir="rtl"] .health-card.is-ecg {
+  border-right-color: var(--accent-cobalt);
+}
+
+html[dir="rtl"] .health-card.is-workouts {
+  border-right-color: var(--accent-pine);
+}
+
+html[dir="rtl"] .doc-redaction-banner {
+  border-left: 1px solid #D1D5DB;
+  border-right: 3px solid #111827;
+}
+
+html[dir="rtl"] .doc-patient-header {
+  border-left: 1px solid #CBD6E0;
+  border-right: 3px solid var(--accent-pine);
+}
+
+html[dir="rtl"] .filter-badge {
+  margin-left: 0;
+  margin-right: 6px;
+}
+
+html[dir="rtl"] .health-metrics-row b {
+  margin-right: 0;
+  margin-left: 3px;
+}
+
+/* Mobile compact header + language picker fit */
+@media (max-width: 760px) {
+  .header-controls {
+    gap: 6px;
+  }
+
+  .lang-picker {
+    height: 28px;
+    padding: 0 6px 0 7px;
+  }
+
+  .lang-select {
+    font-size: 12px;
+    padding-right: 13px;
+  }
+
+  .lang-picker-ws {
+    height: 34px;
+  }
+
+  .network-status {
+    padding: 4px 8px;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+
+  html[dir="rtl"] .ws-sidebar {
+    border-left: none;
+  }
+
+  html[dir="rtl"] .export-drawer {
+    left: 0;
+    right: 0;
+    border-right: none;
+  }
+
+  html[dir="rtl"] .drawer-controls {
+    border-left: none;
+  }
+
+  html[dir="rtl"] .support-popup {
+    left: 12px;
+    right: 12px;
+  }
+
+  html[dir="rtl"] .mac-sidebar,
+  html[dir="rtl"] .mac-drop-pane,
+  html[dir="rtl"] .mail-inbox-pane {
+    border-left: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-inner {
+    gap: 6px;
+  }
+
+  .brand-name {
+    font-size: 15px;
+  }
+
+  .header-controls {
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .lang-picker-icon {
+    display: none;
+  }
+
+  .lang-picker {
+    padding: 0 6px 0 7px;
+    max-width: 108px;
+  }
+
+  .lang-select {
+    font-size: 11.5px;
+    max-width: 92px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .network-status {
+    padding: 4px 7px;
+    font-size: 11px;
+    gap: 5px;
+  }
+
+  .lang-picker-ws {
+    display: none;
   }
 }
 

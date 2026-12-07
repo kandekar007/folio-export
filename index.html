@@ -49,7 +49,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -63,14 +63,32 @@
             <span class="brand-name">Folio</span>
           </a>
           <nav class="site-nav" aria-label="Primary">
-            <a href="#stories">Real examples</a>
-            <a href="#formats">Supported files</a>
-            <a href="#verify">Offline test</a>
-            <a href="#support">Support</a>
+            <a href="#stories" data-i18n="navStories">Real examples</a>
+            <a href="#formats" data-i18n="navFormats">Supported files</a>
+            <a href="#verify" data-i18n="navVerify">Offline test</a>
+            <a href="#support" data-i18n="navSupport">Support</a>
           </nav>
-          <div class="network-status" id="landing-network-pill" title="Live browser connectivity state">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span class="status-text">Offline ready</span>
+          <div class="header-controls">
+            <label class="lang-picker" title="Language">
+              <svg class="lang-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="2" y1="12" x2="22" y2="12"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+              <select id="landing-lang-select" class="lang-select" data-lang-select data-i18n-aria="langLabel" aria-label="Language">
+                <option value="en">English</option>
+                <option value="mr">मराठी</option>
+                <option value="hi">हिन्दी</option>
+                <option value="es">Español</option>
+                <option value="fr">Français</option>
+                <option value="de">Deutsch</option>
+                <option value="ar">العربية</option>
+              </select>
+            </label>
+            <div class="network-status" id="landing-network-pill" title="Live browser connectivity state">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span class="status-text" data-i18n="statusReady">Offline ready</span>
+            </div>
           </div>
         </div>
       </header>
@@ -80,9 +98,9 @@
         <section class="hero-section">
           <div class="container">
             <div class="hero-intro">
-              <h1>Turn WhatsApp, Gmail, ChatGPT, and Apple Health exports into clean PDFs.</h1>
+              <h1 data-i18n="heroTitle">Turn WhatsApp, Gmail, ChatGPT, and Apple Health exports into clean PDFs.</h1>
               <p class="hero-lead">
-                <mark class="hero-marker">No uploads. Your files never leave this device.</mark> Drop any raw ZIP, .xml, .mbox, or JSON dump for a visa filing, doctor summary, or backup to browse, redact, and export offline.
+                <mark class="hero-marker" data-i18n="heroMarker">No uploads. Your files never leave this device.</mark> <span data-i18n="heroLeadRest">Drop any raw ZIP, .xml, .mbox, or JSON dump for a visa filing, doctor summary, or backup to browse, redact, and export offline.</span>
               </p>
             </div>
 
@@ -98,13 +116,13 @@
                 </div>
 
                 <div class="artifact-mode-toggle mac-segmented" role="group" aria-label="View raw or clean output">
-                  <button type="button" class="mode-btn" data-preview-mode="raw">Raw export</button>
-                  <button type="button" class="mode-btn is-active" data-preview-mode="clean">Clean Quick Look</button>
+                  <button type="button" class="mode-btn" data-preview-mode="raw" data-i18n="modeRaw">Raw export</button>
+                  <button type="button" class="mode-btn is-active" data-preview-mode="clean" data-i18n="modeClean">Clean Quick Look</button>
                 </div>
 
                 <div class="mac-titlebar-right">
-                  <button type="button" class="btn btn-secondary btn-mac-sm" id="artifact-open-btn">Open sample</button>
-                  <button type="button" class="btn btn-primary btn-mac-sm" id="choose-file-btn-top">Choose file...</button>
+                  <button type="button" class="btn btn-secondary btn-mac-sm" id="artifact-open-btn" data-i18n="btnOpenSample">Open sample</button>
+                  <button type="button" class="btn btn-primary btn-mac-sm" id="choose-file-btn-top" data-i18n="btnChooseFile">Choose file...</button>
                 </div>
               </div>
 
@@ -112,49 +130,49 @@
                 <!-- LEFT: FINDER SIDEBAR FOR FORMATS -->
                 <aside class="mac-sidebar" aria-label="Preview format">
                   <div class="mac-sidebar-group">
-                    <div class="mac-sidebar-label">Interactive samples</div>
+                    <div class="mac-sidebar-label" data-i18n="sbSamples">Interactive samples</div>
                     <div class="artifact-format-tabs mac-sidebar-list" role="tablist" aria-label="Preview format">
                       <button type="button" class="tab-chip mac-sb-item is-active" role="tab" aria-selected="true" data-preview-format="whatsapp">
-                        <span class="mac-sb-name"><span class="fmt-dot fmt-wa" aria-hidden="true"></span>WhatsApp</span>
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-wa" aria-hidden="true"></span><span data-i18n="sbWa">WhatsApp</span></span>
                         <span class="mac-sb-ext">.zip</span>
                       </button>
                       <button type="button" class="tab-chip mac-sb-item" role="tab" aria-selected="false" data-preview-format="health">
-                        <span class="mac-sb-name"><span class="fmt-dot fmt-health" aria-hidden="true"></span>Apple Health</span>
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-health" aria-hidden="true"></span><span data-i18n="sbHealth">Apple Health</span></span>
                         <span class="mac-sb-ext">.xml</span>
                       </button>
                       <button type="button" class="tab-chip mac-sb-item" role="tab" aria-selected="false" data-preview-format="mbox">
-                        <span class="mac-sb-name"><span class="fmt-dot fmt-mbox" aria-hidden="true"></span>Gmail Takeout</span>
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-mbox" aria-hidden="true"></span><span data-i18n="sbMbox">Gmail Takeout</span></span>
                         <span class="mac-sb-ext">.mbox</span>
                       </button>
                       <button type="button" class="tab-chip mac-sb-item" role="tab" aria-selected="false" data-preview-format="ai">
-                        <span class="mac-sb-name"><span class="fmt-dot fmt-ai" aria-hidden="true"></span>ChatGPT &amp; Claude</span>
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-ai" aria-hidden="true"></span><span data-i18n="sbAi">ChatGPT &amp; Claude</span></span>
                         <span class="mac-sb-ext">.json</span>
                       </button>
                     </div>
                   </div>
 
                   <div class="mac-sidebar-group mac-sidebar-more">
-                    <div class="mac-sidebar-label">Also supported</div>
+                    <div class="mac-sidebar-label" data-i18n="sbAlsoSupported">Also supported</div>
                     <div class="mac-sidebar-list">
                       <button type="button" class="mac-sb-item" data-trigger-upload>
-                        <span class="mac-sb-name"><span class="fmt-dot fmt-ig" aria-hidden="true"></span>Instagram / FB DMs</span>
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-ig" aria-hidden="true"></span><span data-i18n="sbIg">Instagram / FB DMs</span></span>
                         <span class="mac-sb-ext">.json</span>
                       </button>
                       <button type="button" class="mac-sb-item" data-trigger-upload>
-                        <span class="mac-sb-name"><span class="fmt-dot fmt-tg" aria-hidden="true"></span>Telegram Desktop</span>
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-tg" aria-hidden="true"></span><span data-i18n="sbTg">Telegram Desktop</span></span>
                         <span class="mac-sb-ext">.json</span>
                       </button>
                       <button type="button" class="mac-sb-item" data-trigger-upload>
-                        <span class="mac-sb-name"><span class="fmt-dot fmt-sms" aria-hidden="true"></span>Android SMS</span>
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-sms" aria-hidden="true"></span><span data-i18n="sbSms">Android SMS</span></span>
                         <span class="mac-sb-ext">.xml</span>
                       </button>
                     </div>
                   </div>
 
                   <div class="mac-sandbox-card">
-                    <strong>Local Sandbox</strong>
+                    <strong data-i18n="sbSandboxTitle">Local Sandbox</strong>
                     <span>CSP <code>connect-src 'none'</code></span>
-                    <span>Turn off Wi-Fi to verify.</span>
+                    <span data-i18n="sbSandboxVerify">Turn off Wi-Fi to verify.</span>
                   </div>
                 </aside>
 
@@ -165,12 +183,12 @@
                     <div class="drop-tray-inner">
                       <div class="mac-file-icon" id="drop-ext-badge" aria-hidden="true">.ZIP</div>
                       <div class="drop-tray-heading">
-                        <span class="desktop-only-inline">Drop your export file here</span>
-                        <span class="mobile-only-inline">Choose your export file</span>
+                        <span class="desktop-only-inline" data-i18n="dropHeadingDesktop">Drop your export file here</span>
+                        <span class="mobile-only-inline" data-i18n="dropHeadingMobile">Choose your export file</span>
                       </div>
-                      <div class="drop-tray-sub">WhatsApp, Apple Health, multi-GB Gmail .mbox, ChatGPT/Claude, Instagram/FB DMs, Telegram, or Android SMS</div>
+                      <div class="drop-tray-sub" data-i18n="dropSub">WhatsApp, Apple Health, multi-GB Gmail .mbox, ChatGPT/Claude, Instagram/FB DMs, Telegram, or Android SMS</div>
                       <div class="drop-tray-actions">
-                        <button type="button" class="btn btn-primary" id="choose-file-btn">Select from device...</button>
+                        <button type="button" class="btn btn-primary" id="choose-file-btn" data-i18n="dropSelectBtn">Select from device...</button>
                       </div>
                     </div>
                   </div>
@@ -178,9 +196,9 @@
                   <div class="mac-local-meter">
                     <span class="offline-inline">
                       <span class="status-dot" aria-hidden="true"></span>
-                      <span id="drop-offline-copy">No uploads. Runs locally. Disconnect Wi-Fi to verify.</span>
+                      <span id="drop-offline-copy" data-i18n="dropOfflineOnline">No uploads. Runs locally. Disconnect Wi-Fi to verify.</span>
                     </span>
-                    <strong class="pine-text">0 bytes sent</strong>
+                    <strong class="pine-text" data-i18n="zeroBytesSent">0 bytes sent</strong>
                   </div>
 
                   <div id="parse-progress" class="parse-progress" role="status" aria-live="polite" hidden>
@@ -196,12 +214,12 @@
                   <div id="upload-error" class="inline-error" role="alert" hidden></div>
 
                   <div class="sample-strip">
-                    <span class="sample-strip-label">Or open a sample archive:</span>
+                    <span class="sample-strip-label" data-i18n="sampleStripLabel">Or open a sample archive:</span>
                     <div class="sample-links">
-                      <button type="button" class="link-btn" data-open-sample="whatsapp">WhatsApp</button>
-                      <button type="button" class="link-btn" data-open-sample="health">Apple Health</button>
-                      <button type="button" class="link-btn" data-open-sample="mbox">Gmail .mbox</button>
-                      <button type="button" class="link-btn" data-open-sample="ai">ChatGPT</button>
+                      <button type="button" class="link-btn" data-open-sample="whatsapp" data-i18n="sampleChipWa">WhatsApp</button>
+                      <button type="button" class="link-btn" data-open-sample="health" data-i18n="sampleChipHealth">Apple Health</button>
+                      <button type="button" class="link-btn" data-open-sample="mbox" data-i18n="sampleChipMbox">Gmail .mbox</button>
+                      <button type="button" class="link-btn" data-open-sample="ai" data-i18n="sampleChipAi">ChatGPT</button>
                     </div>
                   </div>
                 </div>
@@ -210,14 +228,14 @@
                 <div class="artifact-frame mac-quicklook" aria-label="Before and after export preview">
                   <div class="artifact-filebar">
                     <code id="artifact-filename">WhatsApp_Chat_Priya_Arjun_2024_2025.zip</code>
-                    <span id="artifact-state-label">Formatted locally</span>
+                    <span id="artifact-state-label" data-i18n="artifactStateClean">Formatted locally</span>
                   </div>
 
                   <div class="artifact-body" id="artifact-body"></div>
 
                   <div class="artifact-footer">
                     <span class="artifact-hash" id="artifact-hash">SHA-256 verified locally</span>
-                    <button type="button" class="link-btn" id="artifact-open-full-btn">Inspect full sample</button>
+                    <button type="button" class="link-btn" id="artifact-open-full-btn" data-i18n="artifactInspectFull">Inspect full sample</button>
                   </div>
                 </div>
               </div>
@@ -229,15 +247,15 @@
         <section id="stories" class="stories-section">
           <div class="container">
             <div class="section-head">
-              <h2>Why people end up here</h2>
-              <p>Data export buttons satisfy privacy laws, not humans. These four fictional examples match the real reasons people refuse to upload private files to random web converters.</p>
+              <h2 data-i18n="storiesTitle">Why people end up here</h2>
+              <p data-i18n="storiesSub">Data export buttons satisfy privacy laws, not humans. These four fictional examples match the real reasons people refuse to upload private files to random web converters.</p>
             </div>
 
             <div class="story-tabs" role="tablist" aria-label="User stories">
-              <button type="button" class="story-tab is-active" role="tab" aria-selected="true" data-story-tab="whatsapp">Partner visa and court records</button>
-              <button type="button" class="story-tab" role="tab" aria-selected="false" data-story-tab="health">Apple Health doctor summary</button>
-              <button type="button" class="story-tab" role="tab" aria-selected="false" data-story-tab="mbox">Old work Gmail Takeout</button>
-              <button type="button" class="story-tab" role="tab" aria-selected="false" data-story-tab="ai">Broken ChatGPT JSON export</button>
+              <button type="button" class="story-tab is-active" role="tab" aria-selected="true" data-story-tab="whatsapp" data-i18n="storyTabWa">Partner visa and court records</button>
+              <button type="button" class="story-tab" role="tab" aria-selected="false" data-story-tab="health" data-i18n="storyTabHealth">Apple Health doctor summary</button>
+              <button type="button" class="story-tab" role="tab" aria-selected="false" data-story-tab="mbox" data-i18n="storyTabMbox">Old work Gmail Takeout</button>
+              <button type="button" class="story-tab" role="tab" aria-selected="false" data-story-tab="ai" data-i18n="storyTabAi">Broken ChatGPT JSON export</button>
             </div>
 
             <div class="story-panel" id="story-panel">
@@ -246,12 +264,12 @@
                 <p id="story-body"></p>
                 <div class="story-actions">
                   <button type="button" class="btn btn-primary" id="story-open-btn"></button>
-                  <span class="story-note">Loads in this tab with sample data. Nothing is stored.</span>
+                  <span class="story-note" data-i18n="storyNote">Loads in this tab with sample data. Nothing is stored.</span>
                 </div>
               </div>
               <div class="story-raw-box">
                 <div class="story-raw-head">
-                  <span>What the platform actually gave them</span>
+                  <span data-i18n="storyRawHead">What the platform actually gave them</span>
                   <code id="story-filename"></code>
                 </div>
                 <pre id="story-raw-snippet"></pre>
@@ -264,89 +282,89 @@
         <section id="formats" class="formats-section">
           <div class="container">
             <div class="section-head">
-              <h2>Supported exports</h2>
-              <p>Each parser runs inside your browser with zero file limits and zero watermarks.</p>
+              <h2 data-i18n="formatsTitle">Supported exports</h2>
+              <p data-i18n="formatsSub">Each parser runs inside your browser with zero file limits and zero watermarks.</p>
             </div>
 
             <div class="ledger-table" role="list">
               <div class="ledger-row" role="listitem">
                 <div class="ledger-name">
-                  <strong>WhatsApp chat</strong>
+                  <strong data-i18n="fmtWaName">WhatsApp chat</strong>
                   <code>_chat.txt, Export.zip</code>
                 </div>
-                <div class="ledger-desc">Reads iOS and Android date formats, pairs inline photos from your ZIP, supports one-click redaction, and prints SHA-256 stamped PDFs for visas or court.</div>
+                <div class="ledger-desc" data-i18n="fmtWaDesc">Reads iOS and Android date formats, pairs inline photos from your ZIP, supports one-click redaction, and prints SHA-256 stamped PDFs for visas or court.</div>
                 <div class="ledger-action">
-                  <button type="button" class="link-btn" data-open-sample="whatsapp">Open sample</button>
-                  <a class="ledger-guide-link" href="./whatsapp-to-pdf/">Guide</a>
+                  <button type="button" class="link-btn" data-open-sample="whatsapp" data-i18n="btnOpenSample">Open sample</button>
+                  <a class="ledger-guide-link" href="./whatsapp-to-pdf/" data-i18n="fmtGuide">Guide</a>
                 </div>
               </div>
 
               <div class="ledger-row" role="listitem">
                 <div class="ledger-name">
-                  <strong>Apple Health</strong>
+                  <strong data-i18n="fmtHealthName">Apple Health</strong>
                   <code>export.zip, export.xml</code>
                 </div>
-                <div class="ledger-desc">Streams multi-hundred-MB exports locally, deduplicates Apple Watch and iPhone steps, pairs blood pressure and ECG logs, and outputs a doctor summary PDF with optional local patient header.</div>
+                <div class="ledger-desc" data-i18n="fmtHealthDesc">Streams multi-hundred-MB exports locally, deduplicates Apple Watch and iPhone steps, pairs blood pressure and ECG logs, and outputs a doctor summary PDF with optional local patient header.</div>
                 <div class="ledger-action">
-                  <button type="button" class="link-btn" data-open-sample="health">Open sample</button>
-                  <a class="ledger-guide-link" href="./apple-health-to-pdf/">Guide</a>
+                  <button type="button" class="link-btn" data-open-sample="health" data-i18n="btnOpenSample">Open sample</button>
+                  <a class="ledger-guide-link" href="./apple-health-to-pdf/" data-i18n="fmtGuide">Guide</a>
                 </div>
               </div>
 
               <div class="ledger-row" role="listitem">
                 <div class="ledger-name">
-                  <strong>Gmail Takeout</strong>
+                  <strong data-i18n="fmtMboxName">Gmail Takeout</strong>
                   <code>All mail.mbox</code>
                 </div>
-                <div class="ledger-desc">Streams multi-GB .mbox archives without crashing your browser, restores Gmail labels into folders, and exports individual emails to PDF or CSV.</div>
+                <div class="ledger-desc" data-i18n="fmtMboxDesc">Streams multi-GB .mbox archives without crashing your browser, restores Gmail labels into folders, and exports individual emails to PDF or CSV.</div>
                 <div class="ledger-action">
-                  <button type="button" class="link-btn" data-open-sample="mbox">Open sample</button>
-                  <a class="ledger-guide-link" href="./mbox-viewer/">Guide</a>
+                  <button type="button" class="link-btn" data-open-sample="mbox" data-i18n="btnOpenSample">Open sample</button>
+                  <a class="ledger-guide-link" href="./mbox-viewer/" data-i18n="fmtGuide">Guide</a>
                 </div>
               </div>
 
               <div class="ledger-row" role="listitem">
                 <div class="ledger-name">
-                  <strong>ChatGPT and Claude</strong>
+                  <strong data-i18n="fmtAiName">ChatGPT and Claude</strong>
                   <code>conversations.json, export.zip</code>
                 </div>
-                <div class="ledger-desc">Walks OpenAI message trees and sharded archives cleanly, formats code blocks, and exports clean Markdown for Obsidian or Notion.</div>
+                <div class="ledger-desc" data-i18n="fmtAiDesc">Walks OpenAI message trees and sharded archives cleanly, formats code blocks, and exports clean Markdown for Obsidian or Notion.</div>
                 <div class="ledger-action">
-                  <button type="button" class="link-btn" data-open-sample="ai">Open sample</button>
-                  <a class="ledger-guide-link" href="./chatgpt-to-markdown/">Guide</a>
+                  <button type="button" class="link-btn" data-open-sample="ai" data-i18n="btnOpenSample">Open sample</button>
+                  <a class="ledger-guide-link" href="./chatgpt-to-markdown/" data-i18n="fmtGuide">Guide</a>
                 </div>
               </div>
 
               <div class="ledger-row" role="listitem">
                 <div class="ledger-name">
-                  <strong>Instagram and Facebook DMs</strong>
+                  <strong data-i18n="fmtIgName">Instagram and Facebook DMs</strong>
                   <code>message_1.json, Takeout.zip</code>
                 </div>
-                <div class="ledger-desc">Merges multi-part Meta message threads, pairs attached photos, and automatically repairs Meta's broken UTF-8 emoji and non-English mojibake text.</div>
+                <div class="ledger-desc" data-i18n="fmtIgDesc">Merges multi-part Meta message threads, pairs attached photos, and automatically repairs Meta's broken UTF-8 emoji and non-English mojibake text.</div>
                 <div class="ledger-action">
-                  <button type="button" class="link-btn" data-trigger-upload>Drop JSON or ZIP</button>
+                  <button type="button" class="link-btn" data-trigger-upload data-i18n="fmtDropJsonZip">Drop JSON or ZIP</button>
                 </div>
               </div>
 
               <div class="ledger-row" role="listitem">
                 <div class="ledger-name">
-                  <strong>Telegram Desktop</strong>
+                  <strong data-i18n="fmtTgName">Telegram Desktop</strong>
                   <code>result.json, Export.zip</code>
                 </div>
-                <div class="ledger-desc">Reads single-chat and full-account Telegram JSON exports, flattens rich link/code entities, keeps forwarded notices, and exports clean PDFs or CSV.</div>
+                <div class="ledger-desc" data-i18n="fmtTgDesc">Reads single-chat and full-account Telegram JSON exports, flattens rich link/code entities, keeps forwarded notices, and exports clean PDFs or CSV.</div>
                 <div class="ledger-action">
-                  <button type="button" class="link-btn" data-trigger-upload>Drop JSON or ZIP</button>
+                  <button type="button" class="link-btn" data-trigger-upload data-i18n="fmtDropJsonZip">Drop JSON or ZIP</button>
                 </div>
               </div>
 
               <div class="ledger-row" role="listitem">
                 <div class="ledger-name">
-                  <strong>Android SMS Backup</strong>
+                  <strong data-i18n="fmtSmsName">Android SMS Backup</strong>
                   <code>sms-*.xml</code>
                 </div>
-                <div class="ledger-desc">Parses SMS Backup &amp; Restore XML files with MMS attachments, groups conversations by contact, and prints clean legal or personal transcripts offline.</div>
+                <div class="ledger-desc" data-i18n="fmtSmsDesc">Parses SMS Backup &amp; Restore XML files with MMS attachments, groups conversations by contact, and prints clean legal or personal transcripts offline.</div>
                 <div class="ledger-action">
-                  <button type="button" class="link-btn" data-trigger-upload>Drop XML file</button>
+                  <button type="button" class="link-btn" data-trigger-upload data-i18n="fmtDropXml">Drop XML file</button>
                 </div>
               </div>
             </div>
@@ -357,36 +375,36 @@
         <section id="verify" class="verify-section">
           <div class="container verify-grid">
             <div class="verify-left">
-              <h2>Do not take our word for it. Test it offline.</h2>
-              <p>Anyone can put a privacy badge on a landing page. You can check Folio in five seconds without opening developer tools.</p>
+              <h2 data-i18n="verifyTitle">Do not take our word for it. Test it offline.</h2>
+              <p data-i18n="verifySub">Anyone can put a privacy badge on a landing page. You can check Folio in five seconds without opening developer tools.</p>
               <div class="live-check-box" id="live-check-box">
                 <div class="live-check-row">
-                  <span>Current browser network state</span>
-                  <strong id="verify-online-state">Connected (ready to disconnect)</strong>
+                  <span data-i18n="verifyRowState">Current browser network state</span>
+                  <strong id="verify-online-state" data-i18n="verifyStateConnected">Connected (ready to disconnect)</strong>
                 </div>
                 <div class="live-check-row">
                   <span>Content-Security-Policy</span>
                   <code>connect-src 'none'</code>
                 </div>
                 <div class="live-check-row">
-                  <span>Uploads sent from this session</span>
-                  <strong class="pine-text">0 bytes</strong>
+                  <span data-i18n="verifyRowUploads">Uploads sent from this session</span>
+                  <strong class="pine-text" data-i18n="verifyZeroBytes">0 bytes</strong>
                 </div>
               </div>
             </div>
 
             <ol class="verify-steps">
               <li>
-                <strong>Keep this tab open.</strong>
-                <span>Once loaded, the page and every file parser live in browser memory and cache.</span>
+                <strong data-i18n="verifyStep1Title">Keep this tab open.</strong>
+                <span data-i18n="verifyStep1Body">Once loaded, the page and every file parser live in browser memory and cache.</span>
               </li>
               <li>
-                <strong>Turn on Airplane Mode or switch off Wi-Fi.</strong>
-                <span>The indicator in the top corner switches to confirm your browser is offline.</span>
+                <strong data-i18n="verifyStep2Title">Turn on Airplane Mode or switch off Wi-Fi.</strong>
+                <span data-i18n="verifyStep2Body">The indicator in the top corner switches to confirm your browser is offline.</span>
               </li>
               <li>
-                <strong>Drop your file and export your PDF or CSV.</strong>
-                <span>Everything still works identically. Refreshing the tab clears memory completely.</span>
+                <strong data-i18n="verifyStep3Title">Drop your file and export your PDF or CSV.</strong>
+                <span data-i18n="verifyStep3Body">Everything still works identically. Refreshing the tab clears memory completely.</span>
               </li>
             </ol>
           </div>
@@ -396,8 +414,8 @@
           <div class="container">
             <div class="support-card">
               <div class="support-copy">
-                <h2>Free, offline, and built by one developer.</h2>
-                <p>Folio has no accounts, no file size caps, and no watermarks. If it saved you an hour formatting a visa packet, doctor summary, court record, or old backup, consider buying Aditya a coffee to help fund hosting and new offline parsers.</p>
+                <h2 data-i18n="supportTitle">Free, offline, and built by one developer.</h2>
+                <p data-i18n="supportBody">Folio has no accounts, no file size caps, and no watermarks. If it saved you an hour formatting a visa packet, doctor summary, court record, or old backup, consider buying Aditya a coffee to help fund hosting and new offline parsers.</p>
               </div>
               <div class="support-action-col">
                 <a href="https://buymeacoffee.com/adityakandekar" target="_blank" rel="noopener noreferrer" class="btn btn-coffee support-cta">
@@ -408,9 +426,9 @@
                     <line x1="10" y1="2" x2="10" y2="4"/>
                     <line x1="14" y1="2" x2="14" y2="4"/>
                   </svg>
-                  <span>Buy Aditya a coffee</span>
+                  <span data-i18n="supportCta">Buy Aditya a coffee</span>
                 </a>
-                <span class="support-note">Opens buymeacoffee.com/adityakandekar in a new tab. Folio itself still makes zero network requests.</span>
+                <span class="support-note" data-i18n="supportNote">Opens buymeacoffee.com/adityakandekar in a new tab. Folio itself still makes zero network requests.</span>
               </div>
             </div>
           </div>
@@ -419,16 +437,16 @@
 
       <footer class="site-footer">
         <div class="container footer-inner">
-          <span>Folio runs strictly inside your browser tab. No accounts, no uploads, no watermarks.</span>
+          <span data-i18n="footerTagline">Folio runs strictly inside your browser tab. No accounts, no uploads, no watermarks.</span>
           <div class="footer-links">
-            <button type="button" class="link-btn" id="footer-open-file">Open a local file</button>
-            <a href="./whatsapp-to-pdf/">WhatsApp to PDF</a>
-            <a href="./apple-health-to-pdf/">Apple Health PDF</a>
-            <a href="./mbox-viewer/">MBOX Viewer</a>
-            <a href="./chatgpt-to-markdown/">ChatGPT to Markdown</a>
-            <a href="./stats/">Live stats</a>
-            <a href="https://buymeacoffee.com/adityakandekar" target="_blank" rel="noopener noreferrer">Buy a coffee</a>
-            <a href="#top">Back to top</a>
+            <button type="button" class="link-btn" id="footer-open-file" data-i18n="footerOpenFile">Open a local file</button>
+            <a href="./whatsapp-to-pdf/" data-i18n="footerWaPdf">WhatsApp to PDF</a>
+            <a href="./apple-health-to-pdf/" data-i18n="footerHealthPdf">Apple Health PDF</a>
+            <a href="./mbox-viewer/" data-i18n="footerMbox">MBOX Viewer</a>
+            <a href="./chatgpt-to-markdown/" data-i18n="footerAiMd">ChatGPT to Markdown</a>
+            <a href="./stats/" data-i18n="footerStats">Live stats</a>
+            <a href="https://buymeacoffee.com/adityakandekar" target="_blank" rel="noopener noreferrer" data-i18n="footerCoffee">Buy a coffee</a>
+            <a href="#top" data-i18n="footerTop">Back to top</a>
           </div>
         </div>
       </footer>
@@ -438,12 +456,12 @@
     <div id="workspace-view" class="workspace-view" hidden>
       <header class="ws-topbar">
         <div class="ws-topbar-left">
-          <button type="button" class="btn btn-quiet" id="ws-back-btn">Close file</button>
+          <button type="button" class="btn btn-quiet" id="ws-back-btn" data-i18n="wsCloseFile">Close file</button>
           <div class="ws-file-info">
             <div class="ws-filename-row">
               <strong id="ws-filename">archive.zip</strong>
               <span class="ws-type-pill" id="ws-type-pill">WhatsApp chat</span>
-              <span class="ws-sample-pill" id="ws-sample-pill" hidden>Sample archive</span>
+              <span class="ws-sample-pill" id="ws-sample-pill" hidden data-i18n="wsSamplePill">Sample archive</span>
             </div>
             <div class="ws-meta-sub">
               <span id="ws-count-meta">0 records</span>
@@ -455,18 +473,34 @@
         </div>
 
         <div class="ws-topbar-right">
+          <label class="lang-picker lang-picker-ws" title="Language">
+            <svg class="lang-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="2" y1="12" x2="22" y2="12"/>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+            <select id="ws-lang-select" class="lang-select" data-lang-select data-i18n-aria="langLabel" aria-label="Language">
+              <option value="en">English</option>
+              <option value="mr">मराठी</option>
+              <option value="hi">हिन्दी</option>
+              <option value="es">Español</option>
+              <option value="fr">Français</option>
+              <option value="de">Deutsch</option>
+              <option value="ar">العربية</option>
+            </select>
+          </label>
           <div class="network-status" id="ws-network-pill">
             <span class="status-dot" aria-hidden="true"></span>
-            <span class="status-text">Offline ready</span>
+            <span class="status-text" data-i18n="statusReady">Offline ready</span>
           </div>
-          <button type="button" class="btn btn-secondary" id="ws-open-another-btn">Open another</button>
-          <button type="button" class="btn btn-primary" id="ws-export-btn">Export</button>
+          <button type="button" class="btn btn-secondary" id="ws-open-another-btn" data-i18n="wsOpenAnother">Open another</button>
+          <button type="button" class="btn btn-primary" id="ws-export-btn" data-i18n="wsExport">Export</button>
         </div>
       </header>
 
       <div class="ws-sample-banner" id="ws-sample-banner" hidden>
         <span id="ws-sample-banner-text"></span>
-        <button type="button" class="link-btn" id="ws-drop-own-btn">Load your own file instead</button>
+        <button type="button" class="link-btn" id="ws-drop-own-btn" data-i18n="wsDropOwn">Load your own file instead</button>
       </div>
 
       <div id="ws-parse-progress" class="ws-parse-progress" role="status" aria-live="polite" hidden>
@@ -486,56 +520,56 @@
         <!-- LEFT FILTER / FOLDER RAIL (BOTTOM SHEET ON MOBILE) -->
         <aside class="ws-sidebar" id="ws-sidebar" aria-label="Archive filters">
           <div class="mobile-sheet-head">
-            <strong>Filters</strong>
-            <button type="button" class="btn btn-quiet btn-sm" id="close-filters-btn">Done</button>
+            <strong data-i18n="wsFilters">Filters</strong>
+            <button type="button" class="btn btn-quiet btn-sm" id="close-filters-btn" data-i18n="wsDone">Done</button>
           </div>
           <div class="rail-section" id="rail-primary-facets"></div>
 
           <div class="rail-section" id="rail-date-section">
-            <div class="rail-heading">Date range</div>
+            <div class="rail-heading" data-i18n="wsDateRange">Date range</div>
             <div class="date-presets" id="date-presets" role="group" aria-label="Quick date range" hidden>
               <button type="button" class="preset-chip" data-date-preset="30d">30d</button>
               <button type="button" class="preset-chip is-active" data-date-preset="90d">90d</button>
               <button type="button" class="preset-chip" data-date-preset="12m">12m</button>
-              <button type="button" class="preset-chip" data-date-preset="all">All</button>
+              <button type="button" class="preset-chip" data-date-preset="all" data-i18n="wsPresetAll">All</button>
             </div>
             <div class="date-inputs">
               <label class="field-label">
-                <span>From</span>
+                <span data-i18n="wsFrom">From</span>
                 <input type="date" id="filter-date-from">
               </label>
               <label class="field-label">
-                <span>To</span>
+                <span data-i18n="wsTo">To</span>
                 <input type="date" id="filter-date-to">
               </label>
             </div>
           </div>
 
           <div class="rail-section">
-            <div class="rail-heading">Show only</div>
+            <div class="rail-heading" data-i18n="wsShowOnly">Show only</div>
             <label class="check-row" id="filter-media-wrap">
               <input type="checkbox" id="filter-media-only">
-              <span>With attachments</span>
+              <span data-i18n="wsWithAttachments">With attachments</span>
             </label>
             <label class="check-row">
               <input type="checkbox" id="filter-bookmarks-only">
-              <span>Bookmarked (<span id="bookmark-count">0</span>)</span>
+              <span><span data-i18n="wsBookmarked">Bookmarked</span> (<span id="bookmark-count">0</span>)</span>
             </label>
             <label class="check-row" id="filter-context-wrap">
               <input type="checkbox" id="filter-include-context">
-              <span>Include nearby replies when searching</span>
+              <span data-i18n="wsIncludeContext">Include nearby replies when searching</span>
             </label>
           </div>
 
           <div class="rail-section" id="rail-bookmarks-list-section">
-            <div class="rail-heading">Bookmarked items</div>
+            <div class="rail-heading" data-i18n="wsBookmarkedItems">Bookmarked items</div>
             <div id="rail-bookmarks-list" class="bookmarks-list"></div>
           </div>
 
           <div class="rail-footer">
-            <button type="button" class="link-btn" id="reset-filters-btn">Reset all filters</button>
-            <button type="button" class="link-btn rail-support-link" id="ws-support-btn">Support Folio</button>
-            <button type="button" class="btn btn-secondary mobile-only-block" id="ws-mobile-open-another-btn">Open another file</button>
+            <button type="button" class="link-btn" id="reset-filters-btn" data-i18n="wsResetFilters">Reset all filters</button>
+            <button type="button" class="link-btn rail-support-link" id="ws-support-btn" data-i18n="wsSupportFolio">Support Folio</button>
+            <button type="button" class="btn btn-secondary mobile-only-block" id="ws-mobile-open-another-btn" data-i18n="wsOpenAnotherFile">Open another file</button>
           </div>
         </aside>
 
@@ -543,16 +577,16 @@
         <main class="ws-main">
           <div class="ws-search-bar">
             <div class="ws-search-input-row">
-              <input type="search" id="ws-search-input" placeholder="Search inside this archive..." aria-label="Search inside this archive" enterkeyhint="search">
+              <input type="search" id="ws-search-input" data-i18n-placeholder="wsSearchPlaceholder" data-i18n-aria="wsSearchPlaceholder" placeholder="Search inside this archive..." aria-label="Search inside this archive" enterkeyhint="search">
               <button type="button" class="btn btn-secondary ws-mobile-filter-btn" id="ws-mobile-filters-btn" aria-expanded="false" aria-controls="ws-sidebar">
-                Filters<span class="filter-badge" id="ws-filter-badge" hidden>0</span>
+                <span data-i18n="wsFilters">Filters</span><span class="filter-badge" id="ws-filter-badge" hidden>0</span>
               </button>
             </div>
             <div class="ws-search-meta-row">
               <span class="search-summary" id="ws-search-summary">Showing all records</span>
               <div class="ws-search-quick-actions">
-                <button type="button" class="chip-toggle mobile-only-inline-flex" id="ws-quick-bookmarks-btn" aria-pressed="false">Saved (<span id="mobile-bookmark-count">0</span>)</button>
-                <button type="button" class="link-btn" id="ws-clear-search-btn" hidden>Clear</button>
+                <button type="button" class="chip-toggle mobile-only-inline-flex" id="ws-quick-bookmarks-btn" aria-pressed="false"><span data-i18n="wsSaved">Saved</span> (<span id="mobile-bookmark-count">0</span>)</button>
+                <button type="button" class="link-btn" id="ws-clear-search-btn" hidden data-i18n="wsClear">Clear</button>
               </div>
             </div>
           </div>
@@ -569,116 +603,116 @@
     <aside id="export-drawer" class="export-drawer" role="dialog" aria-modal="true" aria-labelledby="export-drawer-title" hidden>
       <div class="drawer-head">
         <div>
-          <h2 id="export-drawer-title">Export clean record</h2>
-          <p class="drawer-sub">Generated locally in this browser. Zero watermarks.</p>
+          <h2 id="export-drawer-title" data-i18n="expTitle">Export clean record</h2>
+          <p class="drawer-sub" data-i18n="expSub">Generated locally in this browser. Zero watermarks.</p>
         </div>
-        <button type="button" class="btn btn-quiet" id="close-export-btn">Close</button>
+        <button type="button" class="btn btn-quiet" id="close-export-btn" data-i18n="expClose">Close</button>
       </div>
 
       <div class="drawer-mobile-tabs" id="export-mobile-tabs" role="tablist" aria-label="Export view">
-        <button type="button" class="drawer-tab is-active" role="tab" aria-selected="true" data-export-tab="options">Options</button>
-        <button type="button" class="drawer-tab" role="tab" aria-selected="false" data-export-tab="preview">Preview (<span id="mobile-preview-count">0</span>)</button>
+        <button type="button" class="drawer-tab is-active" role="tab" aria-selected="true" data-export-tab="options" data-i18n="expTabOptions">Options</button>
+        <button type="button" class="drawer-tab" role="tab" aria-selected="false" data-export-tab="preview"><span data-i18n="expTabPreview">Preview</span> (<span id="mobile-preview-count">0</span>)</button>
       </div>
 
       <div class="drawer-body">
         <div class="drawer-controls">
           <fieldset class="control-group">
-            <legend>Records to include</legend>
+            <legend data-i18n="expScopeLegend">Records to include</legend>
             <label class="radio-row">
               <input type="radio" name="export-scope" value="filtered" checked>
-              <span>Current filtered view (<strong id="export-filtered-count">0</strong>)</span>
+              <span><span data-i18n="expScopeFiltered">Current filtered view</span> (<strong id="export-filtered-count">0</strong>)</span>
             </label>
             <label class="radio-row">
               <input type="radio" name="export-scope" value="bookmarked">
-              <span>Bookmarked items only (<strong id="export-bookmarked-count">0</strong>)</span>
+              <span><span data-i18n="expScopeBookmarked">Bookmarked items only</span> (<strong id="export-bookmarked-count">0</strong>)</span>
             </label>
             <label class="radio-row">
               <input type="radio" name="export-scope" value="all">
-              <span>Entire archive (<strong id="export-all-count">0</strong>)</span>
+              <span><span data-i18n="expScopeAll">Entire archive</span> (<strong id="export-all-count">0</strong>)</span>
             </label>
           </fieldset>
 
           <fieldset class="control-group">
-            <legend>Record options</legend>
+            <legend data-i18n="expOptionsLegend">Record options</legend>
             <label class="field-label">
-              <span>Document title</span>
+              <span data-i18n="expDocTitle">Document title</span>
               <input type="text" id="export-doc-title" value="">
             </label>
             <label class="check-row" id="opt-include-images-wrap">
               <input type="checkbox" id="opt-include-images" checked>
-              <span>Include inline photos and attachments</span>
+              <span data-i18n="expIncludeImages">Include inline photos and attachments</span>
             </label>
             <label class="check-row" id="opt-health-profile-wrap" hidden>
               <input type="checkbox" id="opt-health-profile">
-              <span>Include patient profile (age, sex, blood type)</span>
+              <span data-i18n="expIncludeProfile">Include patient profile (age, sex, blood type)</span>
             </label>
             <label class="check-row">
               <input type="checkbox" id="opt-bates-numbers" checked>
-              <span>Add sequential item numbers (ITEM 0001)</span>
+              <span data-i18n="expBates">Add sequential item numbers (ITEM 0001)</span>
             </label>
             <label class="check-row">
               <input type="checkbox" id="opt-sha-stamp" checked>
-              <span>Add source filename and SHA-256 verification footer</span>
+              <span data-i18n="expShaStamp">Add source filename and SHA-256 verification footer</span>
             </label>
           </fieldset>
 
           <fieldset class="control-group" id="opt-redaction-group">
-            <legend>Redaction (optional)</legend>
+            <legend data-i18n="expRedactionLegend">Redaction (optional)</legend>
             <div class="redaction-summary-row" id="opt-redacted-msg-row" hidden>
               <span id="opt-redacted-msg-count">0 messages marked redacted</span>
-              <button type="button" class="link-btn" id="opt-clear-redactions-btn">Clear</button>
+              <button type="button" class="link-btn" id="opt-clear-redactions-btn" data-i18n="wsClear">Clear</button>
             </div>
             <label class="check-row">
               <input type="checkbox" id="opt-redact-phones">
-              <span>Redact phone numbers</span>
+              <span data-i18n="expRedactPhones">Redact phone numbers</span>
             </label>
             <label class="check-row">
               <input type="checkbox" id="opt-redact-emails">
-              <span>Redact email addresses</span>
+              <span data-i18n="expRedactEmails">Redact email addresses</span>
             </label>
             <label class="field-label">
-              <span>Redact custom words or names (comma-separated)</span>
-              <input type="text" id="opt-redact-terms" placeholder="e.g. account number, street address">
+              <span data-i18n="expRedactTerms">Redact custom words or names (comma-separated)</span>
+              <input type="text" id="opt-redact-terms" data-i18n-placeholder="expRedactTermsPlaceholder" placeholder="e.g. account number, street address">
             </label>
           </fieldset>
 
           <fieldset class="control-group" id="opt-patient-header-group" hidden>
-            <legend>Patient header (optional, local only)</legend>
+            <legend data-i18n="expPatientLegend">Patient header (optional, local only)</legend>
             <div class="patient-header-grid">
               <label class="field-label">
-                <span>Full name</span>
-                <input type="text" id="opt-patient-name" placeholder="Optional">
+                <span data-i18n="expPatientName">Full name</span>
+                <input type="text" id="opt-patient-name" data-i18n-placeholder="expPatientNamePh" placeholder="Optional">
               </label>
               <label class="field-label">
-                <span>DOB or age</span>
-                <input type="text" id="opt-patient-dob" placeholder="e.g. 1991-06-14">
+                <span data-i18n="expPatientDob">DOB or age</span>
+                <input type="text" id="opt-patient-dob" data-i18n-placeholder="expPatientDobPh" placeholder="e.g. 1991-06-14">
               </label>
             </div>
             <label class="field-label">
-              <span>Prepared for (clinician or clinic)</span>
-              <input type="text" id="opt-patient-clinician" placeholder="e.g. Dr. Patel, Cardiology">
+              <span data-i18n="expPatientClinician">Prepared for (clinician or clinic)</span>
+              <input type="text" id="opt-patient-clinician" data-i18n-placeholder="expPatientClinicianPh" placeholder="e.g. Dr. Patel, Cardiology">
             </label>
             <label class="field-label">
-              <span>Current medications</span>
-              <input type="text" id="opt-patient-meds" placeholder="Optional">
+              <span data-i18n="expPatientMeds">Current medications</span>
+              <input type="text" id="opt-patient-meds" data-i18n-placeholder="expPatientNamePh" placeholder="Optional">
             </label>
             <label class="field-label">
-              <span>Visit notes</span>
-              <input type="text" id="opt-patient-notes" placeholder="Reason for visit or symptoms">
+              <span data-i18n="expPatientNotes">Visit notes</span>
+              <input type="text" id="opt-patient-notes" data-i18n-placeholder="expPatientNotesPh" placeholder="Reason for visit or symptoms">
             </label>
-            <span class="control-hint">Added only to this export. Never saved or sent anywhere.</span>
+            <span class="control-hint" data-i18n="expPatientHint">Added only to this export. Never saved or sent anywhere.</span>
           </fieldset>
 
           <div class="export-actions-stack">
             <div class="export-primary-row">
-              <button type="button" class="btn btn-primary" id="do-download-pdf-btn">Download PDF</button>
-              <button type="button" class="btn btn-secondary" id="do-share-pdf-btn" hidden>Share PDF</button>
-              <button type="button" class="btn btn-secondary" id="do-print-pdf-btn">Print</button>
+              <button type="button" class="btn btn-primary" id="do-download-pdf-btn" data-i18n="expDownloadPdf">Download PDF</button>
+              <button type="button" class="btn btn-secondary" id="do-share-pdf-btn" hidden data-i18n="expSharePdf">Share PDF</button>
+              <button type="button" class="btn btn-secondary" id="do-print-pdf-btn" data-i18n="expPrint">Print</button>
             </div>
             <div class="export-secondary-row">
-              <button type="button" class="btn btn-secondary" id="do-csv-btn">Download CSV</button>
-              <button type="button" class="btn btn-secondary" id="do-md-btn">Download Markdown</button>
-              <button type="button" class="btn btn-secondary" id="do-html-btn">Download HTML</button>
+              <button type="button" class="btn btn-secondary" id="do-csv-btn" data-i18n="expDownloadCsv">Download CSV</button>
+              <button type="button" class="btn btn-secondary" id="do-md-btn" data-i18n="expDownloadMd">Download Markdown</button>
+              <button type="button" class="btn btn-secondary" id="do-html-btn" data-i18n="expDownloadHtml">Download HTML</button>
             </div>
             <div id="export-status" class="export-status" role="status" aria-live="polite" hidden></div>
           </div>
@@ -686,7 +720,7 @@
 
         <div class="drawer-preview-col">
           <div class="preview-col-head">
-            <span>Print preview</span>
+            <span data-i18n="expPrintPreview">Print preview</span>
             <span id="preview-record-count">0 records</span>
           </div>
           <div class="preview-paper-wrap" id="export-preview-container"></div>
@@ -707,11 +741,11 @@
               <line x1="14" y1="2" x2="14" y2="4"/>
             </svg>
           </span>
-          <strong id="support-popup-title">Support Folio</strong>
+          <strong id="support-popup-title" data-i18n="popupManualTitle">Support Folio</strong>
         </div>
         <button type="button" class="support-popup-close" id="support-popup-close" aria-label="Dismiss support message">&times;</button>
       </div>
-      <p id="support-popup-body" class="support-popup-body">
+      <p id="support-popup-body" class="support-popup-body" data-i18n="popupExportBody">
         Folio stays free, offline, and watermark-free. If it saved you time today, consider buying Aditya a coffee.
       </p>
       <div class="support-popup-actions">
@@ -723,11 +757,11 @@
             <line x1="10" y1="2" x2="10" y2="4"/>
             <line x1="14" y1="2" x2="14" y2="4"/>
           </svg>
-          <span>Buy Aditya a coffee</span>
+          <span data-i18n="supportCta">Buy Aditya a coffee</span>
         </a>
-        <button type="button" class="btn btn-quiet" id="support-popup-dismiss">Not now</button>
+        <button type="button" class="btn btn-quiet" id="support-popup-dismiss" data-i18n="supportNotNow">Not now</button>
       </div>
-      <div id="support-popup-offline-hint" class="support-popup-offline-hint" hidden>
+      <div id="support-popup-offline-hint" class="support-popup-offline-hint" hidden data-i18n="supportOfflineHint">
         You are offline right now. Reconnect when ready to open buymeacoffee.com/adityakandekar.
       </div>
     </div>

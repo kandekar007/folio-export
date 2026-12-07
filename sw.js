@@ -1,4 +1,4 @@
-const CACHE_NAME = 'folio-archival-v17';
+const CACHE_NAME = 'folio-archival-v18';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const ASSETS = [
   './js/social-parsers.js',
   './js/parsers.js',
   './js/samples.js',
+  './js/i18n.js',
   './js/pdf.js',
   './js/exporters.js',
   './js/app.js',

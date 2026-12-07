@@ -2,6 +2,13 @@ import { parseDroppedFile, formatBytes, formatIsoDate } from './parsers.js';
 import { computeHealthSummary } from './apple-health.js';
 import { STORIES, loadSampleDataset } from './samples.js';
 import {
+  initI18n,
+  setLang,
+  isRtl,
+  t,
+  getLocalizedStory,
+} from './i18n.js';
+import {
   escapeHtml,
   exportAsPdf,
   buildPdfFile,
@@ -12,6 +19,8 @@ import {
   buildArchivalDocumentHtml,
   buildPrintableHtmlDocument,
 } from './exporters.js';
+
+initI18n();
 
 const state = {
   previewFormat: 'whatsapp',
@@ -126,21 +135,21 @@ function updateOnlineStatus() {
     pill.classList.toggle('is-disconnected', offline);
     const label = pill.querySelector('.status-text');
     if (label) {
-      label.textContent = offline ? 'Offline verified' : 'Offline ready';
+      label.textContent = offline ? t('statusVerified') : t('statusReady');
     }
   }
   const verifyState = document.getElementById('verify-online-state');
   if (verifyState) {
     verifyState.textContent = offline
-      ? 'Disconnected (running locally from browser cache)'
-      : 'Connected (ready to disconnect)';
+      ? t('verifyStateDisconnected')
+      : t('verifyStateConnected');
     verifyState.classList.toggle('pine-text', offline);
   }
   const dropCopy = document.getElementById('drop-offline-copy');
   if (dropCopy) {
     dropCopy.textContent = offline
-      ? 'Offline. No uploads. Everything still works.'
-      : 'No uploads. Runs locally. Disconnect Wi-Fi to verify.';
+      ? t('dropOfflineDisconnected')
+      : t('dropOfflineOnline');
   }
   const supportOfflineHint = document.getElementById('support-popup-offline-hint');
   if (supportOfflineHint) {
@@ -177,7 +186,7 @@ async function renderHeroArtifact() {
 
   document.getElementById('artifact-filename').textContent = story.fileName;
   document.getElementById('artifact-state-label').textContent =
-    mode === 'raw' ? 'Unreadable raw dump' : 'Formatted locally';
+    mode === 'raw' ? t('artifactStateRaw') : t('artifactStateClean');
   document.getElementById('artifact-hash').textContent =
     `SHA-256: ${dataset.meta.sha256.slice(0, 14)}...`;
 
@@ -213,7 +222,7 @@ async function renderHeroArtifact() {
           <span class="ql-wa-avatar">${escapeHtml(getInitials(m0.sender))}</span>
           <div class="ql-wa-head-copy">
             <strong>${escapeHtml(m0.sender)} &amp; ${escapeHtml(m1.sender)}</strong>
-            <span>WhatsApp chat &middot; local Quick Look</span>
+            <span>${escapeHtml(t('qlWaSub'))}</span>
           </div>
         </div>
         <div class="ql-wa-date-pill">${escapeHtml(m0.dateDisplay)}</div>
@@ -239,24 +248,24 @@ async function renderHeroArtifact() {
     bodyEl.innerHTML = `
       <div class="ql-health-canvas">
         <div class="ql-health-title">
-          <strong>Summary</strong>
-          <span>Last 90 days</span>
+          <strong>${escapeHtml(t('qlHealthTitle'))}</strong>
+          <span>${escapeHtml(t('qlHealthWindow'))}</span>
         </div>
         <div class="ql-health-grid">
           <div class="ql-health-card is-heart">
-            <span class="ql-health-lbl">${HEALTH_ICONS.heart} Resting HR</span>
+            <span class="ql-health-lbl">${HEALTH_ICONS.heart} ${escapeHtml(t('healthRestingHr'))}</span>
             <strong>${summary.restingHrAvg} <small>bpm</small></strong>
           </div>
           <div class="ql-health-card is-bp">
-            <span class="ql-health-lbl">${HEALTH_ICONS.bp} Blood Pressure</span>
+            <span class="ql-health-lbl">${HEALTH_ICONS.bp} ${escapeHtml(t('healthBp'))}</span>
             <strong>${summary.bpAvgSys}/${summary.bpAvgDia} <small>mmHg</small></strong>
           </div>
           <div class="ql-health-card is-sleep">
-            <span class="ql-health-lbl">${HEALTH_ICONS.sleep} Sleep Avg</span>
+            <span class="ql-health-lbl">${HEALTH_ICONS.sleep} ${escapeHtml(t('healthSleepAvg'))}</span>
             <strong>${summary.sleepAvg} <small>hrs</small></strong>
           </div>
           <div class="ql-health-card is-workout">
-            <span class="ql-health-lbl">${HEALTH_ICONS.workout} Daily Steps</span>
+            <span class="ql-health-lbl">${HEALTH_ICONS.workout} ${escapeHtml(t('healthDailySteps'))}</span>
             <strong>${summary.stepsAvg.toLocaleString('en-US')}</strong>
           </div>
         </div>
@@ -311,7 +320,7 @@ async function renderHeroArtifact() {
           <div class="ql-ai-asst-head">
             <span class="ql-ai-badge" aria-hidden="true">AI</span>
             <strong>${escapeHtml(secondTurn.sender)}</strong>
-            <span>Active branch</span>
+            <span>${escapeHtml(t('qlAiBranch'))}</span>
           </div>
           <div class="ql-ai-asst-body">${escapeHtml(secondTurn.bodyText.slice(0, 260))}...</div>
         </div>
@@ -347,7 +356,7 @@ document.getElementById('choose-file-btn-top')?.addEventListener('click', () => 
 
 // ================= STORY SWITCHER =================
 function renderStoryPanel() {
-  const story = STORIES[state.activeStory];
+  const story = getLocalizedStory(state.activeStory, STORIES[state.activeStory]);
   document.getElementById('story-headline').textContent = story.headline;
   document.getElementById('story-body').textContent = story.body;
   document.getElementById('story-filename').textContent = story.fileName;
@@ -415,31 +424,31 @@ async function handleFile(file) {
   clearError();
   const isLarge = file.size > 4 * 1024 * 1024 || /\.(zip|xml|mbox)$/i.test(file.name || '');
   if (isLarge) {
-    setParseProgress(true, `Opening ${file.name}...`, 5, formatBytes(file.size));
+    setParseProgress(true, t('wsOpeningFile', { name: file.name }), 5, formatBytes(file.size));
   }
   try {
     const dataset = await parseDroppedFile(file, (prog) => {
       if (!prog) return;
       if (prog.stage === 'ecg') {
-        setParseProgress(true, `Parsing Apple Watch ECGs (${prog.ecgsParsed || 0})...`, 96, '96%');
+        setParseProgress(true, t('wsParsingEcg', { n: prog.ecgsParsed || 0 }), 96, '96%');
       } else {
         const bytesRead = prog.bytesRead ?? prog.loadedBytes ?? 0;
         const pct = prog.percent != null
           ? Math.min(98, prog.percent)
           : (prog.totalBytes ? Math.min(95, (bytesRead / prog.totalBytes) * 95) : 50);
         const countLabel = prog.recordsScanned
-          ? `${prog.recordsScanned.toLocaleString('en-US')} records`
+          ? t('wsRecordsLabel', { n: prog.recordsScanned.toLocaleString('en-US') })
           : prog.messageCount
-            ? `${prog.messageCount.toLocaleString('en-US')} emails`
+            ? t('wsRecordsLabel', { n: prog.messageCount.toLocaleString('en-US') })
             : `${Math.round(pct)}%`;
-        setParseProgress(true, `Streaming ${file.name} locally...`, pct, countLabel);
+        setParseProgress(true, t('wsStreamingFile', { name: file.name }), pct, countLabel);
       }
     });
     setParseProgress(false);
     openWorkspace(dataset);
   } catch (err) {
     setParseProgress(false);
-    showError(err.message || 'Could not read that file. Make sure it is a valid export.');
+    showError(err.message || t('wsFileError'));
   }
 }
 
@@ -492,6 +501,7 @@ fileInput.addEventListener('change', () => {
 async function openSample(key) {
   clearError();
   const dataset = await loadSampleDataset(key);
+  dataset.meta.sampleKey = key;
   openWorkspace(dataset);
 }
 
@@ -548,6 +558,37 @@ function resetFiltersForDataset(dataset) {
   updateDatePresetButtons();
 }
 
+function updateWorkspaceHeaderMeta() {
+  const dataset = state.dataset;
+  if (!dataset) return;
+  document.getElementById('ws-filename').textContent = dataset.meta.fileName;
+  document.getElementById('ws-type-pill').textContent = dataset.typeLabel;
+  document.getElementById('ws-sample-pill').hidden = !dataset.meta.isSample;
+  const mojibakeSuffix = dataset.stats?.mojibakeFixedCount
+    ? ` · ${t('wsEncodingFixes', { n: dataset.stats.mojibakeFixedCount })}`
+    : '';
+  document.getElementById('ws-count-meta').textContent = dataset.type === 'apple_health' && dataset.stats
+    ? `${t('wsSummariesLabel', {
+        raw: dataset.stats.recordsScanned.toLocaleString('en-US'),
+        n: dataset.items.length,
+      })} (${formatBytes(dataset.meta.fileSize)})`
+    : `${t('wsRecordsLabel', { n: dataset.items.length })} (${formatBytes(dataset.meta.fileSize)})${mojibakeSuffix}`;
+  document.getElementById('ws-hash-short').textContent = `${dataset.meta.sha256.slice(0, 12)}...`;
+
+  const banner = document.getElementById('ws-sample-banner');
+  if (dataset.meta.isSample) {
+    const sampleKey = dataset.meta.sampleKey;
+    const localizedStory = sampleKey && STORIES[sampleKey]
+      ? getLocalizedStory(sampleKey, STORIES[sampleKey])
+      : null;
+    document.getElementById('ws-sample-banner-text').textContent =
+      localizedStory?.sampleNote || dataset.meta.sampleNote;
+    banner.hidden = false;
+  } else {
+    banner.hidden = true;
+  }
+}
+
 function openWorkspace(dataset) {
   state.dataset = dataset;
   state.redactedIds = new Set();
@@ -574,25 +615,7 @@ function openWorkspace(dataset) {
   workspaceView.dataset.format = dataset.type;
   window.scrollTo({ top: 0, behavior: 'instant' });
 
-  document.getElementById('ws-filename').textContent = dataset.meta.fileName;
-  document.getElementById('ws-type-pill').textContent = dataset.typeLabel;
-  document.getElementById('ws-sample-pill').hidden = !dataset.meta.isSample;
-  const mojibakeSuffix = dataset.stats?.mojibakeFixedCount
-    ? ` · ${dataset.stats.mojibakeFixedCount} encoding fixes`
-    : '';
-  document.getElementById('ws-count-meta').textContent = dataset.type === 'apple_health' && dataset.stats
-    ? `${dataset.stats.recordsScanned.toLocaleString('en-US')} raw records -> ${dataset.items.length} summaries (${formatBytes(dataset.meta.fileSize)})`
-    : `${dataset.items.length} records (${formatBytes(dataset.meta.fileSize)})${mojibakeSuffix}`;
-  document.getElementById('ws-hash-short').textContent = `${dataset.meta.sha256.slice(0, 12)}...`;
-
-  const banner = document.getElementById('ws-sample-banner');
-  if (dataset.meta.isSample) {
-    document.getElementById('ws-sample-banner-text').textContent = dataset.meta.sampleNote;
-    banner.hidden = false;
-  } else {
-    banner.hidden = true;
-  }
-
+  updateWorkspaceHeaderMeta();
   renderWorkspace();
 }
 
@@ -609,7 +632,7 @@ document.getElementById('ws-hash-btn').addEventListener('click', async () => {
     await navigator.clipboard.writeText(state.dataset.meta.sha256);
     const el = document.getElementById('ws-hash-short');
     const prev = el.textContent;
-    el.textContent = 'Copied full hash';
+    el.textContent = t('wsCopiedHash');
     setTimeout(() => { el.textContent = prev; }, 1600);
   } catch {
     // Fallback ignored cleanly
@@ -703,20 +726,20 @@ function renderPrimaryFacets() {
   if (isChatType(ds.type)) {
     const threads = ds.facets.threads || [];
     const threadSectionHtml = threads.length > 1
-      ? `<div class="rail-heading">Conversations</div><div class="facet-list" style="margin-bottom:16px">
-          <button type="button" class="facet-btn ${state.filters.threadId === 'ALL' ? 'is-active' : ''}" data-facet-thread="ALL"><span class="facet-title">All threads</span><span class="facet-count">${threads.length}</span></button>
-          ${threads.map((t) =>
-            `<button type="button" class="facet-btn ${state.filters.threadId === t.id ? 'is-active' : ''}" data-facet-thread="${escapeHtml(t.id)}" title="${escapeHtml(t.title)}"><span class="facet-title">${escapeHtml(t.title)}</span><span class="facet-count">${t.messageCount}</span></button>`
+      ? `<div class="rail-heading">${escapeHtml(t('wsConversations'))}</div><div class="facet-list" style="margin-bottom:16px">
+          <button type="button" class="facet-btn ${state.filters.threadId === 'ALL' ? 'is-active' : ''}" data-facet-thread="ALL"><span class="facet-title">${escapeHtml(t('wsAllThreads'))}</span><span class="facet-count">${threads.length}</span></button>
+          ${threads.map((th) =>
+            `<button type="button" class="facet-btn ${state.filters.threadId === th.id ? 'is-active' : ''}" data-facet-thread="${escapeHtml(th.id)}" title="${escapeHtml(th.title)}"><span class="facet-title">${escapeHtml(th.title)}</span><span class="facet-count">${th.messageCount}</span></button>`
           ).join('')}
         </div>`
       : '';
     const buttons = [
-      `<button type="button" class="facet-btn ${state.filters.sender === 'ALL' ? 'is-active' : ''}" data-facet-sender="ALL"><span class="facet-title">All participants</span><span class="facet-count">${ds.items.length}</span></button>`,
+      `<button type="button" class="facet-btn ${state.filters.sender === 'ALL' ? 'is-active' : ''}" data-facet-sender="ALL"><span class="facet-title">${escapeHtml(t('wsAllParticipants'))}</span><span class="facet-count">${ds.items.length}</span></button>`,
       ...ds.facets.senders.map((s) =>
         `<button type="button" class="facet-btn ${state.filters.sender === s.name ? 'is-active' : ''}" data-facet-sender="${escapeHtml(s.name)}"><span class="facet-title">${escapeHtml(s.name)}</span><span class="facet-count">${s.count}</span></button>`
       ),
     ];
-    container.innerHTML = `${threadSectionHtml}<div class="rail-heading">Participants</div><div class="facet-list">${buttons.join('')}</div>`;
+    container.innerHTML = `${threadSectionHtml}<div class="rail-heading">${escapeHtml(t('wsParticipants'))}</div><div class="facet-list">${buttons.join('')}</div>`;
     container.querySelectorAll('[data-facet-sender]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.filters.sender = btn.dataset.facetSender;
@@ -731,12 +754,12 @@ function renderPrimaryFacets() {
     });
   } else if (ds.type === 'mbox') {
     const buttons = [
-      `<button type="button" class="facet-btn ${state.filters.folder === 'ALL' ? 'is-active' : ''}" data-facet-folder="ALL"><span class="facet-title">All mail</span><span class="facet-count">${ds.items.length}</span></button>`,
+      `<button type="button" class="facet-btn ${state.filters.folder === 'ALL' ? 'is-active' : ''}" data-facet-folder="ALL"><span class="facet-title">${escapeHtml(t('wsAllMail'))}</span><span class="facet-count">${ds.items.length}</span></button>`,
       ...ds.facets.folders.map((f) =>
         `<button type="button" class="facet-btn ${state.filters.folder === f.name ? 'is-active' : ''}" data-facet-folder="${escapeHtml(f.name)}"><span class="facet-title">${escapeHtml(f.name)}</span><span class="facet-count">${f.count}</span></button>`
       ),
     ];
-    container.innerHTML = `<div class="rail-heading">Gmail labels</div><div class="facet-list">${buttons.join('')}</div>`;
+    container.innerHTML = `<div class="rail-heading">${escapeHtml(t('wsGmailLabels'))}</div><div class="facet-list">${buttons.join('')}</div>`;
     container.querySelectorAll('[data-facet-folder]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.filters.folder = btn.dataset.facetFolder;
@@ -745,12 +768,12 @@ function renderPrimaryFacets() {
     });
   } else if (ds.type === 'apple_health') {
     const buttons = [
-      `<button type="button" class="facet-btn ${state.filters.category === 'ALL' ? 'is-active' : ''}" data-facet-category="ALL"><span class="facet-title">All health entries</span><span class="facet-count">${ds.items.length}</span></button>`,
+      `<button type="button" class="facet-btn ${state.filters.category === 'ALL' ? 'is-active' : ''}" data-facet-category="ALL"><span class="facet-title">${escapeHtml(t('wsAllHealth'))}</span><span class="facet-count">${ds.items.length}</span></button>`,
       ...(ds.facets.categories || []).map((c) =>
         `<button type="button" class="facet-btn ${state.filters.category === c.id ? 'is-active' : ''}" data-facet-category="${escapeHtml(c.id)}"><span class="facet-title">${escapeHtml(c.label)}</span><span class="facet-count">${c.count}</span></button>`
       ),
     ];
-    container.innerHTML = `<div class="rail-heading">Health sections</div><div class="facet-list">${buttons.join('')}</div>`;
+    container.innerHTML = `<div class="rail-heading">${escapeHtml(t('wsHealthSections'))}</div><div class="facet-list">${buttons.join('')}</div>`;
     container.querySelectorAll('[data-facet-category]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.filters.category = btn.dataset.facetCategory;
@@ -760,12 +783,12 @@ function renderPrimaryFacets() {
     });
   } else {
     const buttons = [
-      `<button type="button" class="facet-btn ${state.filters.threadId === 'ALL' ? 'is-active' : ''}" data-facet-thread="ALL"><span class="facet-title">All conversations</span><span class="facet-count">${ds.facets.threads.length}</span></button>`,
-      ...ds.facets.threads.map((t) =>
-        `<button type="button" class="facet-btn ${state.filters.threadId === t.id ? 'is-active' : ''}" data-facet-thread="${escapeHtml(t.id)}" title="${escapeHtml(t.title)}"><span class="facet-title">${escapeHtml(t.title)}</span><span class="facet-count">${t.messageCount}</span></button>`
+      `<button type="button" class="facet-btn ${state.filters.threadId === 'ALL' ? 'is-active' : ''}" data-facet-thread="ALL"><span class="facet-title">${escapeHtml(t('wsAllConversations'))}</span><span class="facet-count">${ds.facets.threads.length}</span></button>`,
+      ...ds.facets.threads.map((th) =>
+        `<button type="button" class="facet-btn ${state.filters.threadId === th.id ? 'is-active' : ''}" data-facet-thread="${escapeHtml(th.id)}" title="${escapeHtml(th.title)}"><span class="facet-title">${escapeHtml(th.title)}</span><span class="facet-count">${th.messageCount}</span></button>`
       ),
     ];
-    container.innerHTML = `<div class="rail-heading">Conversations</div><div class="facet-list">${buttons.join('')}</div>`;
+    container.innerHTML = `<div class="rail-heading">${escapeHtml(t('wsConversations'))}</div><div class="facet-list">${buttons.join('')}</div>`;
     container.querySelectorAll('[data-facet-thread]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.filters.threadId = btn.dataset.facetThread;
@@ -783,7 +806,7 @@ function renderBookmarksRail() {
   const listEl = document.getElementById('rail-bookmarks-list');
 
   if (bookmarked.length === 0) {
-    listEl.innerHTML = `<div class="rail-empty">Click Bookmark on any record to pin key evidence for PDF export.</div>`;
+    listEl.innerHTML = `<div class="rail-empty">${escapeHtml(t('wsBookmarksEmpty'))}</div>`;
     return;
   }
 
@@ -870,7 +893,7 @@ function renderMarkdownSimple(raw, query) {
         <div class="ai-code-wrap">
           <div class="ai-code-head">
             <span>${escapeHtml(lang)}</span>
-            <button type="button" class="ai-copy-btn" data-copy-code>Copy</button>
+            <button type="button" class="ai-copy-btn" data-copy-code>${escapeHtml(t('wsCopy'))}</button>
           </div>
           <pre class="ai-code-block"><code>${escapeHtml(code)}</code></pre>
         </div>`;
@@ -894,60 +917,60 @@ function renderHealthSummaryStrip(filteredItems) {
     {
       tone: 'heart',
       icon: HEALTH_ICONS.heart,
-      label: 'Resting HR',
-      value: s.restingHrAvg != null ? `${s.restingHrAvg} bpm` : 'No data',
-      sub: s.restingHrMin != null ? `Range ${s.restingHrMin}-${s.restingHrMax} bpm` : '',
+      label: t('healthRestingHr'),
+      value: s.restingHrAvg != null ? `${s.restingHrAvg} bpm` : t('healthNoData'),
+      sub: s.restingHrMin != null ? `${s.restingHrMin}-${s.restingHrMax} bpm` : '',
     },
     {
       tone: 'bp',
       icon: HEALTH_ICONS.bp,
-      label: 'Blood Pressure',
-      value: s.bpAvgSys != null ? `${s.bpAvgSys}/${s.bpAvgDia}` : 'No data',
-      sub: s.bpPeakSys != null ? `Peak ${s.bpPeakSys}/${s.bpPeakDia} (${s.bpCount} logs)` : 'No cuff logs',
+      label: t('healthBp'),
+      value: s.bpAvgSys != null ? `${s.bpAvgSys}/${s.bpAvgDia}` : t('healthNoData'),
+      sub: s.bpPeakSys != null ? `${s.bpPeakSys}/${s.bpPeakDia} (${s.bpCount})` : '',
     },
     {
       tone: 'hrv',
       icon: HEALTH_ICONS.hrv,
-      label: 'HRV / SpO2',
-      value: s.hrvAvg != null ? `${s.hrvAvg} ms` : (s.spo2Avg != null ? `${s.spo2Avg}%` : 'No data'),
-      sub: s.hrvAvg != null && s.spo2Avg != null ? `SpO2 ${s.spo2Avg}% avg` : '',
+      label: t('healthHrvSpo2'),
+      value: s.hrvAvg != null ? `${s.hrvAvg} ms` : (s.spo2Avg != null ? `${s.spo2Avg}%` : t('healthNoData')),
+      sub: s.hrvAvg != null && s.spo2Avg != null ? `SpO2 ${s.spo2Avg}%` : '',
     },
     {
       tone: 'sleep',
       icon: HEALTH_ICONS.sleep,
-      label: 'Sleep Avg',
-      value: s.sleepAvg != null ? `${s.sleepAvg} hrs` : 'No data',
-      sub: s.stepsAvg != null ? `${s.stepsAvg.toLocaleString('en-US')} steps/day` : '',
+      label: t('healthSleepAvg'),
+      value: s.sleepAvg != null ? `${s.sleepAvg} hrs` : t('healthNoData'),
+      sub: s.stepsAvg != null ? t('healthStepsDay', { n: s.stepsAvg.toLocaleString('en-US') }) : '',
     },
     {
       tone: 'weight',
       icon: HEALTH_ICONS.weight,
-      label: 'Weight',
-      value: s.latestWeight != null ? `${s.latestWeight} ${s.weightUnit}` : 'No data',
+      label: t('healthWeight'),
+      value: s.latestWeight != null ? `${s.latestWeight} ${s.weightUnit}` : t('healthNoData'),
       sub: s.weightDelta != null && Math.abs(s.weightDelta) >= 0.1
-        ? `${s.weightDelta > 0 ? '+' : ''}${s.weightDelta} ${s.weightUnit} in range`
+        ? `${s.weightDelta > 0 ? '+' : ''}${s.weightDelta} ${s.weightUnit}`
         : '',
     },
     {
       tone: 'workout',
       icon: HEALTH_ICONS.workout,
-      label: 'Workouts & ECG',
-      value: `${s.workoutsCount} workouts`,
+      label: t('healthWorkoutsEcg'),
+      value: t('healthWorkoutsCount', { n: s.workoutsCount }),
       sub: s.ecgCount > 0
-        ? `${s.ecgCount} ECGs${s.ecgAbnormalCount ? ` (${s.ecgAbnormalCount} flagged)` : ''}`
-        : `${s.workoutsTotalMin} min total`,
+        ? `${s.ecgCount} ECG${s.ecgAbnormalCount ? ` (${s.ecgAbnormalCount})` : ''}`
+        : t('healthMinTotal', { n: s.workoutsTotalMin }),
     },
   ];
 
   const windowLabel = state.filters.dateFrom && state.filters.dateTo
-    ? `${state.filters.dateFrom} to ${state.filters.dateTo}`
-    : `${s.daysCount} active days`;
+    ? `${state.filters.dateFrom} ${t('healthTo')} ${state.filters.dateTo}`
+    : t('healthActiveDays', { n: s.daysCount });
 
   container.hidden = false;
   container.innerHTML = `
     <div class="health-summary-head">
-      <strong>Health Summary</strong>
-      <span>${escapeHtml(windowLabel)} &middot; ${s.daysCount} active days</span>
+      <strong>${escapeHtml(t('healthSummary'))}</strong>
+      <span>${escapeHtml(windowLabel)} &middot; ${escapeHtml(t('healthActiveDays', { n: s.daysCount }))}</span>
     </div>
     <div class="health-kpi-grid">
       ${cards.map((c) => `
@@ -995,17 +1018,17 @@ function renderStream(items) {
 
   clearBtn.hidden = !q;
   summaryEl.textContent = items.length === ds.items.length
-    ? `Showing all ${items.length} records`
-    : `Showing ${items.length} of ${ds.items.length} records`;
+    ? t('wsShowingAll', { n: items.length })
+    : t('wsShowingOf', { n: items.length, total: ds.items.length });
 
   streamEl.dataset.format = ds.type;
 
   if (items.length === 0) {
     streamEl.innerHTML = `
       <div class="empty-state">
-        <strong>No records match your current filters</strong>
-        <p>Clear your search query or widen the date range to see the rest of the archive.</p>
-        <button type="button" class="btn btn-secondary" id="empty-reset-btn">Reset filters</button>
+        <strong>${escapeHtml(t('wsEmptyTitle'))}</strong>
+        <p>${escapeHtml(t('wsEmptyBody'))}</p>
+        <button type="button" class="btn btn-secondary" id="empty-reset-btn">${escapeHtml(t('wsResetBtn'))}</button>
       </div>`;
     document.getElementById('empty-reset-btn')?.addEventListener('click', () => {
       resetFiltersForDataset(ds);
@@ -1017,7 +1040,7 @@ function renderStream(items) {
   const visibleItems = items.length > state.visibleLimit ? items.slice(0, state.visibleLimit) : items;
   const remaining = items.length - visibleItems.length;
   const loadMoreHtml = remaining > 0
-    ? `<div class="stream-load-more"><button type="button" class="btn btn-secondary" id="stream-load-more-btn">Show next ${Math.min(250, remaining)} records (${remaining} more remaining)</button></div>`
+    ? `<div class="stream-load-more"><button type="button" class="btn btn-secondary" id="stream-load-more-btn">${escapeHtml(t('wsLoadMore', { next: Math.min(250, remaining), remaining }))}</button></div>`
     : '';
 
   if (isChatType(ds.type)) {
@@ -1040,13 +1063,13 @@ function renderStream(items) {
           <span class="chat-stage-avatar" style="background:${headerCol.bg};color:${headerCol.fg}">${escapeHtml(headerAvatar)}</span>
           <div class="chat-stage-title">
             <strong>${escapeHtml(chatTitle)}</strong>
-            <span>${escapeHtml(ds.typeLabel)} &middot; ${senders.length} participant${senders.length === 1 ? '' : 's'} &middot; ${items.length} messages</span>
+            <span>${escapeHtml(ds.typeLabel)} &middot; ${senders.length} &middot; ${items.length}</span>
           </div>
         </div>
         ${senders.length >= 2 ? `
           <div class="chat-side-switcher">
-            <label for="chat-me-select">My side</label>
-            <select id="chat-me-select" aria-label="Choose which participant appears on the right">
+            <label for="chat-me-select">${escapeHtml(t('wsMySide'))}</label>
+            <select id="chat-me-select" aria-label="${escapeHtml(t('wsMySide'))}">
               ${senders.map((s) => `<option value="${escapeHtml(s)}" ${s === state.meSender ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
             </select>
           </div>` : ''}
@@ -1096,8 +1119,8 @@ function renderStream(items) {
                 ? `<span class="chat-sender-name" style="color:${senderColor.fg}">${escapeHtml(item.sender)}</span>`
                 : '<span></span>'}
               <span class="chat-bubble-actions ${item.bookmarked || isRedacted ? 'is-pinned' : ''}">
-                <button type="button" class="redact-btn ${isRedacted ? 'is-active' : ''}" data-toggle-redact="${escapeHtml(item.id)}">${isRedacted ? 'Redacted' : 'Redact'}</button>
-                <button type="button" class="bookmark-btn ${item.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(item.id)}">${item.bookmarked ? 'Saved' : 'Bookmark'}</button>
+                <button type="button" class="redact-btn ${isRedacted ? 'is-active' : ''}" data-toggle-redact="${escapeHtml(item.id)}">${escapeHtml(isRedacted ? t('wsRedacted') : t('wsRedact'))}</button>
+                <button type="button" class="bookmark-btn ${item.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(item.id)}">${escapeHtml(item.bookmarked ? t('wsSaved') : t('wsBookmark'))}</button>
               </span>
             </div>
             ${isRedacted
@@ -1128,8 +1151,8 @@ function renderStream(items) {
     if (state.mboxViewMode === 'stream') {
       const toolbarHtml = `
         <div class="mail-view-bar">
-          <span>Showing ${visibleItems.length} messages in full stream</span>
-          <button type="button" class="btn btn-quiet btn-sm" id="mail-toggle-mode">Switch to Split Inbox</button>
+          <span>${escapeHtml(t('wsShowingStream', { n: visibleItems.length }))}</span>
+          <button type="button" class="btn btn-quiet btn-sm" id="mail-toggle-mode">${escapeHtml(t('wsSwitchSplit'))}</button>
         </div>`;
       const cardsHtml = visibleItems.map((item) => {
         const isRedacted = state.redactedIds.has(item.id);
@@ -1140,20 +1163,20 @@ function renderStream(items) {
               <div class="email-subject-row">
                 <h3 class="email-subject">${highlightText(item.subject, q)}</h3>
                 <span class="item-head-right">
-                  <button type="button" class="redact-btn ${isRedacted ? 'is-active' : ''}" data-toggle-redact="${escapeHtml(item.id)}">${isRedacted ? 'Redacted' : 'Redact'}</button>
-                  <button type="button" class="bookmark-btn ${item.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(item.id)}">${item.bookmarked ? 'Bookmarked' : 'Bookmark'}</button>
+                  <button type="button" class="redact-btn ${isRedacted ? 'is-active' : ''}" data-toggle-redact="${escapeHtml(item.id)}">${escapeHtml(isRedacted ? t('wsRedacted') : t('wsRedact'))}</button>
+                  <button type="button" class="bookmark-btn ${item.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(item.id)}">${escapeHtml(item.bookmarked ? t('wsBookmarked') : t('wsBookmark'))}</button>
                 </span>
               </div>
               <div class="email-meta">
                 <span class="mail-sender-inline"><span class="mail-avatar mail-avatar-sm" style="background:${col.bg};color:${col.fg}">${escapeHtml(getInitials(item.sender))}</span>${highlightText(item.senderFull || item.sender, q)}</span>
-                <span>${escapeHtml(item.dateDisplay)} at ${escapeHtml(item.timeDisplay)}</span>
+                <span>${escapeHtml(item.dateDisplay)} &middot; ${escapeHtml(item.timeDisplay)}</span>
               </div>
               <div class="email-labels">
                 ${(item.labels || []).map((l) => `<span class="mini-label">${escapeHtml(l)}</span>`).join('')}
               </div>
             </div>
             <div class="email-body">${isRedacted ? '<div class="redacted-inline-bar">[REDACTED]</div>' : formatEmailBodyHtml(item.bodyText, q)}</div>
-            ${!isRedacted && item.attachments.length ? `<div class="mail-att-row">${item.attachments.map((a) => `<span class="att-file-chip">Attachment: ${escapeHtml(a.name)}</span>`).join(' ')}</div>` : ''}
+            ${!isRedacted && item.attachments.length ? `<div class="mail-att-row">${item.attachments.map((a) => `<span class="att-file-chip">${escapeHtml(t('wsAttachment'))}: ${escapeHtml(a.name)}</span>`).join(' ')}</div>` : ''}
           </article>`;
       }).join('');
       streamEl.innerHTML = `${toolbarHtml}<div class="mail-stream-list">${cardsHtml}${loadMoreHtml}</div>`;
@@ -1175,20 +1198,21 @@ function renderStream(items) {
               <div class="mail-row-subject">${highlightText(item.subject, q)}</div>
               <div class="mail-row-snippet">${isRedacted ? '[REDACTED]' : escapeHtml(getMailSnippet(item.bodyText))}</div>
               <div class="mail-row-tags">
-                ${item.bookmarked ? '<span class="mail-flag-pill is-saved">Bookmarked</span>' : ''}
-                ${isRedacted ? '<span class="mail-flag-pill is-redacted">Redacted</span>' : ''}
+                ${item.bookmarked ? `<span class="mail-flag-pill is-saved">${escapeHtml(t('wsBookmarked'))}</span>` : ''}
+                ${isRedacted ? `<span class="mail-flag-pill is-redacted">${escapeHtml(t('wsRedacted'))}</span>` : ''}
                 ${(item.labels || []).slice(0, 2).map((l) => `<span class="mail-row-label">${escapeHtml(l)}</span>`).join('')}
               </div>
             </div>
           </button>`;
       }).join('');
 
+      const backArrow = isRtl() ? '&rarr;' : '&larr;';
       streamEl.innerHTML = `
         <div class="mail-workbench ${state.mobileMailReading ? 'is-reading-mobile' : ''}">
-          <div class="mail-inbox-pane" role="listbox" aria-label="Email list">
+          <div class="mail-inbox-pane" role="listbox" aria-label="${escapeHtml(t('wsInbox'))}">
             <div class="mail-pane-head">
-              <strong>Inbox (${items.length})</strong>
-              <button type="button" class="link-btn" id="mail-toggle-mode">All cards</button>
+              <strong>${escapeHtml(t('wsInbox'))} (${items.length})</strong>
+              <button type="button" class="link-btn" id="mail-toggle-mode">${escapeHtml(t('wsAllCards'))}</button>
             </div>
             <div class="mail-inbox-scroll">
               ${listRowsHtml}
@@ -1198,15 +1222,15 @@ function renderStream(items) {
 
           <article class="mail-reader-pane ${selectedEmail.bookmarked ? 'is-bookmarked' : ''} ${selRedacted ? 'is-redacted' : ''}">
             <div class="mail-reader-toolbar">
-              <button type="button" class="btn btn-quiet btn-sm mail-mobile-back" id="mail-mobile-back-btn">&larr; Inbox</button>
+              <button type="button" class="btn btn-quiet btn-sm mail-mobile-back" id="mail-mobile-back-btn">${backArrow} ${escapeHtml(t('wsInbox'))}</button>
               <div class="mail-reader-nav">
-                <button type="button" class="btn btn-quiet btn-sm" id="mail-prev-btn" ${selectedIdx <= 0 ? 'disabled' : ''}>Prev</button>
+                <button type="button" class="btn btn-quiet btn-sm" id="mail-prev-btn" ${selectedIdx <= 0 ? 'disabled' : ''}>${escapeHtml(t('wsPrev'))}</button>
                 <span class="mail-reader-pos">${selectedIdx + 1} / ${visibleItems.length}</span>
-                <button type="button" class="btn btn-quiet btn-sm" id="mail-next-btn" ${selectedIdx >= visibleItems.length - 1 ? 'disabled' : ''}>Next</button>
+                <button type="button" class="btn btn-quiet btn-sm" id="mail-next-btn" ${selectedIdx >= visibleItems.length - 1 ? 'disabled' : ''}>${escapeHtml(t('wsNext'))}</button>
               </div>
               <div class="mail-reader-actions">
-                <button type="button" class="redact-btn ${selRedacted ? 'is-active' : ''}" data-toggle-redact="${escapeHtml(selectedEmail.id)}">${selRedacted ? 'Redacted' : 'Redact'}</button>
-                <button type="button" class="bookmark-btn ${selectedEmail.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(selectedEmail.id)}">${selectedEmail.bookmarked ? 'Bookmarked' : 'Bookmark'}</button>
+                <button type="button" class="redact-btn ${selRedacted ? 'is-active' : ''}" data-toggle-redact="${escapeHtml(selectedEmail.id)}">${escapeHtml(selRedacted ? t('wsRedacted') : t('wsRedact'))}</button>
+                <button type="button" class="bookmark-btn ${selectedEmail.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(selectedEmail.id)}">${escapeHtml(selectedEmail.bookmarked ? t('wsBookmarked') : t('wsBookmark'))}</button>
               </div>
             </div>
 
@@ -1231,13 +1255,13 @@ function renderStream(items) {
 
             <div class="mail-reader-body">
               ${selRedacted
-                ? '<div class="redacted-inline-bar">[REDACTED MESSAGE]</div>'
+                ? '<div class="redacted-inline-bar">[REDACTED]</div>'
                 : formatEmailBodyHtml(selectedEmail.bodyText, q)}
             </div>
 
             ${!selRedacted && selectedEmail.attachments.length ? `
               <div class="mail-att-row">
-                ${selectedEmail.attachments.map((a) => `<span class="att-file-chip">Attachment: ${escapeHtml(a.name)}</span>`).join('')}
+                ${selectedEmail.attachments.map((a) => `<span class="att-file-chip">${escapeHtml(t('wsAttachment'))}: ${escapeHtml(a.name)}</span>`).join('')}
               </div>` : ''}
           </article>
         </div>`;
@@ -1302,11 +1326,11 @@ function renderStream(items) {
             </span>
             <span class="item-head-right">
               <span class="health-time-meta">${escapeHtml(timeMeta)}</span>
-              <button type="button" class="bookmark-btn ${item.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(item.id)}">${item.bookmarked ? 'Bookmarked' : 'Bookmark'}</button>
+              <button type="button" class="bookmark-btn ${item.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(item.id)}">${escapeHtml(item.bookmarked ? t('wsBookmarked') : t('wsBookmark'))}</button>
             </span>
           </div>
           ${renderHealthMetricsHtml(item, q)}
-          ${item.sourceName ? `<div class="health-source-meta">Source: ${escapeHtml(item.sourceName)}</div>` : ''}
+          ${item.sourceName ? `<div class="health-source-meta">${escapeHtml(t('wsSource'))}: ${escapeHtml(item.sourceName)}</div>` : ''}
         </article>`;
     }).join('')}${loadMoreHtml}</div>`;
   } else {
@@ -1328,8 +1352,8 @@ function renderStream(items) {
             </span>
             <span class="item-head-right">
               <span>${escapeHtml(item.dateDisplay)} ${escapeHtml(item.timeDisplay)}</span>
-              <button type="button" class="redact-btn ${isRedacted ? 'is-active' : ''}" data-toggle-redact="${escapeHtml(item.id)}">${isRedacted ? 'Redacted' : 'Redact'}</button>
-              <button type="button" class="bookmark-btn ${item.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(item.id)}">${item.bookmarked ? 'Bookmarked' : 'Bookmark'}</button>
+              <button type="button" class="redact-btn ${isRedacted ? 'is-active' : ''}" data-toggle-redact="${escapeHtml(item.id)}">${escapeHtml(isRedacted ? t('wsRedacted') : t('wsRedact'))}</button>
+              <button type="button" class="bookmark-btn ${item.bookmarked ? 'is-active' : ''}" data-toggle-bookmark="${escapeHtml(item.id)}">${escapeHtml(item.bookmarked ? t('wsBookmarked') : t('wsBookmark'))}</button>
             </span>
           </div>
           ${isRedacted ? '<div class="redacted-inline-bar">[REDACTED]</div>' : renderMarkdownSimple(item.bodyText, q)}
@@ -1340,8 +1364,8 @@ function renderStream(items) {
       btn.addEventListener('click', () => {
         const codeText = btn.closest('.ai-code-wrap')?.querySelector('code')?.textContent || '';
         navigator.clipboard?.writeText(codeText).then(() => {
-          btn.textContent = 'Copied';
-          setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
+          btn.textContent = t('wsCopied');
+          setTimeout(() => { btn.textContent = t('wsCopy'); }, 1400);
         }).catch(() => {});
       });
     });
@@ -1558,19 +1582,19 @@ function updateRedactionDrawerRow() {
   const countEl = document.getElementById('opt-redacted-msg-count');
   const n = state.redactedIds.size;
   if (row) row.hidden = n === 0;
-  if (countEl) countEl.textContent = `${n} ${n === 1 ? 'message' : 'messages'} marked redacted`;
+  if (countEl) countEl.textContent = n === 1 ? t('expRedactedMsgOne') : t('expRedactedMsgMany', { n });
 }
 
 function renderExportPreview() {
   if (!state.dataset) return;
   const items = getExportSelection();
   const options = getExportOptions();
-  document.getElementById('preview-record-count').textContent = `${items.length} records`;
+  document.getElementById('preview-record-count').textContent = t('wsRecordsLabel', { n: items.length });
   const mobilePreviewCount = document.getElementById('mobile-preview-count');
   if (mobilePreviewCount) mobilePreviewCount.textContent = String(items.length);
   const container = document.getElementById('export-preview-container');
   if (items.length === 0) {
-    container.innerHTML = '<div class="empty-state"><strong>No records selected</strong><p>Switch scope to Current filtered view or Entire archive, or bookmark at least one item.</p></div>';
+    container.innerHTML = `<div class="empty-state"><strong>${escapeHtml(t('expEmptyTitle'))}</strong><p>${escapeHtml(t('expEmptyBody'))}</p></div>`;
     return;
   }
   container.innerHTML = buildArchivalDocumentHtml(state.dataset, items, options);
@@ -1639,9 +1663,9 @@ function openExportDrawer() {
   const patientHeaderGroup = document.getElementById('opt-patient-header-group');
   if (patientHeaderGroup) patientHeaderGroup.hidden = !isHealth;
 
-  document.getElementById('do-download-pdf-btn').textContent = isHealth ? 'Download Doctor PDF' : 'Download PDF';
-  document.getElementById('do-csv-btn').textContent = isHealth ? 'Download Daily CSV' : 'Download CSV';
-  document.getElementById('do-md-btn').textContent = isHealth ? 'Download AI Markdown' : 'Download Markdown';
+  document.getElementById('do-download-pdf-btn').textContent = isHealth ? t('expDownloadDoctorPdf') : t('expDownloadPdf');
+  document.getElementById('do-csv-btn').textContent = isHealth ? t('expDownloadDailyCsv') : t('expDownloadCsv');
+  document.getElementById('do-md-btn').textContent = isHealth ? t('expDownloadAiMd') : t('expDownloadMd');
 
   const shareBtn = document.getElementById('do-share-pdf-btn');
   if (shareBtn) shareBtn.hidden = !canSharePdfFiles();
@@ -1687,13 +1711,13 @@ document.getElementById('opt-clear-redactions-btn')?.addEventListener('click', (
 document.getElementById('do-download-pdf-btn').addEventListener('click', () => {
   const items = getExportSelection();
   if (!items.length) {
-    showExportStatus('No records selected for PDF export.');
+    showExportStatus(t('expStatusNoPdf'));
     return;
   }
   const result = exportAsPdf(state.dataset, items, getExportOptions());
-  showExportStatus(`PDF ready: ${result.filename} (${formatBytes(result.sizeBytes)})`, [
-    { label: 'Save PDF', url: result.url, download: result.filename },
-    { label: 'Open PDF', url: result.url, newTab: true },
+  showExportStatus(t('expStatusPdfReady', { name: result.filename, size: formatBytes(result.sizeBytes) }), [
+    { label: t('expStatusSavePdf'), url: result.url, download: result.filename },
+    { label: t('expStatusOpenPdf'), url: result.url, newTab: true },
   ]);
   scheduleSupportPopupAfterExport();
 });
@@ -1701,7 +1725,7 @@ document.getElementById('do-download-pdf-btn').addEventListener('click', () => {
 document.getElementById('do-share-pdf-btn')?.addEventListener('click', async () => {
   const items = getExportSelection();
   if (!items.length) {
-    showExportStatus('No records selected for PDF export.');
+    showExportStatus(t('expStatusNoPdf'));
     return;
   }
   const opts = getExportOptions();
@@ -1711,13 +1735,13 @@ document.getElementById('do-share-pdf-btn')?.addEventListener('click', async () 
       title: opts.title || filename,
       files: [file],
     });
-    showExportStatus(`Shared ${filename} (${formatBytes(blob.size)})`);
+    showExportStatus(t('expStatusShared', { name: filename, size: formatBytes(blob.size) }));
     scheduleSupportPopupAfterExport();
   } catch (err) {
     if (err && err.name === 'AbortError') return;
     const result = exportAsPdf(state.dataset, items, opts);
-    showExportStatus(`Share unavailable. Saved locally: ${result.filename}`, [
-      { label: 'Save PDF', url: result.url, download: result.filename },
+    showExportStatus(t('expStatusShareFallback', { name: result.filename }), [
+      { label: t('expStatusSavePdf'), url: result.url, download: result.filename },
     ]);
     scheduleSupportPopupAfterExport();
   }
@@ -1726,7 +1750,7 @@ document.getElementById('do-share-pdf-btn')?.addEventListener('click', async () 
 document.getElementById('do-print-pdf-btn').addEventListener('click', async () => {
   const items = getExportSelection();
   if (!items.length) {
-    showExportStatus('No records selected to print.');
+    showExportStatus(t('expStatusNoPrint'));
     return;
   }
   const opts = getExportOptions();
@@ -1746,8 +1770,8 @@ document.getElementById('do-print-pdf-btn').addEventListener('click', async () =
   const printableUrl = URL.createObjectURL(printableBlob);
   setTimeout(() => URL.revokeObjectURL(printableUrl), 300000);
 
-  showExportStatus('Print dialog opened. If blocked by an embedded browser, open the printable view or click Download PDF.', [
-    { label: 'Open printable view', url: printableUrl, newTab: true },
+  showExportStatus(t('expStatusPrintOpened'), [
+    { label: t('expStatusOpenPrintable'), url: printableUrl, newTab: true },
   ]);
 
   const cleanup = () => {
@@ -1767,12 +1791,12 @@ document.getElementById('do-print-pdf-btn').addEventListener('click', async () =
 document.getElementById('do-csv-btn').addEventListener('click', () => {
   const items = getExportSelection();
   if (!items.length) {
-    showExportStatus('No records selected for CSV export.');
+    showExportStatus(t('expStatusNoCsv'));
     return;
   }
   const result = exportAsCsv(state.dataset, items, getExportOptions());
-  showExportStatus(`CSV ready: ${result.filename} (${formatBytes(result.sizeBytes)})`, [
-    { label: 'Save CSV', url: result.url, download: result.filename },
+  showExportStatus(t('expStatusCsvReady', { name: result.filename, size: formatBytes(result.sizeBytes) }), [
+    { label: t('expStatusSaveCsv'), url: result.url, download: result.filename },
   ]);
   scheduleSupportPopupAfterExport();
 });
@@ -1780,12 +1804,12 @@ document.getElementById('do-csv-btn').addEventListener('click', () => {
 document.getElementById('do-md-btn').addEventListener('click', () => {
   const items = getExportSelection();
   if (!items.length) {
-    showExportStatus('No records selected for Markdown export.');
+    showExportStatus(t('expStatusNoMd'));
     return;
   }
   const result = exportAsMarkdown(state.dataset, items, getExportOptions());
-  showExportStatus(`Markdown ready: ${result.filename} (${formatBytes(result.sizeBytes)})`, [
-    { label: 'Save Markdown', url: result.url, download: result.filename },
+  showExportStatus(t('expStatusMdReady', { name: result.filename, size: formatBytes(result.sizeBytes) }), [
+    { label: t('expStatusSaveMd'), url: result.url, download: result.filename },
   ]);
   scheduleSupportPopupAfterExport();
 });
@@ -1793,13 +1817,13 @@ document.getElementById('do-md-btn').addEventListener('click', () => {
 document.getElementById('do-html-btn').addEventListener('click', () => {
   const items = getExportSelection();
   if (!items.length) {
-    showExportStatus('No records selected for HTML export.');
+    showExportStatus(t('expStatusNoHtml'));
     return;
   }
   const result = exportAsStandaloneHtml(state.dataset, items, getExportOptions());
-  showExportStatus(`HTML ready: ${result.filename} (${formatBytes(result.sizeBytes)})`, [
-    { label: 'Save HTML', url: result.url, download: result.filename },
-    { label: 'Open in tab', url: result.url, newTab: true },
+  showExportStatus(t('expStatusHtmlReady', { name: result.filename, size: formatBytes(result.sizeBytes) }), [
+    { label: t('expStatusSaveHtml'), url: result.url, download: result.filename },
+    { label: t('expStatusOpenTab'), url: result.url, newTab: true },
   ]);
   scheduleSupportPopupAfterExport();
 });
@@ -1852,14 +1876,14 @@ function openSupportPopup({ reason = 'manual', force = false } = {}) {
   supportPopup.dataset.reason = reason;
 
   if (reason === 'export') {
-    supportPopupTitle.textContent = 'Record exported cleanly.';
-    supportPopupBody.textContent = 'Folio stays free, offline, and watermark-free. If it saved you time today, consider buying Aditya a coffee.';
+    supportPopupTitle.textContent = t('popupExportTitle');
+    supportPopupBody.textContent = t('popupExportBody');
   } else if (reason === 'landing') {
-    supportPopupTitle.textContent = 'Keep Folio free and offline';
-    supportPopupBody.textContent = 'Built by one developer with no paywalls or uploads. If Folio helps you out, you can buy Aditya a coffee.';
+    supportPopupTitle.textContent = t('popupLandingTitle');
+    supportPopupBody.textContent = t('popupLandingBody');
   } else {
-    supportPopupTitle.textContent = 'Support Folio';
-    supportPopupBody.textContent = 'Folio has no accounts, file limits, or watermarks. Buy Aditya a coffee to support hosting and new parsers.';
+    supportPopupTitle.textContent = t('popupManualTitle');
+    supportPopupBody.textContent = t('popupManualBody');
   }
 
   const offlineHint = document.getElementById('support-popup-offline-hint');
@@ -1949,6 +1973,45 @@ function applyInitialUrlParams() {
     openSample(sample);
   }
 }
+
+// Language switcher binding (landing + workspace)
+function refreshLocalizedDynamicViews() {
+  updateOnlineStatus();
+  renderHeroArtifact();
+  renderStoryPanel();
+  if (state.dataset) {
+    updateWorkspaceHeaderMeta();
+    renderWorkspace();
+    if (!exportDrawer.hidden) {
+      const isHealth = state.dataset.type === 'apple_health';
+      document.getElementById('do-download-pdf-btn').textContent = isHealth ? t('expDownloadDoctorPdf') : t('expDownloadPdf');
+      document.getElementById('do-csv-btn').textContent = isHealth ? t('expDownloadDailyCsv') : t('expDownloadCsv');
+      document.getElementById('do-md-btn').textContent = isHealth ? t('expDownloadAiMd') : t('expDownloadMd');
+      updateRedactionDrawerRow();
+      renderExportPreview();
+    }
+  }
+  if (supportPopup && !supportPopup.hidden) {
+    const reason = supportPopup.dataset.reason || 'manual';
+    if (reason === 'export') {
+      supportPopupTitle.textContent = t('popupExportTitle');
+      supportPopupBody.textContent = t('popupExportBody');
+    } else if (reason === 'landing') {
+      supportPopupTitle.textContent = t('popupLandingTitle');
+      supportPopupBody.textContent = t('popupLandingBody');
+    } else {
+      supportPopupTitle.textContent = t('popupManualTitle');
+      supportPopupBody.textContent = t('popupManualBody');
+    }
+  }
+}
+
+document.querySelectorAll('[data-lang-select]').forEach((selectEl) => {
+  selectEl.addEventListener('change', (e) => {
+    setLang(e.target.value);
+    refreshLocalizedDynamicViews();
+  });
+});
 
 renderHeroArtifact();
 renderStoryPanel();
