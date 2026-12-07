@@ -10,6 +10,14 @@
   <meta name="description" content="Turn WhatsApp, Apple Health, Gmail MBOX, ChatGPT, Instagram DMs, Telegram, and Android SMS exports into clean PDFs, CSV, or Markdown offline. Zero uploads.">
   <meta name="google-site-verification" content="JrIKhCm7GR2sLIM8ePkxr-Wru4gUsROWb84Igc5H4HU" />
   <link rel="canonical" href="https://foliokit.top/">
+  <link rel="alternate" hreflang="en" href="https://foliokit.top/">
+  <link rel="alternate" hreflang="mr" href="https://foliokit.top/mr/">
+  <link rel="alternate" hreflang="hi" href="https://foliokit.top/hi/">
+  <link rel="alternate" hreflang="es" href="https://foliokit.top/es/">
+  <link rel="alternate" hreflang="fr" href="https://foliokit.top/fr/">
+  <link rel="alternate" hreflang="de" href="https://foliokit.top/de/">
+  <link rel="alternate" hreflang="ar" href="https://foliokit.top/ar/">
+  <link rel="alternate" hreflang="x-default" href="https://foliokit.top/">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -19,6 +27,13 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://foliokit.top/">
   <meta property="og:site_name" content="Folio">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="mr_IN">
+  <meta property="og:locale:alternate" content="hi_IN">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:locale:alternate" content="ar_AR">
   <meta property="og:image" content="https://foliokit.top/og-preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -34,6 +49,16 @@
     "@type": "SoftwareApplication",
     "name": "Folio",
     "url": "https://foliokit.top/",
+    "inLanguage": "en",
+    "availableLanguage": [
+      "en",
+      "mr",
+      "hi",
+      "es",
+      "fr",
+      "de",
+      "ar"
+    ],
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Web (Chrome, Safari, Firefox, Edge)",
     "isAccessibleForFree": true,
@@ -43,6 +68,13 @@
       "priceCurrency": "USD"
     },
     "description": "Offline browser tool that turns WhatsApp, Apple Health, Gmail Takeout MBOX, ChatGPT, Claude, Instagram/Facebook DM, Telegram, and Android SMS exports into clean PDFs, CSV, and Markdown without uploading files.",
+    "featureList": [
+      "Offline WhatsApp ZIP and _chat.txt to PDF conversion with inline photos and SHA-256 verification",
+      "Apple Health export.zip and export.xml streaming to 2-page doctor summary PDF and CSV",
+      "Multi-GB Gmail Takeout .mbox viewer and exporter without installing Thunderbird",
+      "ChatGPT and Claude conversations.json export to clean Markdown and PDF",
+      "Zero uploads enforced locally with Content-Security-Policy connect-src none"
+    ],
     "image": "https://foliokit.top/og-preview.png"
   }
   </script>
@@ -50,7 +82,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -260,10 +292,10 @@
 
             <div class="story-panel" id="story-panel">
               <div class="story-copy">
-                <h3 id="story-headline"></h3>
-                <p id="story-body"></p>
+                <h3 id="story-headline">18 months of WhatsApp messages, turned into a 6-page visa record.</h3>
+                <p id="story-body">Priya needed dated messages and travel photos for a UK partner visa. Exporting from WhatsApp gave her an unreadable text file and 600 loose JPEGs. Uploading private messages to a random web converter was out of the question. She dropped the ZIP here, bookmarked four key milestones, and printed a clean PDF with timestamps and a SHA-256 verification hash in under two minutes.</p>
                 <div class="story-actions">
-                  <button type="button" class="btn btn-primary" id="story-open-btn"></button>
+                  <button type="button" class="btn btn-primary" id="story-open-btn">Open Priya's sample chat</button>
                   <span class="story-note" data-i18n="storyNote">Loads in this tab with sample data. Nothing is stored.</span>
                 </div>
               </div>
@@ -295,7 +327,7 @@
                 <div class="ledger-desc" data-i18n="fmtWaDesc">Reads iOS and Android date formats, pairs inline photos from your ZIP, supports one-click redaction, and prints SHA-256 stamped PDFs for visas or court.</div>
                 <div class="ledger-action">
                   <button type="button" class="link-btn" data-open-sample="whatsapp" data-i18n="btnOpenSample">Open sample</button>
-                  <a class="ledger-guide-link" href="./whatsapp-to-pdf/" data-i18n="fmtGuide">Guide</a>
+                  <a class="ledger-guide-link" href="/whatsapp-to-pdf/" data-i18n="fmtGuide">Guide</a>
                 </div>
               </div>
 
@@ -307,7 +339,7 @@
                 <div class="ledger-desc" data-i18n="fmtHealthDesc">Streams multi-hundred-MB exports locally, deduplicates Apple Watch and iPhone steps, pairs blood pressure and ECG logs, and outputs a doctor summary PDF with optional local patient header.</div>
                 <div class="ledger-action">
                   <button type="button" class="link-btn" data-open-sample="health" data-i18n="btnOpenSample">Open sample</button>
-                  <a class="ledger-guide-link" href="./apple-health-to-pdf/" data-i18n="fmtGuide">Guide</a>
+                  <a class="ledger-guide-link" href="/apple-health-to-pdf/" data-i18n="fmtGuide">Guide</a>
                 </div>
               </div>
 
@@ -319,7 +351,7 @@
                 <div class="ledger-desc" data-i18n="fmtMboxDesc">Streams multi-GB .mbox archives without crashing your browser, restores Gmail labels into folders, and exports individual emails to PDF or CSV.</div>
                 <div class="ledger-action">
                   <button type="button" class="link-btn" data-open-sample="mbox" data-i18n="btnOpenSample">Open sample</button>
-                  <a class="ledger-guide-link" href="./mbox-viewer/" data-i18n="fmtGuide">Guide</a>
+                  <a class="ledger-guide-link" href="/mbox-viewer/" data-i18n="fmtGuide">Guide</a>
                 </div>
               </div>
 
@@ -331,7 +363,7 @@
                 <div class="ledger-desc" data-i18n="fmtAiDesc">Walks OpenAI message trees and sharded archives cleanly, formats code blocks, and exports clean Markdown for Obsidian or Notion.</div>
                 <div class="ledger-action">
                   <button type="button" class="link-btn" data-open-sample="ai" data-i18n="btnOpenSample">Open sample</button>
-                  <a class="ledger-guide-link" href="./chatgpt-to-markdown/" data-i18n="fmtGuide">Guide</a>
+                  <a class="ledger-guide-link" href="/chatgpt-to-markdown/" data-i18n="fmtGuide">Guide</a>
                 </div>
               </div>
 
@@ -440,15 +472,25 @@
           <span data-i18n="footerTagline">Folio runs strictly inside your browser tab. No accounts, no uploads, no watermarks.</span>
           <div class="footer-links">
             <button type="button" class="link-btn" id="footer-open-file" data-i18n="footerOpenFile">Open a local file</button>
-            <a href="./whatsapp-to-pdf/" data-i18n="footerWaPdf">WhatsApp to PDF</a>
-            <a href="./apple-health-to-pdf/" data-i18n="footerHealthPdf">Apple Health PDF</a>
-            <a href="./mbox-viewer/" data-i18n="footerMbox">MBOX Viewer</a>
-            <a href="./chatgpt-to-markdown/" data-i18n="footerAiMd">ChatGPT to Markdown</a>
-            <a href="./stats/" data-i18n="footerStats">Live stats</a>
+            <a href="/whatsapp-to-pdf/" data-i18n="footerWaPdf">WhatsApp to PDF</a>
+            <a href="/apple-health-to-pdf/" data-i18n="footerHealthPdf">Apple Health PDF</a>
+            <a href="/mbox-viewer/" data-i18n="footerMbox">MBOX Viewer</a>
+            <a href="/chatgpt-to-markdown/" data-i18n="footerAiMd">ChatGPT to Markdown</a>
+            <a href="/stats/" data-i18n="footerStats">Live stats</a>
             <a href="https://buymeacoffee.com/adityakandekar" target="_blank" rel="noopener noreferrer" data-i18n="footerCoffee">Buy a coffee</a>
             <a href="#top" data-i18n="footerTop">Back to top</a>
           </div>
         </div>
+        <nav class="container footer-langs" aria-label="Languages">
+          <span class="footer-langs-label" data-i18n="footerLangsLabel">Languages</span>
+          <a href="/" hreflang="en" lang="en" data-lang-link="en" aria-current="page">English</a>
+          <a href="/mr/" hreflang="mr" lang="mr" data-lang-link="mr">मराठी</a>
+          <a href="/hi/" hreflang="hi" lang="hi" data-lang-link="hi">हिन्दी</a>
+          <a href="/es/" hreflang="es" lang="es" data-lang-link="es">Español</a>
+          <a href="/fr/" hreflang="fr" lang="fr" data-lang-link="fr">Français</a>
+          <a href="/de/" hreflang="de" lang="de" data-lang-link="de">Deutsch</a>
+          <a href="/ar/" hreflang="ar" lang="ar" data-lang-link="ar">العربية</a>
+        </nav>
       </footer>
     </div>
 
@@ -771,6 +813,6 @@
   </div>
 
   <img src="https://folio-stats.foliokit.workers.dev/p.svg" alt="" width="1" height="1" decoding="async" referrerpolicy="origin" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="/js/app.js"></script>
 </body>
 </html>

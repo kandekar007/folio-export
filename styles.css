@@ -995,6 +995,43 @@ a:hover {
   align-items: center;
 }
 
+.footer-langs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 8px;
+  column-gap: 14px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-rule);
+  font-size: 13px;
+}
+
+.footer-langs-label {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.footer-langs a {
+  color: var(--ink-secondary);
+  text-decoration: none;
+  padding: 2px 7px;
+  border-radius: 5px;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.footer-langs a:hover {
+  color: var(--ink-primary);
+  background: var(--bg-tray);
+  text-decoration: none;
+}
+
+.footer-langs a[aria-current="page"] {
+  color: var(--accent-cobalt);
+  background: var(--accent-cobalt-tint);
+  font-weight: 600;
+}
+
 /* ================= WORKSPACE VIEW ================= */
 .workspace-view {
   min-height: 100vh;

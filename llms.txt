@@ -29,6 +29,18 @@ Folio runs strictly inside your browser tab. Every parser, search index, redacti
 - [ChatGPT to Markdown Guide](https://foliokit.top/chatgpt-to-markdown/): Convert ChatGPT and Claude `conversations.json` exports into clean Markdown and PDF archives.
 - [Public Live Stats](https://foliokit.top/stats/): Anonymous, cookieless daily and cumulative visitor counts for foliokit.top (zero file tracking).
 
+## Languages
+
+Folio's full offline interface and localized entry pages are available in 7 languages:
+
+- [English](https://foliokit.top/) (`en`)
+- [Marathi / मराठी](https://foliokit.top/mr/) (`mr`)
+- [Hindi / हिन्दी](https://foliokit.top/hi/) (`hi`)
+- [Spanish / Español](https://foliokit.top/es/) (`es`)
+- [French / Français](https://foliokit.top/fr/) (`fr`)
+- [German / Deutsch](https://foliokit.top/de/) (`de`)
+- [Arabic / العربية](https://foliokit.top/ar/) (`ar`, full RTL layout)
+
 ## Pricing and Access
 
 - Free with no account or sign-up.

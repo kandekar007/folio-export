@@ -1,13 +1,14 @@
 export const LANGUAGES = [
-  { code: 'en', label: 'English', dir: 'ltr' },
-  { code: 'mr', label: 'मराठी', dir: 'ltr' },
-  { code: 'hi', label: 'हिन्दी', dir: 'ltr' },
-  { code: 'es', label: 'Español', dir: 'ltr' },
-  { code: 'fr', label: 'Français', dir: 'ltr' },
-  { code: 'de', label: 'Deutsch', dir: 'ltr' },
-  { code: 'ar', label: 'العربية', dir: 'rtl' },
+  { code: 'en', label: 'English', dir: 'ltr', ogLocale: 'en_US', path: '/' },
+  { code: 'mr', label: 'मराठी', dir: 'ltr', ogLocale: 'mr_IN', path: '/mr/' },
+  { code: 'hi', label: 'हिन्दी', dir: 'ltr', ogLocale: 'hi_IN', path: '/hi/' },
+  { code: 'es', label: 'Español', dir: 'ltr', ogLocale: 'es_ES', path: '/es/' },
+  { code: 'fr', label: 'Français', dir: 'ltr', ogLocale: 'fr_FR', path: '/fr/' },
+  { code: 'de', label: 'Deutsch', dir: 'ltr', ogLocale: 'de_DE', path: '/de/' },
+  { code: 'ar', label: 'العربية', dir: 'rtl', ogLocale: 'ar_AR', path: '/ar/' },
 ];
 
+const SITE_ORIGIN = 'https://foliokit.top';
 const LANG_MAP = Object.fromEntries(LANGUAGES.map((l) => [l.code, l]));
 const STORAGE_KEY = 'folio_lang';
 
@@ -15,6 +16,18 @@ export const TRANSLATIONS = {
   en: {
     pageTitle: 'Folio: Turn WhatsApp, Apple Health & MBOX Exports into PDFs',
     pageDesc: 'Turn WhatsApp, Apple Health, Gmail MBOX, ChatGPT, Instagram DMs, Telegram, and Android SMS exports into clean PDFs, CSV, or Markdown offline. Zero uploads.',
+    ogTitle: 'Folio: Turn private data exports into clean PDFs. Offline.',
+    ogDesc: 'Open WhatsApp ZIPs, Apple Health XML, multi-GB Gmail MBOX, ChatGPT JSON, Instagram/Facebook DMs, Telegram, and Android SMS offline in your browser. Zero uploads, zero watermarks.',
+    ogAlt: 'Folio turning raw WhatsApp, Apple Health, Gmail MBOX, and ChatGPT exports into clean PDFs offline',
+    schemaDesc: 'Offline browser tool that turns WhatsApp, Apple Health, Gmail Takeout MBOX, ChatGPT, Claude, Instagram/Facebook DM, Telegram, and Android SMS exports into clean PDFs, CSV, and Markdown without uploading files.',
+    schemaFeatures: [
+      'Offline WhatsApp ZIP and _chat.txt to PDF conversion with inline photos and SHA-256 verification',
+      'Apple Health export.zip and export.xml streaming to 2-page doctor summary PDF and CSV',
+      'Multi-GB Gmail Takeout .mbox viewer and exporter without installing Thunderbird',
+      'ChatGPT and Claude conversations.json export to clean Markdown and PDF',
+      'Zero uploads enforced locally with Content-Security-Policy connect-src none',
+    ],
+    footerLangsLabel: 'Languages',
     langLabel: 'Language',
 
     // Header & nav
@@ -315,6 +328,18 @@ export const TRANSLATIONS = {
   mr: {
     pageTitle: 'Folio: WhatsApp, Apple Health आणि MBOX फाइल्स ऑफलाइन PDF मध्ये रूपांतरित करा',
     pageDesc: 'WhatsApp, Apple Health, Gmail MBOX, ChatGPT, Instagram DMs, Telegram आणि Android SMS एक्सपोर्ट्स ऑफलाइन स्वच्छ PDF, CSV किंवा Markdown मध्ये बदला. कोणताही अपलोड नाही.',
+    ogTitle: 'Folio: खाजगी डेटा एक्सपोर्ट्स ऑफलाइन स्वच्छ PDF मध्ये बदला.',
+    ogDesc: 'WhatsApp ZIP, Apple Health XML, Gmail MBOX, ChatGPT JSON, Instagram/Facebook DMs, Telegram आणि Android SMS थेट ब्राउझरमध्ये ऑफलाइन उघडा. कोणताही अपलोड नाही, वॉटरमार्क नाही.',
+    ogAlt: 'Folio ब्राउझरमध्ये ऑफलाइन WhatsApp, Apple Health, Gmail MBOX आणि ChatGPT फाइल्समधून स्वच्छ PDF तयार करताना',
+    schemaDesc: 'WhatsApp, Apple Health, Gmail Takeout MBOX, ChatGPT, Claude, Instagram/Facebook DMs, Telegram आणि Android SMS एक्सपोर्ट फाइल्स अपलोड न करता ऑफलाइन PDF, CSV आणि Markdown मध्ये रूपांतरित करणारे ब्राउझर टूल.',
+    schemaFeatures: [
+      'इनलाइन फोटोंसह आणि SHA-256 हॅशसह WhatsApp ZIP आणि _chat.txt मधून ऑफलाइन PDF',
+      'Apple Health export.zip आणि export.xml मधून डॉक्टरांसाठी 2 पानी सारांश PDF आणि CSV',
+      'Thunderbird न बसवता मोठ्या Gmail Takeout .mbox फाइल्स ऑफलाइन उघडा आणि शोधा',
+      'ChatGPT आणि Claude conversations.json मधून स्वच्छ Markdown आणि PDF',
+      'Content-Security-Policy connect-src none मुळे 0 बाइट्स अपलोड',
+    ],
+    footerLangsLabel: 'भाषा',
     langLabel: 'भाषा',
 
     navStories: 'खरी उदाहरणे',
@@ -604,6 +629,18 @@ export const TRANSLATIONS = {
   hi: {
     pageTitle: 'Folio: WhatsApp, Apple Health और MBOX एक्सपोर्ट को ऑफलाइन PDF बनाएं',
     pageDesc: 'WhatsApp, Apple Health, Gmail MBOX, ChatGPT, Instagram DMs, Telegram और Android SMS एक्सपोर्ट को बिना अपलोड किए ऑफलाइन साफ PDF, CSV या Markdown में बदलें।',
+    ogTitle: 'Folio: निजी डेटा एक्सपोर्ट को ऑफलाइन साफ PDF में बदलें।',
+    ogDesc: 'WhatsApp ZIP, Apple Health XML, बड़े Gmail MBOX, ChatGPT JSON, Instagram/Facebook DMs, Telegram और Android SMS को ब्राउज़र में ऑफलाइन खोलें। कोई अपलोड नहीं, कोई वॉटरमार्क नहीं।',
+    ogAlt: 'Folio ऑफलाइन ब्राउज़र में WhatsApp, Apple Health, Gmail MBOX और ChatGPT एक्सपोर्ट को साफ PDF में बदलते हुए',
+    schemaDesc: 'बिना फाइल अपलोड किए WhatsApp, Apple Health, Gmail Takeout MBOX, ChatGPT, Claude, Instagram/Facebook DMs, Telegram और Android SMS एक्सपोर्ट को साफ PDF, CSV और Markdown में बदलने वाला ऑफलाइन ब्राउज़र टूल।',
+    schemaFeatures: [
+      'इनलाइन फोटो और SHA-256 वेरिफिकेशन के साथ WhatsApp ZIP और _chat.txt से ऑफलाइन PDF',
+      'Apple Health export.zip और export.xml से डॉक्टर के लिए 2-पेज समरी PDF और CSV',
+      'Thunderbird इंस्टॉल किए बिना बड़ी Gmail Takeout .mbox फाइलें ऑफलाइन खोलें और खोजें',
+      'ChatGPT और Claude conversations.json को साफ Markdown और PDF में बदलें',
+      'Content-Security-Policy connect-src none द्वारा 0 बाइट्स अपलोड सुनिश्चित',
+    ],
+    footerLangsLabel: 'भाषाएं',
     langLabel: 'भाषा',
 
     navStories: 'असली उदाहरण',
@@ -893,6 +930,18 @@ export const TRANSLATIONS = {
   es: {
     pageTitle: 'Folio: Convierte exportaciones de WhatsApp, Apple Health y MBOX a PDF sin conexión',
     pageDesc: 'Convierte archivos de WhatsApp, Apple Health, Gmail MBOX, ChatGPT, Instagram DMs, Telegram y Android SMS en PDFs limpios, CSV o Markdown sin conexión. Sin subidas.',
+    ogTitle: 'Folio: Convierte tus datos privados en PDFs limpios. Sin conexión.',
+    ogDesc: 'Abre archivos ZIP de WhatsApp, XML de Apple Health, Gmail MBOX de varios GB, JSON de ChatGPT, mensajes de Instagram/Facebook, Telegram y SMS de Android sin conexión. Sin subidas ni marcas de agua.',
+    ogAlt: 'Folio convirtiendo exportaciones de WhatsApp, Apple Health, Gmail MBOX y ChatGPT en PDFs limpios sin conexión',
+    schemaDesc: 'Herramienta offline en el navegador para convertir exportaciones de WhatsApp, Apple Health, Gmail Takeout MBOX, ChatGPT, Claude, mensajes de Instagram/Facebook, Telegram y SMS de Android a PDF, CSV y Markdown sin subir archivos.',
+    schemaFeatures: [
+      'Conversión offline de WhatsApp ZIP y _chat.txt a PDF con fotos integradas y verificación SHA-256',
+      'Lectura local de Apple Health export.zip y export.xml para resumen médico PDF de 2 páginas y CSV',
+      'Visor y exportador offline de archivos Gmail Takeout .mbox de varios GB sin Thunderbird',
+      'Exportación de ChatGPT y Claude conversations.json a Markdown limpio y PDF',
+      'Cero subidas garantizado por el navegador con Content-Security-Policy connect-src none',
+    ],
+    footerLangsLabel: 'Idiomas',
     langLabel: 'Idioma',
 
     navStories: 'Casos reales',
@@ -1182,6 +1231,18 @@ export const TRANSLATIONS = {
   fr: {
     pageTitle: 'Folio : Convertissez vos exports WhatsApp, Apple Health et MBOX en PDF hors ligne',
     pageDesc: 'Transformez vos exports WhatsApp, Apple Health, Gmail MBOX, ChatGPT, Instagram DMs, Telegram et Android SMS en PDF propres, CSV ou Markdown hors ligne. Aucun envoi.',
+    ogTitle: 'Folio : Transformez vos exports privés en PDF propres. Hors ligne.',
+    ogDesc: 'Ouvrez vos ZIP WhatsApp, XML Apple Health, fichiers Gmail MBOX de plusieurs Go, JSON ChatGPT, messages Instagram/Facebook, Telegram et SMS Android hors ligne dans votre navigateur. Zéro envoi, zéro filigrane.',
+    ogAlt: 'Folio convertissant des exports WhatsApp, Apple Health, Gmail MBOX et ChatGPT en PDF propres hors ligne',
+    schemaDesc: 'Outil navigateur hors ligne pour convertir les exports WhatsApp, Apple Health, Gmail Takeout MBOX, ChatGPT, Claude, messages Instagram/Facebook, Telegram et SMS Android en PDF, CSV et Markdown sans jamais envoyer vos fichiers.',
+    schemaFeatures: [
+      'Conversion hors ligne de WhatsApp ZIP et _chat.txt en PDF avec photos intégrées et empreinte SHA-256',
+      'Lecture locale d’Apple Health export.zip et export.xml en synthèse médicale PDF de 2 pages et CSV',
+      'Lecteur et exportateur Gmail Takeout .mbox multi-Go sans installer Thunderbird',
+      'Conversion des archives ChatGPT et Claude conversations.json en Markdown propre et PDF',
+      'Zéro envoi réseau imposé par Content-Security-Policy connect-src none',
+    ],
+    footerLangsLabel: 'Langues',
     langLabel: 'Langue',
 
     navStories: 'Cas concrets',
@@ -1471,6 +1532,18 @@ export const TRANSLATIONS = {
   de: {
     pageTitle: 'Folio: WhatsApp-, Apple-Health- und MBOX-Exporte offline als PDF speichern',
     pageDesc: 'Wandle WhatsApp-, Apple-Health-, Gmail-MBOX-, ChatGPT-, Instagram-DM-, Telegram- und Android-SMS-Exporte offline im Browser in saubere PDFs, CSV oder Markdown um. Ohne Upload.',
+    ogTitle: 'Folio: Private Datenexporte offline als saubere PDFs speichern.',
+    ogDesc: 'Öffne WhatsApp-ZIPs, Apple-Health-XML, mehrgigabytegroße Gmail-MBOX-Dateien, ChatGPT-JSON, Instagram-/Facebook-DMs, Telegram und Android-SMS offline im Browser. Kein Upload, kein Wasserzeichen.',
+    ogAlt: 'Folio wandelt WhatsApp-, Apple-Health-, Gmail-MBOX- und ChatGPT-Exporte offline in saubere PDFs um',
+    schemaDesc: 'Offline-Browser-Tool, das WhatsApp-, Apple-Health-, Gmail-Takeout-MBOX-, ChatGPT-, Claude-, Instagram-/Facebook-DM-, Telegram- und Android-SMS-Exporte ohne Upload in saubere PDFs, CSV und Markdown umwandelt.',
+    schemaFeatures: [
+      'Offline-Konvertierung von WhatsApp-ZIP und _chat.txt zu PDF mit Fotos und SHA-256-Prüfsumme',
+      'Lokale Verarbeitung von Apple Health export.zip und export.xml als 2-seitige Arzt-Zusammenfassung (PDF) und CSV',
+      'Multi-GB Gmail Takeout .mbox offline öffnen, durchsuchen und exportieren ohne Thunderbird',
+      'ChatGPT- und Claude-conversations.json in sauberes Markdown und PDF umwandeln',
+      'Kein Upload dank Content-Security-Policy connect-src none',
+    ],
+    footerLangsLabel: 'Sprachen',
     langLabel: 'Sprache',
 
     navStories: 'Beispiele',
@@ -1760,6 +1833,18 @@ export const TRANSLATIONS = {
   ar: {
     pageTitle: 'Folio: حوّل ملفات WhatsApp وApple Health وMBOX إلى PDF بدون إنترنت',
     pageDesc: 'حوّل تصديرات WhatsApp وApple Health وGmail MBOX وChatGPT ورسائل Instagram وTelegram وAndroid SMS إلى ملفات PDF أو CSV أو Markdown مرتبة بدون إنترنت ودون رفع أي ملف.',
+    ogTitle: 'Folio: حوّل تصديرات بياناتك الخاصة إلى PDF مرتب بدون إنترنت.',
+    ogDesc: 'افتح ملفات WhatsApp ZIP وApple Health XML وGmail MBOX كبيرة الحجم وChatGPT JSON ورسائل Instagram وFacebook وTelegram وAndroid SMS محليا في المتصفح. دون رفع ملفات ودون علامة مائية.',
+    ogAlt: 'أداة Folio تحوّل تصديرات WhatsApp وApple Health وGmail MBOX وChatGPT إلى ملفات PDF مرتبة بدون إنترنت',
+    schemaDesc: 'أداة متصفح تعمل بدون إنترنت لتحويل تصديرات WhatsApp وApple Health وGmail Takeout MBOX وChatGPT وClaude ورسائل Instagram وFacebook وTelegram وAndroid SMS إلى PDF وCSV وMarkdown دون رفع أي ملف.',
+    schemaFeatures: [
+      'تحويل ملفات WhatsApp ZIP و_chat.txt إلى PDF بدون إنترنت مع الصور وبصمة التحقق SHA-256',
+      'قراءة Apple Health export.zip وexport.xml محليا لإخراج ملخص طبي من صفحتين PDF وملف CSV',
+      'فتح وبحث ملفات Gmail Takeout .mbox الضخمة بدون تثبيت Thunderbird',
+      'تحويل محادثات ChatGPT وClaude بصيغة conversations.json إلى Markdown وPDF مرتب',
+      'منع كامل للرفع عبر سياسة Content-Security-Policy connect-src none',
+    ],
+    footerLangsLabel: 'اللغات',
     langLabel: 'اللغة',
 
     navStories: 'أمثلة واقعية',
@@ -2055,6 +2140,12 @@ export function normalizeLang(code) {
   return LANG_MAP[clean] ? clean : null;
 }
 
+export function detectPathLang(pathname = window.location.pathname) {
+  if (!pathname || typeof pathname !== 'string') return null;
+  const match = pathname.match(/^\/(mr|hi|es|fr|de|ar)(?:\/|$)/i);
+  return match ? normalizeLang(match[1]) : null;
+}
+
 export function detectInitialLang() {
   try {
     const params = new URLSearchParams(window.location.search);
@@ -2063,6 +2154,8 @@ export function detectInitialLang() {
   } catch {
     // ignore
   }
+  const fromPath = detectPathLang();
+  if (fromPath) return fromPath;
   try {
     const saved = normalizeLang(localStorage.getItem(STORAGE_KEY));
     if (saved) return saved;
@@ -2114,11 +2207,24 @@ export function getLocalizedStory(storyId, fallbackStory) {
 
 export function applyDomTranslations(root = document) {
   const meta = LANG_MAP[currentLang] || LANG_MAP.en;
+  const canonicalUrl = `${SITE_ORIGIN}${meta.path}`;
   document.documentElement.lang = meta.code;
   document.documentElement.dir = meta.dir;
   document.title = t('pageTitle');
-  const descMeta = document.querySelector('meta[name="description"]');
-  if (descMeta) descMeta.setAttribute('content', t('pageDesc'));
+
+  const setMeta = (selector, attr, value) => {
+    const el = document.querySelector(selector);
+    if (el && value) el.setAttribute(attr, value);
+  };
+  setMeta('meta[name="description"]', 'content', t('pageDesc'));
+  setMeta('link[rel="canonical"]', 'href', canonicalUrl);
+  setMeta('meta[property="og:title"]', 'content', t('ogTitle'));
+  setMeta('meta[property="og:description"]', 'content', t('ogDesc'));
+  setMeta('meta[property="og:url"]', 'content', canonicalUrl);
+  setMeta('meta[property="og:locale"]', 'content', meta.ogLocale);
+  setMeta('meta[property="og:image:alt"]', 'content', t('ogAlt'));
+  setMeta('meta[name="twitter:title"]', 'content', t('ogTitle'));
+  setMeta('meta[name="twitter:description"]', 'content', t('ogDesc'));
 
   root.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');
@@ -2135,23 +2241,43 @@ export function applyDomTranslations(root = document) {
   root.querySelectorAll('[data-lang-select]').forEach((sel) => {
     if (sel.value !== currentLang) sel.value = currentLang;
   });
+  root.querySelectorAll('[data-lang-link]').forEach((link) => {
+    const code = link.getAttribute('data-lang-link');
+    if (code === currentLang) {
+      link.setAttribute('aria-current', 'page');
+    } else {
+      link.removeAttribute('aria-current');
+    }
+  });
+}
+
+export function persistLangChoice(code) {
+  const normalized = normalizeLang(code) || 'en';
+  try {
+    localStorage.setItem(STORAGE_KEY, normalized);
+  } catch {
+    // ignore storage restrictions
+  }
 }
 
 export function setLang(code, { persist = true, syncUrl = true } = {}) {
   const normalized = normalizeLang(code) || 'en';
   currentLang = normalized;
   if (persist) {
-    try {
-      localStorage.setItem(STORAGE_KEY, normalized);
-    } catch {
-      // ignore storage restrictions
-    }
+    persistLangChoice(normalized);
   }
   if (syncUrl) {
     try {
       const url = new URL(window.location.href);
-      if (normalized === 'en') url.searchParams.delete('lang');
-      else url.searchParams.set('lang', normalized);
+      const isLangRoot = /^\/(?:(?:mr|hi|es|fr|de|ar)\/?)?$/i.test(url.pathname);
+      if (isLangRoot) {
+        url.pathname = LANG_MAP[normalized].path;
+        url.searchParams.delete('lang');
+      } else if (normalized === 'en') {
+        url.searchParams.delete('lang');
+      } else {
+        url.searchParams.set('lang', normalized);
+      }
       window.history.replaceState(null, '', url.pathname + url.search + url.hash);
     } catch {
       // ignore

@@ -1,7 +1,13 @@
-const CACHE_NAME = 'folio-archival-v18';
+const CACHE_NAME = 'folio-archival-v19';
 const ASSETS = [
   './',
   './index.html',
+  './mr/',
+  './hi/',
+  './es/',
+  './fr/',
+  './de/',
+  './ar/',
   './styles.css',
   './landing.css',
   './favicon.svg',

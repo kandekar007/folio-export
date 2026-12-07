@@ -4,6 +4,7 @@ import { STORIES, loadSampleDataset } from './samples.js';
 import {
   initI18n,
   setLang,
+  persistLangChoice,
   isRtl,
   t,
   getLocalizedStory,
@@ -120,7 +121,7 @@ const uploadError = document.getElementById('upload-error');
 
 // Service worker for genuine Airplane Mode support
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
 }
 
 // Live network state pills
@@ -2010,6 +2011,13 @@ document.querySelectorAll('[data-lang-select]').forEach((selectEl) => {
   selectEl.addEventListener('change', (e) => {
     setLang(e.target.value);
     refreshLocalizedDynamicViews();
+  });
+});
+
+document.querySelectorAll('[data-lang-link]').forEach((linkEl) => {
+  linkEl.addEventListener('click', () => {
+    const code = linkEl.getAttribute('data-lang-link');
+    if (code) persistLangChoice(code);
   });
 });
 

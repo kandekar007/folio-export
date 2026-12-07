@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' blob: data: https://folio-stats.foliokit.workers.dev; media-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'">
+  <meta name="theme-color" content="#F5F5F7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="Transformez vos exports WhatsApp, Apple Health, Gmail MBOX, ChatGPT, Instagram DMs, Telegram et Android SMS en PDF propres, CSV ou Markdown hors ligne. Aucun envoi.">
+  <meta name="google-site-verification" content="JrIKhCm7GR2sLIM8ePkxr-Wru4gUsROWb84Igc5H4HU" />
+  <link rel="canonical" href="https://foliokit.top/fr/">
+  <link rel="alternate" hreflang="en" href="https://foliokit.top/">
+  <link rel="alternate" hreflang="mr" href="https://foliokit.top/mr/">
+  <link rel="alternate" hreflang="hi" href="https://foliokit.top/hi/">
+  <link rel="alternate" hreflang="es" href="https://foliokit.top/es/">
+  <link rel="alternate" hreflang="fr" href="https://foliokit.top/fr/">
+  <link rel="alternate" hreflang="de" href="https://foliokit.top/de/">
+  <link rel="alternate" hreflang="ar" href="https://foliokit.top/ar/">
+  <link rel="alternate" hreflang="x-default" href="https://foliokit.top/">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:title" content="Folio : Transformez vos exports privés en PDF propres. Hors ligne.">
+  <meta property="og:description" content="Ouvrez vos ZIP WhatsApp, XML Apple Health, fichiers Gmail MBOX de plusieurs Go, JSON ChatGPT, messages Instagram/Facebook, Telegram et SMS Android hors ligne dans votre navigateur. Zéro envoi, zéro filigrane.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://foliokit.top/fr/">
+  <meta property="og:site_name" content="Folio">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="mr_IN">
+  <meta property="og:locale:alternate" content="hi_IN">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:locale:alternate" content="ar_AR">
+  <meta property="og:image" content="https://foliokit.top/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Folio convertissant des exports WhatsApp, Apple Health, Gmail MBOX et ChatGPT en PDF propres hors ligne">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Folio : Transformez vos exports privés en PDF propres. Hors ligne.">
+  <meta name="twitter:description" content="Ouvrez vos ZIP WhatsApp, XML Apple Health, fichiers Gmail MBOX de plusieurs Go, JSON ChatGPT, messages Instagram/Facebook, Telegram et SMS Android hors ligne dans votre navigateur. Zéro envoi, zéro filigrane.">
+  <meta name="twitter:image" content="https://foliokit.top/og-preview.png">
+  <title>Folio : Convertissez vos exports WhatsApp, Apple Health et MBOX en PDF hors ligne</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Folio",
+    "url": "https://foliokit.top/fr/",
+    "inLanguage": "fr",
+    "availableLanguage": [
+      "en",
+      "mr",
+      "hi",
+      "es",
+      "fr",
+      "de",
+      "ar"
+    ],
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web (Chrome, Safari, Firefox, Edge)",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Outil navigateur hors ligne pour convertir les exports WhatsApp, Apple Health, Gmail Takeout MBOX, ChatGPT, Claude, messages Instagram/Facebook, Telegram et SMS Android en PDF, CSV et Markdown sans jamais envoyer vos fichiers.",
+    "featureList": [
+      "Conversion hors ligne de WhatsApp ZIP et _chat.txt en PDF avec photos intégrées et empreinte SHA-256",
+      "Lecture locale d’Apple Health export.zip et export.xml en synthèse médicale PDF de 2 pages et CSV",
+      "Lecteur et exportateur Gmail Takeout .mbox multi-Go sans installer Thunderbird",
+      "Conversion des archives ChatGPT et Claude conversations.json en Markdown propre et PDF",
+      "Zéro envoi réseau imposé par Content-Security-Policy connect-src none"
+    ],
+    "image": "https://foliokit.top/og-preview.png"
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- LANDING VIEW -->
+    <div id="landing-view" class="landing-view">
+      <header class="site-header">
+        <div class="container header-inner">
+          <a href="#top" class="brand-mark" aria-label="Folio home">
+            <span class="brand-glyph" aria-hidden="true">F</span>
+            <span class="brand-name">Folio</span>
+          </a>
+          <nav class="site-nav" aria-label="Primary">
+            <a href="#stories" data-i18n="navStories">Cas concrets</a>
+            <a href="#formats" data-i18n="navFormats">Fichiers pris en charge</a>
+            <a href="#verify" data-i18n="navVerify">Test hors ligne</a>
+            <a href="#support" data-i18n="navSupport">Soutenir</a>
+          </nav>
+          <div class="header-controls">
+            <label class="lang-picker" title="Language">
+              <svg class="lang-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="2" y1="12" x2="22" y2="12"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+              <select id="landing-lang-select" class="lang-select" data-lang-select data-i18n-aria="langLabel" aria-label="Langue">
+                <option value="en">English</option>
+                <option value="mr">मराठी</option>
+                <option value="hi">हिन्दी</option>
+                <option value="es">Español</option>
+                <option value="fr" selected>Français</option>
+                <option value="de">Deutsch</option>
+                <option value="ar">العربية</option>
+              </select>
+            </label>
+            <div class="network-status" id="landing-network-pill" title="Live browser connectivity state">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span class="status-text" data-i18n="statusReady">Prêt hors ligne</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main id="top">
+        <!-- HERO: MACOS UTILITY WINDOW SHOWCASE -->
+        <section class="hero-section">
+          <div class="container">
+            <div class="hero-intro">
+              <h1 data-i18n="heroTitle">Transformez vos exports WhatsApp, Gmail, ChatGPT et Apple Health en PDF propres.</h1>
+              <p class="hero-lead">
+                <mark class="hero-marker" data-i18n="heroMarker">Aucun envoi. Vos fichiers ne quittent jamais cet appareil.</mark> <span data-i18n="heroLeadRest">Déposez un ZIP, .xml, .mbox ou JSON brut pour un dossier de visa, un bilan médical ou une sauvegarde afin de parcourir, masquer des données et exporter hors ligne.</span>
+              </p>
+            </div>
+
+            <div class="mac-window" aria-label="Folio offline utility window">
+              <div class="mac-titlebar">
+                <div class="mac-titlebar-left">
+                  <div class="mac-traffic-lights" aria-hidden="true">
+                    <span class="tl tl-r"></span>
+                    <span class="tl tl-y"></span>
+                    <span class="tl tl-g"></span>
+                  </div>
+                  <span class="mac-win-title">Folio</span>
+                </div>
+
+                <div class="artifact-mode-toggle mac-segmented" role="group" aria-label="View raw or clean output">
+                  <button type="button" class="mode-btn" data-preview-mode="raw" data-i18n="modeRaw">Export brut</button>
+                  <button type="button" class="mode-btn is-active" data-preview-mode="clean" data-i18n="modeClean">Aperçu propre</button>
+                </div>
+
+                <div class="mac-titlebar-right">
+                  <button type="button" class="btn btn-secondary btn-mac-sm" id="artifact-open-btn" data-i18n="btnOpenSample">Ouvrir un exemple</button>
+                  <button type="button" class="btn btn-primary btn-mac-sm" id="choose-file-btn-top" data-i18n="btnChooseFile">Choisir un fichier...</button>
+                </div>
+              </div>
+
+              <div class="mac-window-body">
+                <!-- LEFT: FINDER SIDEBAR FOR FORMATS -->
+                <aside class="mac-sidebar" aria-label="Preview format">
+                  <div class="mac-sidebar-group">
+                    <div class="mac-sidebar-label" data-i18n="sbSamples">Exemples interactifs</div>
+                    <div class="artifact-format-tabs mac-sidebar-list" role="tablist" aria-label="Preview format">
+                      <button type="button" class="tab-chip mac-sb-item is-active" role="tab" aria-selected="true" data-preview-format="whatsapp">
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-wa" aria-hidden="true"></span><span data-i18n="sbWa">WhatsApp</span></span>
+                        <span class="mac-sb-ext">.zip</span>
+                      </button>
+                      <button type="button" class="tab-chip mac-sb-item" role="tab" aria-selected="false" data-preview-format="health">
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-health" aria-hidden="true"></span><span data-i18n="sbHealth">Apple Health</span></span>
+                        <span class="mac-sb-ext">.xml</span>
+                      </button>
+                      <button type="button" class="tab-chip mac-sb-item" role="tab" aria-selected="false" data-preview-format="mbox">
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-mbox" aria-hidden="true"></span><span data-i18n="sbMbox">Gmail Takeout</span></span>
+                        <span class="mac-sb-ext">.mbox</span>
+                      </button>
+                      <button type="button" class="tab-chip mac-sb-item" role="tab" aria-selected="false" data-preview-format="ai">
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-ai" aria-hidden="true"></span><span data-i18n="sbAi">ChatGPT et Claude</span></span>
+                        <span class="mac-sb-ext">.json</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="mac-sidebar-group mac-sidebar-more">
+                    <div class="mac-sidebar-label" data-i18n="sbAlsoSupported">Également pris en charge</div>
+                    <div class="mac-sidebar-list">
+                      <button type="button" class="mac-sb-item" data-trigger-upload>
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-ig" aria-hidden="true"></span><span data-i18n="sbIg">Messages Instagram / FB</span></span>
+                        <span class="mac-sb-ext">.json</span>
+                      </button>
+                      <button type="button" class="mac-sb-item" data-trigger-upload>
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-tg" aria-hidden="true"></span><span data-i18n="sbTg">Telegram Desktop</span></span>
+                        <span class="mac-sb-ext">.json</span>
+                      </button>
+                      <button type="button" class="mac-sb-item" data-trigger-upload>
+                        <span class="mac-sb-name"><span class="fmt-dot fmt-sms" aria-hidden="true"></span><span data-i18n="sbSms">Android SMS</span></span>
+                        <span class="mac-sb-ext">.xml</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="mac-sandbox-card">
+                    <strong data-i18n="sbSandboxTitle">Bac à sable local</strong>
+                    <span>CSP <code>connect-src 'none'</code></span>
+                    <span data-i18n="sbSandboxVerify">Coupez le Wi-Fi pour vérifier.</span>
+                  </div>
+                </aside>
+
+                <!-- CENTER: DROP WELL -->
+                <div class="mac-drop-pane">
+                  <div class="drop-tray" id="drop-tray" tabindex="0" role="button" aria-label="Choose or drop a data export file">
+                    <input type="file" id="file-input" class="sr-only">
+                    <div class="drop-tray-inner">
+                      <div class="mac-file-icon" id="drop-ext-badge" aria-hidden="true">.ZIP</div>
+                      <div class="drop-tray-heading">
+                        <span class="desktop-only-inline" data-i18n="dropHeadingDesktop">Déposez votre fichier exporté ici</span>
+                        <span class="mobile-only-inline" data-i18n="dropHeadingMobile">Choisissez votre fichier exporté</span>
+                      </div>
+                      <div class="drop-tray-sub" data-i18n="dropSub">WhatsApp, Apple Health, Gmail .mbox de plusieurs Go, ChatGPT/Claude, messages Instagram/FB, Telegram ou Android SMS</div>
+                      <div class="drop-tray-actions">
+                        <button type="button" class="btn btn-primary" id="choose-file-btn" data-i18n="dropSelectBtn">Sélectionner sur cet appareil...</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mac-local-meter">
+                    <span class="offline-inline">
+                      <span class="status-dot" aria-hidden="true"></span>
+                      <span id="drop-offline-copy" data-i18n="dropOfflineOnline">Aucun envoi. Traitement local. Coupez le Wi-Fi pour vérifier.</span>
+                    </span>
+                    <strong class="pine-text" data-i18n="zeroBytesSent">0 octet envoyé</strong>
+                  </div>
+
+                  <div id="parse-progress" class="parse-progress" role="status" aria-live="polite" hidden>
+                    <div class="parse-progress-head">
+                      <strong id="parse-progress-label">Reading export locally...</strong>
+                      <span id="parse-progress-meta">0%</span>
+                    </div>
+                    <div class="parse-progress-track">
+                      <div class="parse-progress-fill" id="parse-progress-fill" style="width:0%"></div>
+                    </div>
+                  </div>
+
+                  <div id="upload-error" class="inline-error" role="alert" hidden></div>
+
+                  <div class="sample-strip">
+                    <span class="sample-strip-label" data-i18n="sampleStripLabel">Ou ouvrez une archive exemple :</span>
+                    <div class="sample-links">
+                      <button type="button" class="link-btn" data-open-sample="whatsapp" data-i18n="sampleChipWa">WhatsApp</button>
+                      <button type="button" class="link-btn" data-open-sample="health" data-i18n="sampleChipHealth">Apple Health</button>
+                      <button type="button" class="link-btn" data-open-sample="mbox" data-i18n="sampleChipMbox">Gmail .mbox</button>
+                      <button type="button" class="link-btn" data-open-sample="ai" data-i18n="sampleChipAi">ChatGPT</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- RIGHT: FORMAT-NATIVE QUICK LOOK PREVIEW -->
+                <div class="artifact-frame mac-quicklook" aria-label="Before and after export preview">
+                  <div class="artifact-filebar">
+                    <code id="artifact-filename">WhatsApp_Chat_Priya_Arjun_2024_2025.zip</code>
+                    <span id="artifact-state-label" data-i18n="artifactStateClean">Mis en forme en local</span>
+                  </div>
+
+                  <div class="artifact-body" id="artifact-body"></div>
+
+                  <div class="artifact-footer">
+                    <span class="artifact-hash" id="artifact-hash">SHA-256 verified locally</span>
+                    <button type="button" class="link-btn" id="artifact-open-full-btn" data-i18n="artifactInspectFull">Voir tout l’exemple</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STORY SECTION -->
+        <section id="stories" class="stories-section">
+          <div class="container">
+            <div class="section-head">
+              <h2 data-i18n="storiesTitle">Pourquoi les gens arrivent ici</h2>
+              <p data-i18n="storiesSub">Les boutons d’export de données répondent aux lois sur la vie privée, pas aux besoins humains. Ces quatre exemples illustrent pourquoi personne ne veut envoyer ses fichiers privés sur un site inconnu.</p>
+            </div>
+
+            <div class="story-tabs" role="tablist" aria-label="User stories">
+              <button type="button" class="story-tab is-active" role="tab" aria-selected="true" data-story-tab="whatsapp" data-i18n="storyTabWa">Visa de conjoint et preuves</button>
+              <button type="button" class="story-tab" role="tab" aria-selected="false" data-story-tab="health" data-i18n="storyTabHealth">Bilan médical Apple Health</button>
+              <button type="button" class="story-tab" role="tab" aria-selected="false" data-story-tab="mbox" data-i18n="storyTabMbox">Ancien Gmail Takeout pro</button>
+              <button type="button" class="story-tab" role="tab" aria-selected="false" data-story-tab="ai" data-i18n="storyTabAi">JSON ChatGPT illisible</button>
+            </div>
+
+            <div class="story-panel" id="story-panel">
+              <div class="story-copy">
+                <h3 id="story-headline">18 mois de messages WhatsApp transformés en dossier visa de 6 pages.</h3>
+                <p id="story-body">Priya avait besoin de messages datés et de photos de voyage pour un visa de conjoint au Royaume-Uni. L’export WhatsApp lui a donné un fichier texte brut et 600 photos en vrac. Impossible d’envoyer ses messages privés sur un convertisseur en ligne. Elle a déposé le ZIP ici, épinglé quatre moments clés et imprimé un PDF propre avec horodatages et empreinte SHA-256 en moins de deux minutes.</p>
+                <div class="story-actions">
+                  <button type="button" class="btn btn-primary" id="story-open-btn">Ouvrir le chat exemple de Priya</button>
+                  <span class="story-note" data-i18n="storyNote">S’ouvre dans cet onglet avec des données fictives. Rien n’est stocké.</span>
+                </div>
+              </div>
+              <div class="story-raw-box">
+                <div class="story-raw-head">
+                  <span data-i18n="storyRawHead">Ce que la plateforme fournit vraiment</span>
+                  <code id="story-filename"></code>
+                </div>
+                <pre id="story-raw-snippet"></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SUPPORTED FORMATS LEDGER -->
+        <section id="formats" class="formats-section">
+          <div class="container">
+            <div class="section-head">
+              <h2 data-i18n="formatsTitle">Exports pris en charge</h2>
+              <p data-i18n="formatsSub">Chaque analyseur tourne dans votre navigateur, sans limite de taille ni filigrane.</p>
+            </div>
+
+            <div class="ledger-table" role="list">
+              <div class="ledger-row" role="listitem">
+                <div class="ledger-name">
+                  <strong data-i18n="fmtWaName">Discussion WhatsApp</strong>
+                  <code>_chat.txt, Export.zip</code>
+                </div>
+                <div class="ledger-desc" data-i18n="fmtWaDesc">Lit les dates iOS et Android, associe les photos du ZIP, masque en un clic et génère des PDF horodatés avec empreinte SHA-256 pour un visa ou un dossier juridique.</div>
+                <div class="ledger-action">
+                  <button type="button" class="link-btn" data-open-sample="whatsapp" data-i18n="btnOpenSample">Ouvrir un exemple</button>
+                  <a class="ledger-guide-link" href="/whatsapp-to-pdf/" data-i18n="fmtGuide">Guide</a>
+                </div>
+              </div>
+
+              <div class="ledger-row" role="listitem">
+                <div class="ledger-name">
+                  <strong data-i18n="fmtHealthName">Apple Health</strong>
+                  <code>export.zip, export.xml</code>
+                </div>
+                <div class="ledger-desc" data-i18n="fmtHealthDesc">Lit localement des archives de plusieurs centaines de Mo, déduplique les pas Watch/iPhone, associe tension et ECG, et génère un PDF médical avec en-tête patient optionnel.</div>
+                <div class="ledger-action">
+                  <button type="button" class="link-btn" data-open-sample="health" data-i18n="btnOpenSample">Ouvrir un exemple</button>
+                  <a class="ledger-guide-link" href="/apple-health-to-pdf/" data-i18n="fmtGuide">Guide</a>
+                </div>
+              </div>
+
+              <div class="ledger-row" role="listitem">
+                <div class="ledger-name">
+                  <strong data-i18n="fmtMboxName">Gmail Takeout</strong>
+                  <code>All mail.mbox</code>
+                </div>
+                <div class="ledger-desc" data-i18n="fmtMboxDesc">Diffuse des archives .mbox de plusieurs Go sans bloquer le navigateur, restaure les libellés Gmail en dossiers et exporte les e-mails en PDF ou CSV.</div>
+                <div class="ledger-action">
+                  <button type="button" class="link-btn" data-open-sample="mbox" data-i18n="btnOpenSample">Ouvrir un exemple</button>
+                  <a class="ledger-guide-link" href="/mbox-viewer/" data-i18n="fmtGuide">Guide</a>
+                </div>
+              </div>
+
+              <div class="ledger-row" role="listitem">
+                <div class="ledger-name">
+                  <strong data-i18n="fmtAiName">ChatGPT et Claude</strong>
+                  <code>conversations.json, export.zip</code>
+                </div>
+                <div class="ledger-desc" data-i18n="fmtAiDesc">Parcourt proprement les arbres de messages OpenAI et les exports fragmentés, met en forme le code et génère du Markdown pour Obsidian ou Notion.</div>
+                <div class="ledger-action">
+                  <button type="button" class="link-btn" data-open-sample="ai" data-i18n="btnOpenSample">Ouvrir un exemple</button>
+                  <a class="ledger-guide-link" href="/chatgpt-to-markdown/" data-i18n="fmtGuide">Guide</a>
+                </div>
+              </div>
+
+              <div class="ledger-row" role="listitem">
+                <div class="ledger-name">
+                  <strong data-i18n="fmtIgName">Messages Instagram et Facebook</strong>
+                  <code>message_1.json, Takeout.zip</code>
+                </div>
+                <div class="ledger-desc" data-i18n="fmtIgDesc">Fusionne les fils Meta en plusieurs parties, associe les photos et répare automatiquement les emojis et accents cassés par l’encodage UTF-8 de Meta.</div>
+                <div class="ledger-action">
+                  <button type="button" class="link-btn" data-trigger-upload data-i18n="fmtDropJsonZip">Déposer JSON ou ZIP</button>
+                </div>
+              </div>
+
+              <div class="ledger-row" role="listitem">
+                <div class="ledger-name">
+                  <strong data-i18n="fmtTgName">Telegram Desktop</strong>
+                  <code>result.json, Export.zip</code>
+                </div>
+                <div class="ledger-desc" data-i18n="fmtTgDesc">Lit les exports JSON Telegram d’une discussion ou d’un compte complet, conserve liens, code et transferts, et exporte en PDF ou CSV.</div>
+                <div class="ledger-action">
+                  <button type="button" class="link-btn" data-trigger-upload data-i18n="fmtDropJsonZip">Déposer JSON ou ZIP</button>
+                </div>
+              </div>
+
+              <div class="ledger-row" role="listitem">
+                <div class="ledger-name">
+                  <strong data-i18n="fmtSmsName">Android SMS Backup</strong>
+                  <code>sms-*.xml</code>
+                </div>
+                <div class="ledger-desc" data-i18n="fmtSmsDesc">Analyse les fichiers XML de SMS Backup &amp; Restore avec pièces jointes MMS, regroupe par contact et imprime des relevés propres hors ligne.</div>
+                <div class="ledger-action">
+                  <button type="button" class="link-btn" data-trigger-upload data-i18n="fmtDropXml">Déposer fichier XML</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VERIFY OFFLINE TRUST SECTION -->
+        <section id="verify" class="verify-section">
+          <div class="container verify-grid">
+            <div class="verify-left">
+              <h2 data-i18n="verifyTitle">Ne nous croyez pas sur parole. Testez hors ligne.</h2>
+              <p data-i18n="verifySub">N’importe qui peut afficher un badge de confidentialité. Vous pouvez vérifier Folio en cinq secondes sans ouvrir les outils développeur.</p>
+              <div class="live-check-box" id="live-check-box">
+                <div class="live-check-row">
+                  <span data-i18n="verifyRowState">État réseau du navigateur</span>
+                  <strong id="verify-online-state" data-i18n="verifyStateConnected">Connecté (prêt à couper)</strong>
+                </div>
+                <div class="live-check-row">
+                  <span>Content-Security-Policy</span>
+                  <code>connect-src 'none'</code>
+                </div>
+                <div class="live-check-row">
+                  <span data-i18n="verifyRowUploads">Données envoyées dans cette session</span>
+                  <strong class="pine-text" data-i18n="verifyZeroBytes">0 octet</strong>
+                </div>
+              </div>
+            </div>
+
+            <ol class="verify-steps">
+              <li>
+                <strong data-i18n="verifyStep1Title">Gardez cet onglet ouvert.</strong>
+                <span data-i18n="verifyStep1Body">Une fois chargée, la page et tous les lecteurs restent en mémoire et en cache du navigateur.</span>
+              </li>
+              <li>
+                <strong data-i18n="verifyStep2Title">Activez le mode avion ou coupez le Wi-Fi.</strong>
+                <span data-i18n="verifyStep2Body">Le voyant dans le coin supérieur change pour confirmer que le navigateur est hors ligne.</span>
+              </li>
+              <li>
+                <strong data-i18n="verifyStep3Title">Déposez votre fichier et exportez en PDF ou CSV.</strong>
+                <span data-i18n="verifyStep3Body">Tout continue de fonctionner à l’identique. Actualiser l’onglet vide complètement la mémoire.</span>
+              </li>
+            </ol>
+          </div>
+        </section>
+        <!-- SUPPORT THE DEVELOPER SECTION -->
+        <section id="support" class="support-section">
+          <div class="container">
+            <div class="support-card">
+              <div class="support-copy">
+                <h2 data-i18n="supportTitle">Gratuit, hors ligne et développé par une seule personne.</h2>
+                <p data-i18n="supportBody">Folio n’a ni compte, ni limite de taille, ni filigrane. S’il vous a fait gagner une heure pour un visa, un bilan médical, un dossier juridique ou une ancienne sauvegarde, vous pouvez offrir un café à Aditya pour soutenir l’hébergement et les nouveaux formats.</p>
+              </div>
+              <div class="support-action-col">
+                <a href="https://buymeacoffee.com/adityakandekar" target="_blank" rel="noopener noreferrer" class="btn btn-coffee support-cta">
+                  <svg class="coffee-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 8h1a4 4 0 0 1 0 8h-1"/>
+                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+                    <line x1="6" y1="2" x2="6" y2="4"/>
+                    <line x1="10" y1="2" x2="10" y2="4"/>
+                    <line x1="14" y1="2" x2="14" y2="4"/>
+                  </svg>
+                  <span data-i18n="supportCta">Offrir un café à Aditya</span>
+                </a>
+                <span class="support-note" data-i18n="supportNote">Ouvre buymeacoffee.com/adityakandekar dans un nouvel onglet. Folio ne fait toujours aucune requête réseau.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="container footer-inner">
+          <span data-i18n="footerTagline">Folio s’exécute uniquement dans votre onglet. Aucun compte, aucun envoi, aucun filigrane.</span>
+          <div class="footer-links">
+            <button type="button" class="link-btn" id="footer-open-file" data-i18n="footerOpenFile">Ouvrir un fichier local</button>
+            <a href="/whatsapp-to-pdf/" data-i18n="footerWaPdf">WhatsApp en PDF</a>
+            <a href="/apple-health-to-pdf/" data-i18n="footerHealthPdf">Apple Health PDF</a>
+            <a href="/mbox-viewer/" data-i18n="footerMbox">Lecteur MBOX</a>
+            <a href="/chatgpt-to-markdown/" data-i18n="footerAiMd">ChatGPT en Markdown</a>
+            <a href="/stats/" data-i18n="footerStats">Statistiques</a>
+            <a href="https://buymeacoffee.com/adityakandekar" target="_blank" rel="noopener noreferrer" data-i18n="footerCoffee">Offrir un café</a>
+            <a href="#top" data-i18n="footerTop">Haut de page</a>
+          </div>
+        </div>
+        <nav class="container footer-langs" aria-label="Languages">
+          <span class="footer-langs-label" data-i18n="footerLangsLabel">Langues</span>
+          <a href="/" hreflang="en" lang="en" data-lang-link="en">English</a>
+          <a href="/mr/" hreflang="mr" lang="mr" data-lang-link="mr">मराठी</a>
+          <a href="/hi/" hreflang="hi" lang="hi" data-lang-link="hi">हिन्दी</a>
+          <a href="/es/" hreflang="es" lang="es" data-lang-link="es">Español</a>
+          <a href="/fr/" hreflang="fr" lang="fr" data-lang-link="fr" aria-current="page">Français</a>
+          <a href="/de/" hreflang="de" lang="de" data-lang-link="de">Deutsch</a>
+          <a href="/ar/" hreflang="ar" lang="ar" data-lang-link="ar">العربية</a>
+        </nav>
+      </footer>
+    </div>
+
+    <!-- WORKSPACE VIEW (SHOWN AFTER DROPPING A FILE OR OPENING A SAMPLE) -->
+    <div id="workspace-view" class="workspace-view" hidden>
+      <header class="ws-topbar">
+        <div class="ws-topbar-left">
+          <button type="button" class="btn btn-quiet" id="ws-back-btn" data-i18n="wsCloseFile">Fermer le fichier</button>
+          <div class="ws-file-info">
+            <div class="ws-filename-row">
+              <strong id="ws-filename">archive.zip</strong>
+              <span class="ws-type-pill" id="ws-type-pill">WhatsApp chat</span>
+              <span class="ws-sample-pill" id="ws-sample-pill" hidden data-i18n="wsSamplePill">Archive exemple</span>
+            </div>
+            <div class="ws-meta-sub">
+              <span id="ws-count-meta">0 records</span>
+              <button type="button" class="hash-btn" id="ws-hash-btn" title="Click to copy full SHA-256 hash of the source file">
+                SHA-256: <code id="ws-hash-short">...</code>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ws-topbar-right">
+          <label class="lang-picker lang-picker-ws" title="Language">
+            <svg class="lang-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="2" y1="12" x2="22" y2="12"/>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+            <select id="ws-lang-select" class="lang-select" data-lang-select data-i18n-aria="langLabel" aria-label="Langue">
+              <option value="en">English</option>
+              <option value="mr">मराठी</option>
+              <option value="hi">हिन्दी</option>
+              <option value="es">Español</option>
+              <option value="fr" selected>Français</option>
+              <option value="de">Deutsch</option>
+              <option value="ar">العربية</option>
+            </select>
+          </label>
+          <div class="network-status" id="ws-network-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-text" data-i18n="statusReady">Prêt hors ligne</span>
+          </div>
+          <button type="button" class="btn btn-secondary" id="ws-open-another-btn" data-i18n="wsOpenAnother">Ouvrir un autre</button>
+          <button type="button" class="btn btn-primary" id="ws-export-btn" data-i18n="wsExport">Exporter</button>
+        </div>
+      </header>
+
+      <div class="ws-sample-banner" id="ws-sample-banner" hidden>
+        <span id="ws-sample-banner-text"></span>
+        <button type="button" class="link-btn" id="ws-drop-own-btn" data-i18n="wsDropOwn">Charger votre propre fichier</button>
+      </div>
+
+      <div id="ws-parse-progress" class="ws-parse-progress" role="status" aria-live="polite" hidden>
+        <div class="parse-progress-head">
+          <strong id="ws-parse-progress-label">Reading export locally...</strong>
+          <span id="ws-parse-progress-meta">0%</span>
+        </div>
+        <div class="parse-progress-track">
+          <div class="parse-progress-fill" id="ws-parse-progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="ws-body">
+        <!-- MOBILE FILTER BACKDROP -->
+        <div id="filter-backdrop" class="filter-backdrop" hidden></div>
+
+        <!-- LEFT FILTER / FOLDER RAIL (BOTTOM SHEET ON MOBILE) -->
+        <aside class="ws-sidebar" id="ws-sidebar" aria-label="Archive filters">
+          <div class="mobile-sheet-head">
+            <strong data-i18n="wsFilters">Filtres</strong>
+            <button type="button" class="btn btn-quiet btn-sm" id="close-filters-btn" data-i18n="wsDone">Terminé</button>
+          </div>
+          <div class="rail-section" id="rail-primary-facets"></div>
+
+          <div class="rail-section" id="rail-date-section">
+            <div class="rail-heading" data-i18n="wsDateRange">Plage de dates</div>
+            <div class="date-presets" id="date-presets" role="group" aria-label="Quick date range" hidden>
+              <button type="button" class="preset-chip" data-date-preset="30d">30d</button>
+              <button type="button" class="preset-chip is-active" data-date-preset="90d">90d</button>
+              <button type="button" class="preset-chip" data-date-preset="12m">12m</button>
+              <button type="button" class="preset-chip" data-date-preset="all" data-i18n="wsPresetAll">Tout</button>
+            </div>
+            <div class="date-inputs">
+              <label class="field-label">
+                <span data-i18n="wsFrom">Du</span>
+                <input type="date" id="filter-date-from">
+              </label>
+              <label class="field-label">
+                <span data-i18n="wsTo">Au</span>
+                <input type="date" id="filter-date-to">
+              </label>
+            </div>
+          </div>
+
+          <div class="rail-section">
+            <div class="rail-heading" data-i18n="wsShowOnly">Afficher uniquement</div>
+            <label class="check-row" id="filter-media-wrap">
+              <input type="checkbox" id="filter-media-only">
+              <span data-i18n="wsWithAttachments">Avec pièces jointes</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="filter-bookmarks-only">
+              <span><span data-i18n="wsBookmarked">Épinglés</span> (<span id="bookmark-count">0</span>)</span>
+            </label>
+            <label class="check-row" id="filter-context-wrap">
+              <input type="checkbox" id="filter-include-context">
+              <span data-i18n="wsIncludeContext">Inclure les réponses proches lors d’une recherche</span>
+            </label>
+          </div>
+
+          <div class="rail-section" id="rail-bookmarks-list-section">
+            <div class="rail-heading" data-i18n="wsBookmarkedItems">Éléments épinglés</div>
+            <div id="rail-bookmarks-list" class="bookmarks-list"></div>
+          </div>
+
+          <div class="rail-footer">
+            <button type="button" class="link-btn" id="reset-filters-btn" data-i18n="wsResetFilters">Réinitialiser les filtres</button>
+            <button type="button" class="link-btn rail-support-link" id="ws-support-btn" data-i18n="wsSupportFolio">Soutenir Folio</button>
+            <button type="button" class="btn btn-secondary mobile-only-block" id="ws-mobile-open-another-btn" data-i18n="wsOpenAnotherFile">Ouvrir un autre fichier</button>
+          </div>
+        </aside>
+
+        <!-- MAIN READING SHEET -->
+        <main class="ws-main">
+          <div class="ws-search-bar">
+            <div class="ws-search-input-row">
+              <input type="search" id="ws-search-input" data-i18n-placeholder="Rechercher dans cette archive..." data-i18n-aria="wsSearchPlaceholder" placeholder="Search inside this archive..." aria-label="Rechercher dans cette archive..." enterkeyhint="search">
+              <button type="button" class="btn btn-secondary ws-mobile-filter-btn" id="ws-mobile-filters-btn" aria-expanded="false" aria-controls="ws-sidebar">
+                <span data-i18n="wsFilters">Filtres</span><span class="filter-badge" id="ws-filter-badge" hidden>0</span>
+              </button>
+            </div>
+            <div class="ws-search-meta-row">
+              <span class="search-summary" id="ws-search-summary">Showing all records</span>
+              <div class="ws-search-quick-actions">
+                <button type="button" class="chip-toggle mobile-only-inline-flex" id="ws-quick-bookmarks-btn" aria-pressed="false"><span data-i18n="wsSaved">Épinglés</span> (<span id="mobile-bookmark-count">0</span>)</button>
+                <button type="button" class="link-btn" id="ws-clear-search-btn" hidden data-i18n="wsClear">Effacer</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="ws-health-summary" class="ws-health-summary" hidden></div>
+
+          <div class="ws-stream" id="ws-stream" tabindex="0"></div>
+        </main>
+      </div>
+    </div>
+
+    <!-- EXPORT DRAWER -->
+    <div id="export-backdrop" class="drawer-backdrop" hidden></div>
+    <aside id="export-drawer" class="export-drawer" role="dialog" aria-modal="true" aria-labelledby="export-drawer-title" hidden>
+      <div class="drawer-head">
+        <div>
+          <h2 id="export-drawer-title" data-i18n="expTitle">Exporter un document propre</h2>
+          <p class="drawer-sub" data-i18n="expSub">Généré localement dans ce navigateur. Sans filigrane.</p>
+        </div>
+        <button type="button" class="btn btn-quiet" id="close-export-btn" data-i18n="expClose">Fermer</button>
+      </div>
+
+      <div class="drawer-mobile-tabs" id="export-mobile-tabs" role="tablist" aria-label="Export view">
+        <button type="button" class="drawer-tab is-active" role="tab" aria-selected="true" data-export-tab="options" data-i18n="expTabOptions">Options</button>
+        <button type="button" class="drawer-tab" role="tab" aria-selected="false" data-export-tab="preview"><span data-i18n="expTabPreview">Aperçu</span> (<span id="mobile-preview-count">0</span>)</button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="drawer-controls">
+          <fieldset class="control-group">
+            <legend data-i18n="expScopeLegend">Éléments à inclure</legend>
+            <label class="radio-row">
+              <input type="radio" name="export-scope" value="filtered" checked>
+              <span><span data-i18n="expScopeFiltered">Vue filtrée actuelle</span> (<strong id="export-filtered-count">0</strong>)</span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="export-scope" value="bookmarked">
+              <span><span data-i18n="expScopeBookmarked">Éléments épinglés uniquement</span> (<strong id="export-bookmarked-count">0</strong>)</span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="export-scope" value="all">
+              <span><span data-i18n="expScopeAll">Archive complète</span> (<strong id="export-all-count">0</strong>)</span>
+            </label>
+          </fieldset>
+
+          <fieldset class="control-group">
+            <legend data-i18n="expOptionsLegend">Options du document</legend>
+            <label class="field-label">
+              <span data-i18n="expDocTitle">Titre du document</span>
+              <input type="text" id="export-doc-title" value="">
+            </label>
+            <label class="check-row" id="opt-include-images-wrap">
+              <input type="checkbox" id="opt-include-images" checked>
+              <span data-i18n="expIncludeImages">Inclure les photos et pièces jointes</span>
+            </label>
+            <label class="check-row" id="opt-health-profile-wrap" hidden>
+              <input type="checkbox" id="opt-health-profile">
+              <span data-i18n="expIncludeProfile">Inclure le profil patient (âge, sexe, groupe sanguin)</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="opt-bates-numbers" checked>
+              <span data-i18n="expBates">Numéroter chaque entrée (ITEM 0001)</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="opt-sha-stamp" checked>
+              <span data-i18n="expShaStamp">Ajouter le nom du fichier source et l’empreinte SHA-256</span>
+            </label>
+          </fieldset>
+
+          <fieldset class="control-group" id="opt-redaction-group">
+            <legend data-i18n="expRedactionLegend">Masquage (optionnel)</legend>
+            <div class="redaction-summary-row" id="opt-redacted-msg-row" hidden>
+              <span id="opt-redacted-msg-count">0 messages marked redacted</span>
+              <button type="button" class="link-btn" id="opt-clear-redactions-btn" data-i18n="wsClear">Effacer</button>
+            </div>
+            <label class="check-row">
+              <input type="checkbox" id="opt-redact-phones">
+              <span data-i18n="expRedactPhones">Masquer les numéros de téléphone</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="opt-redact-emails">
+              <span data-i18n="expRedactEmails">Masquer les adresses e-mail</span>
+            </label>
+            <label class="field-label">
+              <span data-i18n="expRedactTerms">Masquer des mots ou noms (séparés par des virgules)</span>
+              <input type="text" id="opt-redact-terms" data-i18n-placeholder="ex. numéro de compte, adresse postale" placeholder="e.g. account number, street address">
+            </label>
+          </fieldset>
+
+          <fieldset class="control-group" id="opt-patient-header-group" hidden>
+            <legend data-i18n="expPatientLegend">En-tête patient (optionnel, local uniquement)</legend>
+            <div class="patient-header-grid">
+              <label class="field-label">
+                <span data-i18n="expPatientName">Nom complet</span>
+                <input type="text" id="opt-patient-name" data-i18n-placeholder="Optionnel" placeholder="Optional">
+              </label>
+              <label class="field-label">
+                <span data-i18n="expPatientDob">Date de naissance ou âge</span>
+                <input type="text" id="opt-patient-dob" data-i18n-placeholder="ex. 1991-06-14" placeholder="e.g. 1991-06-14">
+              </label>
+            </div>
+            <label class="field-label">
+              <span data-i18n="expPatientClinician">Préparé pour (médecin ou clinique)</span>
+              <input type="text" id="opt-patient-clinician" data-i18n-placeholder="ex. Dr Martin, Cardiologie" placeholder="e.g. Dr. Patel, Cardiology">
+            </label>
+            <label class="field-label">
+              <span data-i18n="expPatientMeds">Traitements en cours</span>
+              <input type="text" id="opt-patient-meds" data-i18n-placeholder="Optionnel" placeholder="Optional">
+            </label>
+            <label class="field-label">
+              <span data-i18n="expPatientNotes">Notes de visite</span>
+              <input type="text" id="opt-patient-notes" data-i18n-placeholder="Motif de consultation ou symptômes" placeholder="Reason for visit or symptoms">
+            </label>
+            <span class="control-hint" data-i18n="expPatientHint">Ajouté uniquement à cet export. Jamais enregistré ni envoyé.</span>
+          </fieldset>
+
+          <div class="export-actions-stack">
+            <div class="export-primary-row">
+              <button type="button" class="btn btn-primary" id="do-download-pdf-btn" data-i18n="expDownloadPdf">Télécharger en PDF</button>
+              <button type="button" class="btn btn-secondary" id="do-share-pdf-btn" hidden data-i18n="expSharePdf">Partager le PDF</button>
+              <button type="button" class="btn btn-secondary" id="do-print-pdf-btn" data-i18n="expPrint">Imprimer</button>
+            </div>
+            <div class="export-secondary-row">
+              <button type="button" class="btn btn-secondary" id="do-csv-btn" data-i18n="expDownloadCsv">Télécharger CSV</button>
+              <button type="button" class="btn btn-secondary" id="do-md-btn" data-i18n="expDownloadMd">Télécharger Markdown</button>
+              <button type="button" class="btn btn-secondary" id="do-html-btn" data-i18n="expDownloadHtml">Télécharger HTML</button>
+            </div>
+            <div id="export-status" class="export-status" role="status" aria-live="polite" hidden></div>
+          </div>
+        </div>
+
+        <div class="drawer-preview-col">
+          <div class="preview-col-head">
+            <span data-i18n="expPrintPreview">Aperçu avant impression</span>
+            <span id="preview-record-count">0 records</span>
+          </div>
+          <div class="preview-paper-wrap" id="export-preview-container"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- SUPPORT POPUP (FLOATING CARD AFTER EXPORT OR ON EXPLORE) -->
+    <div id="support-popup" class="support-popup" role="dialog" aria-labelledby="support-popup-title" aria-describedby="support-popup-body" hidden>
+      <div class="support-popup-head">
+        <div class="support-popup-title-row">
+          <span class="support-popup-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 8h1a4 4 0 0 1 0 8h-1"/>
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+              <line x1="6" y1="2" x2="6" y2="4"/>
+              <line x1="10" y1="2" x2="10" y2="4"/>
+              <line x1="14" y1="2" x2="14" y2="4"/>
+            </svg>
+          </span>
+          <strong id="support-popup-title" data-i18n="popupManualTitle">Soutenir Folio</strong>
+        </div>
+        <button type="button" class="support-popup-close" id="support-popup-close" aria-label="Dismiss support message">&times;</button>
+      </div>
+      <p id="support-popup-body" class="support-popup-body" data-i18n="popupExportBody">Folio reste gratuit, hors ligne et sans filigrane. S’il vous a fait gagner du temps aujourd’hui, pensez à offrir un café à Aditya.</p>
+      <div class="support-popup-actions">
+        <a href="https://buymeacoffee.com/adityakandekar" target="_blank" rel="noopener noreferrer" class="btn btn-coffee" id="support-popup-cta">
+          <svg class="coffee-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 8h1a4 4 0 0 1 0 8h-1"/>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+            <line x1="6" y1="2" x2="6" y2="4"/>
+            <line x1="10" y1="2" x2="10" y2="4"/>
+            <line x1="14" y1="2" x2="14" y2="4"/>
+          </svg>
+          <span data-i18n="supportCta">Offrir un café à Aditya</span>
+        </a>
+        <button type="button" class="btn btn-quiet" id="support-popup-dismiss" data-i18n="supportNotNow">Pas maintenant</button>
+      </div>
+      <div id="support-popup-offline-hint" class="support-popup-offline-hint" hidden data-i18n="supportOfflineHint">Vous êtes hors ligne. Reconnectez-vous quand vous souhaitez ouvrir buymeacoffee.com/adityakandekar.</div>
+    </div>
+
+    <!-- DEDICATED PRINT OUTPUT CONTAINER (VISIBLE ONLY DURING WINDOW.PRINT) -->
+    <div id="print-mount" class="print-mount" aria-hidden="true"></div>
+  </div>
+
+  <img src="https://folio-stats.foliokit.workers.dev/p.svg" alt="" width="1" height="1" decoding="async" referrerpolicy="origin" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
